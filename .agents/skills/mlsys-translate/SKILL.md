@@ -3,16 +3,18 @@ name: mlsys-translate
 description: >-
   Translate MLSys-Learning-Notes (MkDocs Material notes, index/README, Jupyter
   notebooks, and Chinese-labeled diagrams) from Chinese to publication-grade
-  technical English. Use when translating any note under notes/, docs/index.md,
-  README.md, code/*.ipynb, or redrawing Chinese figures into assets_en/, or
-  when configuring/verifying the bilingual MkDocs site.
+  technical English and keep the bilingual ZH/EN site in sync. Use whenever
+  the user says "出英文版", "生成英文版", "同步英文版", "翻译成英文",
+  "中译英", "画英文图", "双语发布", "/mlsys-translate", or asks to translate
+  any note under notes/, docs/zh/index.md, README.md, code/*.ipynb, or redraw
+  Chinese figures into assets_en/.
 ---
 
-# MLSys-Learning-Notes Chinese-to-English Translation Skill
+# MLSys-Learning-Notes Bilingual Translation & Publishing Skill
 
-Translate the `MLSys-Learning-Notes` knowledge base into idiomatic, concise,
-technically precise English that preserves the author's engineering voice and
-all MkDocs / KaTeX / code / link mechanics.
+Turn any Chinese note (and its companion figures, notebook, and homepage entry)
+in `MLSys-Learning-Notes` into a publication-grade English edition that matches
+the author's engineering voice and passes strict MkDocs / KaTeX / visual QA.
 
 **Repository root**: `/Users/bytedance/Desktop/Study/web/MLSys-Learning-Notes`
 
@@ -20,16 +22,63 @@ all MkDocs / KaTeX / code / link mechanics.
 
 ## Quick Routing (Load References On Demand)
 
-Before translating, load only the reference files needed for the current task:
-
 | Task | Load Reference |
 | --- | --- |
 | Always (any translation) | [references/glossary.md](references/glossary.md) + [references/style-and-guardrails.md](references/style-and-guardrails.md) |
-| Stage 0 Chinese pre-polish & Stage 2 dual-agent review | [references/review-rubric.md](references/review-rubric.md) |
-| Translating notes / index / `.pages` / MkDocs setup | [references/site-i18n-architecture.md](references/site-i18n-architecture.md) |
-| Translating `code/*.ipynb` notebooks | [references/notebook-rules.md](references/notebook-rules.md) |
-| Handling / redrawing Chinese-labeled PNG figures | [references/figure-redraw-workflow.md](references/figure-redraw-workflow.md) |
-| Post-translation automated verification | Run `python3 .agents/skills/mlsys-translate/scripts/check_translation.py` |
+| Stage 0 Chinese polish & Stage 2 adversarial review | [references/review-rubric.md](references/review-rubric.md) |
+| Site i18n layout, `.pages`, `docs/en/index.md`, `README.en.md` | [references/site-i18n-architecture.md](references/site-i18n-architecture.md) |
+| Translating `code/*.ipynb` → `code_en/*.ipynb` | [references/notebook-rules.md](references/notebook-rules.md) |
+| Redrawing Chinese PNGs → `assets_en/` (+ Retina sizing rules) | [references/figure-redraw-workflow.md](references/figure-redraw-workflow.md) |
+| Automated QA / diagram rendering / ZH diff viewer | `scripts/check_translation.py`, `scripts/render_diagram.py`, `scripts/build_zh_diff_html.py` |
+
+---
+
+## Fast Path: New Chinese Article → Complete English Edition (1-Shot)
+
+When the user finishes a new Chinese note (typically right after `doc-to-notes`
+publishes `notes/<chapter>/<file>.md`, `assets/<slug>/`, and `code/<nb>.ipynb`),
+run this complete 6-step pipeline end-to-end:
+
+1. **Optional Stage 0 — Chinese Clarity Polish ("说人话")**
+   - Skip for handwritten personal notes (`01_01_Transformer.md`, `02_01_分布式训练基础.md`, `05_01_CUDA入门.md`) or whenever the user already finalized the Chinese prose.
+   - If requested, apply a Tier B clarity pass per `references/review-rubric.md`, preserving 100% technical/numerical facts and crisp 3–8 char inline cross-note progression anchors; optionally generate `notes_en/_review/zh-polish-diff.html` via `scripts/build_zh_diff_html.py` for rendered side-by-side review.
+2. **Translate Note (`notes/<chapter>/<file>.md` → `notes_en/<chapter>/<file>.md`)**
+   - Mirror the exact relative path under `notes_en/` (1:1 path parity makes `mkdocs-static-i18n` switch pages automatically).
+   - Keep relative `.md` cross-doc links identical (`01_04_Diffusion基础.md`, `../01_模型基础/...`); NEVER hardcode production `.html` URLs.
+   - Point `ipynb` links to `https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/<nb>.ipynb` and `colab` links to `https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/<nb>.ipynb` (NEVER reuse Chinese Google Drive links).
+   - Label Zhihu links as `Zhihu (CN)`.
+   - Never put `->` inside HTML `alt="..."` attributes (use Unicode `→` so HTML parsers/regexes never misread `>`).
+   - On external images from anti-hotlink hosts (e.g., `zhimg.com`, `mdpi.com`), add `referrerpolicy="no-referrer"` on both ZH and EN `<img>` tags.
+3. **Translate Companion Notebook (`code/<nb>.ipynb` → `code_en/<nb>.ipynb`)**
+   - Follow `references/notebook-rules.md`: translate markdown cells, code comments, docstrings, print strings, and plot titles without changing executable logic or tensor shapes.
+   - **Strip CJK font setup** (`!apt-get -y install fonts-wqy-zenhei`, `WenQuanYi`, `PingFang SC` font lists).
+   - **Clear stale Chinese saved outputs** (`outputs: []`, `execution_count: null`) or re-execute cleanly in English so zero Chinese stdout or tofu-box PNGs remain.
+   - Use full GitHub / GitHub-Colab URLs for companion-note and prerequisite links inside cell 0 (never relative links or Chinese Drive IDs).
+4. **Redraw Chinese-Labeled Figures (`assets/<slug>/fig-XX.png` → `assets_en/<slug>/fig-XX.png`)**
+   - Triage every figure in the new note via `read_file`: English-only/paper diagrams reuse `assets/` directly (zero work); Chinese-labeled diagrams are redrawn as clean HTML+SVG in `assets_en/_src/<slug>/fig-XX.html` and rendered at 2× Retina via:
+     ```bash
+     .venv-mkdocs/bin/python .agents/skills/mlsys-translate/scripts/render_diagram.py \
+       assets_en/_src/<slug>/fig-XX.html assets_en/<slug>/fig-XX.png --width <W> --height <H> --scale 2
+     ```
+   - **Critical Retina Sizing Rule**: whenever a redrawn PNG's intrinsic pixel width differs from the original `assets/` PNG, convert `style="zoom: X%;"` on that `<img>` tag in **BOTH `notes/` and `notes_en/`** to explicit `style="width: <W>px; max-width: 100%;"` (where `<W> = round(orig_width * X / 100)`). This guarantees identical rendered display size across ZH/EN and crisp 2× Retina rendering.
+   - Visually inspect EVERY rendered PNG with `read_file` (`MediaResolution: "high"`) against the original for factual/arrow/formula accuracy, zero clipping/overlap, and zero leftover CJK.
+   - Update `notes_en/FIGURE_REDRAW_MANIFEST.md`.
+5. **Update Site Index & README**
+   - Update `docs/en/index.md` and `README.en.md` (table row + changelog top entry, using `code_en/` GitHub & GitHub-Colab URLs; match canonical titles in `references/site-i18n-architecture.md`).
+   - If a brand-new chapter folder was added, create `notes_en/<chapter>/.pages`, symlink it under `docs/en/<chapter>`, and verify canonical ordering in `hooks/en_translation_notice.py`.
+6. **Parallel Adversarial Review & Automated QA**
+   - Run **two independent read-only subagents in parallel** per `references/review-rubric.md`:
+     - **Reviewer A (MLSys Terminology & Semantic/Code/Math Fidelity)**
+     - **Reviewer B (Native Technical English Fluency & Visual Figure Check)**
+   - Fix all Blocker / High / Medium issues, update `references/glossary.md` if new terms were introduced, then run:
+     ```bash
+     .venv-mkdocs/bin/python .agents/skills/mlsys-translate/scripts/check_translation.py \
+       notes/<chapter>/<file>.md notes_en/<chapter>/<file>.md
+     .venv-mkdocs/bin/python .agents/skills/mlsys-translate/scripts/check_translation.py \
+       --notebook code/<nb>.ipynb code_en/<nb>.ipynb
+     .venv-mkdocs/bin/mkdocs build --strict
+     ```
+   - Verify the built EN HTML page renders with 0 KaTeX errors, 0 broken images, and aligned ZH/EN image widths (`site/en/assets/` overlay intact).
 
 ---
 
@@ -37,86 +86,25 @@ Before translating, load only the reference files needed for the current task:
 
 1. **Inherit the author's `study-writing` ethos in English**:
    - **Cool, concise, technical — zero hype.** Cut marketing fluff and AI clichés (*delve, leverage, pivotal, seamless, comprehensive, it is worth noting*).
-   - **One sentence, one information unit.** Break nested Chinese multi-clause sentences into crisp SVO English sentences or short Q&A chains (`Why float4? PTX caps vectorized loads at LDG.128, and 128 / 32 = 4.`).
+   - **One sentence, one information unit.** Break nested Chinese multi-clause sentences into crisp SVO English sentences or short Q&A chains.
    - **Anchor rule preserved.** Keep explicit `concept = known primitive` definitions, expand acronyms on first appearance, and keep abstract terms paired with their concrete computable form.
-   - **1-line telegraphic bullets.** Compress list items; never pad bullets with explanatory filler prose.
-   - **Two-tier voice**:
-     - Technical body (all 17 notes): crisp, objective engineering prose (think Lil'Log / Horace He / upstream SGLang & PyTorch design docs).
-     - Personal sections (`docs/index.md`, `README.md`, `About Me`, and the `前言` / personal asides in the 3 handwritten notes: `01_01_Transformer.md`, `02_01_分布式训练基础.md`, `05_01_CUDA入门.md`): keep a light, authentic, self-deprecating engineer voice (do not sterilize personality into corporate boilerplate).
+   - **1-line telegraphic bullets.** Compress list items; never pad bullets with filler prose.
+   - **Two-tier voice**: crisp objective engineering prose in technical bodies; light, authentic engineer voice in personal sections (`index.md`, `README`, and `前言`/asides of handwritten notes).
 
 2. **Strict Technical & Numerical Integrity**:
-   - **Zero claim drift**: never upgrade *suggests / approximates / in this setup* into *proves / always / guarantees*. Never drop qualifiers (model size, precision, GPU count, step count, commit hash).
-   - **Zero number drift**: preserve all numbers, tensor shapes (`[16, 64, 64]`), hyperparams (`CFG 4.5`, `LoRA rank 32`), dimensions, and commit hashes verbatim.
-   - **Speedup / ratio trap**: translate "提升 1.3 倍" as `1.3× speedup` (or `30% faster`), NEVER `1.3× faster` / `increased by 1.3×`. Always preserve baseline→target numbers when present.
-   - **Source typos**: if you spot a clear technical typo in the Chinese source (e.g., `threadIdx.y` written twice for row and col, or `Outout: O`), **do not silently hide it** — fix obvious spelling typos in English, and for technical typos keep the correct technical meaning in English while logging it in the translation report so the author can backport the fix to Chinese.
+   - **Zero claim drift**: never upgrade *suggests / approximates / in this setup* into *proves / always / guarantees*; preserve all qualifiers.
+   - **Zero number drift**: preserve all numbers, tensor shapes (`[16, 64, 64]`), hyperparams, dimensions, and commit hashes verbatim.
+   - **Speedup / ratio trap**: translate "提升 1.3 倍" as `1.3× speedup` (or `30% faster`), NEVER `1.3× faster`.
+   - **Source bugs/typos**: fix verified factual/code/math typos in both EN and ZH (keeping handwritten ZH prose style untouched) and log them in the report.
 
 3. **Zero Structural Damage (MkDocs / KaTeX / Code / Links)**:
-   - **Frontmatter**: translate `title:` while keeping numbering prefixes (`"05-Diffusion RL vs. LLM RL"`).
-   - **Stage headers `[xxx]`**: translate cleanly (e.g., `**[框架：加噪与去噪]**` → `**[Framework: Forward Noising vs. Reverse Denoising]**`).
-   - **KaTeX math (`$...$`, `$$...$$`)**: NEVER alter math symbols, operators, subscripts, or spacing — **EXCEPT** translate Chinese strings inside `\text{...}` (e.g., `\text{ref 基础概率}` → `\text{ref base prob}`). Check `\text{}` carefully; there are 60+ instances across the repo.
-   - **Mermaid diagrams**: translate Chinese node/edge labels; keep diagram type, node IDs, arrows, and formatting untouched. Quote labels containing parentheses, colons, or brackets (`A["Label (detail)"]`).
-   - **Code blocks**: translate Chinese **comments** and **string labels/print headers** ONLY when they are explanatory comments; NEVER rename identifiers, variables, function names, tensor names, CLI flags, or change logic.
-   - **HTML `<details>` & admonitions (`!!!` / `???`)**: translate `<summary>` / admonition titles and bodies; preserve exact indentation and HTML tags.
-   - **Internal `.md` links**: keep identical relative paths in `notes_en/` (see `references/site-i18n-architecture.md`) so `mkdocs-static-i18n` pairs zh/en pages 1:1 automatically.
-   - **External Zhihu links**: keep the URL intact; label as `Zhihu (CN)` so English readers know it points to the Chinese post.
-   - **Images (`<img src="../assets/..." ... />`)**: keep `src` and `width` unchanged; translate `alt` into concise descriptive English. For Chinese-labeled self-drawn PNGs, follow `references/figure-redraw-workflow.md`.
-
----
-
-## Standard 5-Stage Pipeline (Translating a Note)
-
-For each source file `notes/<chapter>/<file>.md` → target `notes_en/<chapter>/<file>.md`:
-
-### Stage 0 — Optional Chinese Clarity Pre-Polish ("说人话")
-- For the 3 handwritten notes (`01_01_Transformer.md`, `02_01_分布式训练基础.md`, `05_01_CUDA入门.md`), skip aggressive rewriting (keep the author's voice; only flag/fix verified typos).
-- For the remaining 14 notes (where sentences are dense or overly AI-styled), run a bounded Chinese clarity pass per `references/review-rubric.md` (split multi-clause sentences, strip filler/hype, keep 100% technical/numerical fidelity) BEFORE translating so both ZH and EN stay aligned and readable.
-
-### Stage 1 — Pre-Flight Scan & Meaning-First Translation
-1. Read the full Chinese source file (never translate blind or chunk without reading the whole outline first).
-2. Identify voice tier, domain terms not yet in `references/glossary.md`, and special blocks (`\text{中文}`, Mermaid, `<details>`, code blocks, cross-doc links, PNG figures).
-3. If the note is long (> 700 lines), translate section-by-section (by `##` headings) while keeping the locked per-file glossary in context.
-4. Restructure Chinese topic-comment sentences into direct English SVO; keep `src="../assets/..."` untouched, translate `alt="..."`, and triage Chinese-labeled PNGs for redraw into `assets_en/`.
-
-### Stage 2 — Parallel Dual-Agent Adversarial Review
-Launch **two independent read-only subagents in parallel** per `references/review-rubric.md`:
-- **Reviewer A (MLSys Terminology & Meaning-Parity Auditor)**: audits proper nouns, MLSys/paper terminology, semantic parity vs. Chinese source, math/numbers/qualifiers, and code comments.
-- **Reviewer B (Native Technical English & Naturalness Critic)**: audits English fluency, Chinglish/translationese, AI-slop, sentence rhythm, and voice calibration.
-
-### Stage 3 — Targeted Revision & Figure Redraw
-- Apply all Blocker / High / Medium fixes from Reviewer A and Reviewer B (fidelity takes precedence on conflicts; rephrase until both fidelity and naturalness pass).
-- Update `references/glossary.md` with any newly locked terms.
-- Redraw any Chinese-labeled PNGs into `assets_en/<slug>/fig-XX.png` via `scripts/render_diagram.py` and visually inspect each output PNG.
-
-### Stage 4 — Automated QA & Report
-Run the verification script:
-```bash
-python3 .agents/skills/mlsys-translate/scripts/check_translation.py \
-  notes/<chapter>/<file>.md notes_en/<chapter>/<file>.md
-```
-Fix every reported error before marking the file done.
-
-Report concisely to the user:
-- Output path + QA script status (pass / warnings)
-- Key fixes caught by Reviewer A (terminology/fidelity) & Reviewer B (naturalness)
-- Figures redrawn into `assets_en/` (count)
-- Any Chinese pre-polish edits or source typos spotted
-
----
-
-## Additional Workflows
-
-### Translating Site Shell (`docs/index.md`, `.pages`, `README.md`)
-- Follow `references/site-i18n-architecture.md` for `docs/en/index.md`, `notes_en/<chapter>/.pages`, and `README.en.md` (with a language badge link at the top of `README.md` ↔ `README.en.md`).
-
-### Translating Notebooks (`code/*.ipynb` → `code_en/*.ipynb`)
-- Follow `references/notebook-rules.md`.
-- Translate markdown cells and code comments only; never alter executable logic, imports, tensor shapes, or test assertions.
-- Run `check_translation.py --notebook code/<name>.ipynb code_en/<name>.ipynb` to verify valid JSON, cell count parity, and zero leftover CJK.
-
-### Redrawing Chinese Figures (`assets/<slug>/fig-XX.png` → `assets_en/<slug>/fig-XX.png`)
-- Follow `references/figure-redraw-workflow.md` (Phase 1: reuse + English alt/caption + manifest; Phase 2: redraw to matching visual style and resolution in `assets_en/`, then visually inspect the rendered PNG with `read_file`).
+   - **Frontmatter**: translate `title:` while keeping numbering prefixes (`"05-Diffusion RL vs. LLM RL"`). Notice: `hooks/en_translation_notice.py` automatically prepends the single-sentence `English Edition` note to every EN page unless `en_reviewed: true` is set in frontmatter.
+   - **KaTeX math (`$...$`, `$$...$$`)**: NEVER alter math symbols/operators — ONLY translate Chinese strings inside `\text{...}`.
+   - **Mermaid diagrams**: translate Chinese labels; quote labels containing parentheses, colons, or brackets.
+   - **HTML `<details>` & admonitions**: translate titles and bodies; preserve exact indentation and tags.
 
 ---
 
 ## Commit Hygiene
-- Never add `Co-Authored-By: Claude` or AI generator trailers to commits in this repository.
+- Default: leave edits uncommitted unless the user asks to push.
+- When committing/pushing, **always use the user's GitHub identity (`Ziyun Cheng <ziyun_cheng@outlook.com>`)** — NEVER use an AI identity or add `Co-Authored-By:` / AI generator trailers.
