@@ -380,11 +380,33 @@
   height: auto !important;
 }
 
-/* --------- 顶栏醒目「中文 | EN」胶囊切换器 --------- */
+/* --------- 顶栏醒目「中文 | EN」胶囊切换器 + 返回主页入口 --------- */
 .md-header .md-select {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   margin-left: 0.35rem;
+}
+.home-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.94) !important;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  text-decoration: none !important;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.home-pill:hover {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff !important;
 }
 .lang-pill {
   display: inline-flex;

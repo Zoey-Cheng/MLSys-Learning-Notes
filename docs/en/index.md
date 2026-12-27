@@ -46,7 +46,7 @@ Each note has a Markdown version in the repo and a Zhihu (CN) link; accompanying
 
 There are plenty of great resources on Zhihu and GitHub, but few felt systematic enough, self-contained enough to close my own mental loops, and paired with enough runnable code demos. So I decided to derive everything myself from first principles—filling in details and attaching from-scratch code and interview coding prompts I've actually run into.
 
-**[About Me]** '26 Master NG, MLSys rookie
+**[About Me]** '26 Master NG, MLSys rookie &middot; [Homepage & Portfolio &nearr;](https://zoey-cheng.github.io/)
 
 - **Internships**: ByteDance CN @ AML (Scientific Computing) → NVIDIA CN @ cuTile → NVIDIA US @ XLA
 - **Full-time**: ByteDance US @ AI Search, ML Infra (Training & Inference)

@@ -45,6 +45,14 @@
 
     select.dataset.pillUpgraded = '1';
     select.innerHTML = '';
+
+    var homeBtn = document.createElement('a');
+    homeBtn.className = 'home-pill';
+    homeBtn.href = isEn ? 'https://zoey-cheng.github.io/' : 'https://zoey-cheng.github.io/zh/';
+    homeBtn.textContent = isEn ? 'Home' : '主页';
+    homeBtn.title = isEn ? 'Back to Ziyun Cheng Portfolio' : '返回个人主页';
+
+    select.appendChild(homeBtn);
     select.appendChild(pill);
   }
 

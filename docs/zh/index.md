@@ -46,7 +46,7 @@ qwq 其实 25 年就想写了，一直在拖，上班了继续慢慢更新中（
 
 知乎/Github 好资源很多，但感觉没有特别系统性 + 满足个人逻辑闭环的 + code demo 足够的，所以想自己推一遍，每个 topic 从基础出发，补足细节，配上手写的可运行代码 / 遇到过的面试题。
 
-**[About Me]** 26 Master NG 菜狗
+**[About Me]** 26 Master NG 菜狗 · [个人主页 ↗](https://zoey-cheng.github.io/zh/)
 
 - **Intern**：ByteDance CN @ AML 科学计算 → NVIDIA CN @ cuTile → NVIDIA US @ XLA
 - **Fulltime**：ByteDance US @ AI Search, ML infra - 训推支持
