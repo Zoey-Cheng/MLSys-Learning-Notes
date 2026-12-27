@@ -20,10 +20,14 @@
       
       
         
+          <link rel="alternate" href="05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" hreflang="zh">
+        
+          <link rel="alternate" href="../en/05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" hreflang="en">
+        
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -148,6 +152,32 @@
     
       <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
     
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
     
     
       
@@ -1251,10 +1281,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#61-code" class="md-nav__link">
+  <a href="#61" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6.1 核心 code（需要背诵）
+        6.1 核心代码
       
     </span>
   </a>
@@ -1839,10 +1869,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#61-code" class="md-nav__link">
+  <a href="#61" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6.1 核心 code（需要背诵）
+        6.1 核心代码
       
     </span>
   </a>
@@ -1887,47 +1917,27 @@
 
 <h1 id="01-pd-kv-cache">01-推理基础：PD / 性能指标 / KV Cache</h1>
 <blockquote>
-<p><strong>TL; DR</strong>：训练 vs 推理 (prefill / decode) → 推理性能指标 → KV Cache (怎么存 / 多大 / 相关优化) → 算法层省 KV (MQA / GQA / MLA) → sampling → 手写带 KV cache 的 generate (PD都有)</p>
+<p><strong>TL;DR</strong>：相比训练，自回归推理拆为 compute-bound 的 <strong>Prefill</strong> 与 memory-bound 的 <strong>Decode</strong>；本篇覆盖性能指标（TTFT / TPOT / Goodput）、<strong>KV Cache</strong> 原理与显存测算、模型层压缩（<strong>MQA / GQA / MLA</strong>）、Sampling，并手写带 KV Cache、分 Prefill / Decode 两阶段的 <code>generate()</code>。</p>
 </blockquote>
 <ul>
-<li><strong>[Quick Ref for 手写 code]</strong>：mini-inference ｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/08_mini_inference.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1Zlicq3BShtFv4iWECkbHSqJ2iNZT42xW/view?usp=sharing">Colab</a><ul>
-<li>MHA with KV Cache（§3.2）｜ GQA（§4.3）｜ next-token generate（§6）</li>
-</ul>
-</li>
-<li><strong>[常考面试点]</strong><ul>
-<li>遇到过的：手写 MHA with KV Cache、next-token generate（PD 分开版）、GQA、MLA(?)</li>
-<li>其他可能问到的：prefill vs decode、TTFT / TPOT、KV cache 多大、sampling</li>
-</ul>
-</li>
+<li><strong>[Quick Ref — 手写 code]</strong>：mini-inference（MHA+KV §3.2 / GQA §4.3 / <code>generate</code> §6）｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/08_mini_inference.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1Zlicq3BShtFv4iWECkbHSqJ2iNZT42xW/view?usp=sharing">Colab</a></li>
+<li><strong>[面试重点]</strong>：手写 MHA+KV Cache、PD 两阶段 <code>generate()</code>、GQA / MLA；概念常考 prefill vs decode、TTFT / TPOT、KV 显存测算、sampling。</li>
 </ul>
 <h2 id="_1">前言</h2>
-<p><a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_Transformer.md §3.1</a> 提到过：训练能一次性输入整句、并行算；推理是自回归的，只能逐 token 串行生成。</p>
-<p>默认已熟悉训练流程和 Transformer / attention / MHA（Transformer 篇讲过），只在需要时回顾。作为推理优化系列的第一篇，它把后面每篇共享的底座讲清楚：</p>
+<p>训练一次并行前向整句，推理按自回归逐 token 串行生成（<a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md §3.1</a>）。本篇补齐推理优化系列的公共底座：</p>
 <ul>
-<li><strong>prefill / decode</strong>：推理相对训练的计算流差别</li>
-<li><strong>推理性能指标</strong>：TTFT / TPOT / 吞吐 / SLO / Goodput</li>
-<li><strong>KV Cache</strong>：decode 对前文的"记忆"载体 -&gt; 怎么存、占多少 -&gt; 衍生的优化方向（后续篇）</li>
-<li><strong>算法层省 KV</strong>：MQA / GQA / MLA（本篇的主要内容）</li>
-<li><strong>Sampling</strong>：得到 logits 后如何选下一个 token</li>
-<li>最后手写一个带 KV cache、分 prefill / decode 的 next-token <code>generate()</code></li>
+<li><strong>§1 Prefill / Decode</strong>：相比训练的计算流差异</li>
+<li><strong>§2 性能指标</strong>：TTFT / TPOT / TPS / SLO / Goodput</li>
+<li><strong>§3 KV Cache</strong>：缓存原理、手写 <code>MHA_KV</code>、显存测算与优化方向</li>
+<li><strong>§4 模型层省 KV</strong>：MQA / GQA / MLA</li>
+<li><strong>§5 Sampling</strong>：logits 到 next token 的解码策略</li>
+<li><strong>§6 手写 <code>generate()</code></strong>：带 KV Cache 的 PD 两阶段实现</li>
 </ul>
-<p><img src="../assets/08-inference-basics/fig-01.png" alt="image-20260622001150907" style="zoom: 45%;" /></p>
+<p><img src="../assets/08-inference-basics/fig-01.png" alt="image-20260622001150907" style="width: 610px; max-width: 100%;" /></p>
 <h2 id="1-prefill-decode">1. 和训练的区别：prefill 与 decode</h2>
-<p>和训练比，推理有两点不同：</p>
-<ol>
-<li><strong>训练不需要 KV cache</strong>：<ul>
-<li>训练时整句一次并行前向，每个位置以 next token 作为 GT 标签同时算 loss，没有自回归循环，也就没有需要跨步缓存的中间结果</li>
-<li>训练时仅考虑本 chunk 内的上下文，不需要长上下文记忆载体</li>
-</ul>
-</li>
-<li><strong>推理自回归，分 prefill / decode 两段</strong>：<ul>
-<li>prefill：并行处理整段 prompt</li>
-<li>decode：之后逐个生成 token</li>
-</ul>
-</li>
-</ol>
+<p>训练一次并行前向整句，所有位置同步算 next-token loss，仅关注当前 chunk，无需跨步缓存。自回归推理拆成两段：<strong>Prefill</strong> 并行处理整段 prompt，<strong>Decode</strong> 逐个生成后续 token。</p>
 <h3 id="11-cache">1.1 自回归循环（无 cache）</h3>
-<p>先看朴素实现（PD 不分）：每次输入一段 prompt → 输出每个位置的 logits → 取最后一个位置选 next token → 拼回输入，反复迭代：</p>
+<p>朴素实现不分 PD，每步将整段序列重新前向，取末位 logits 选 next token 再拼回输入：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_naive</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">input_ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="p">):</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_new_tokens</span><span class="p">):</span>
@@ -1937,14 +1947,9 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="n">input_ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">next_id</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 拼回去，T += 1</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">return</span> <span class="n">input_ids</span>
 </code></pre></div>
-<p>明显的浪费：每步都把<strong>整段 <code>input_ids</code> 重新前向一遍</strong>。第 <span class="arithmatex">\(t\)</span> 步要算 <span class="arithmatex">\(t\)</span> 个位置的 Q / K / V，但只有最后一个是新的，前 <span class="arithmatex">\(t-1\)</span> 个的 K / V 上一步已经算过。把重复的部分缓存下来即 KV Cache（§3）。</p>
+<p>第 <span class="arithmatex">\(t\)</span> 步会重算全部 <span class="arithmatex">\(t\)</span> 个位置的 Q / K / V，但前 <span class="arithmatex">\(t-1\)</span> 个的 K / V 上一步已算过。把这部分结果缓存复用，即 <strong>KV Cache</strong>（§3）。</p>
 <h3 id="12-prefill-vs-decode">1.2 prefill vs decode</h3>
-<p>上面的循环里，<strong>一次并行输入多个 token</strong> 和 <strong>每次只输入一个 token</strong> 是两种计算：</p>
-<ul>
-<li><strong>Prefill</strong>：整段 prompt（<span class="arithmatex">\(n\)</span> token）并行前向，产出整段的 KV cache 和第一个生成 token。</li>
-<li><strong>Decode</strong>：之后每步只 forward 1 个新 token，读已缓存的 KV，生成 1 个新 token，并把它的 KV 追加进 cache。</li>
-</ul>
-<p>两者计算特性相反，根源在 attention 计算的形状（batch=1）：</p>
+<p>并行处理 <span class="arithmatex">\(n\)</span> 个 token 与每步只算 1 个新 token，计算形态截然相反（batch=1）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Prefill:  Q [n, d] × Kᵀ [d, n]  →  打分矩阵 [n, n]    ← 矩阵 × 矩阵，大 GEMM
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Decode:   q [1, d] × Kᵀ [d, t]  →  打分向量 [1, t]    ← 向量 × 矩阵，瘦长 GEMV
 </code></pre></div>
@@ -1958,24 +1963,24 @@
 </thead>
 <tbody>
 <tr>
-<td>输入</td>
-<td>整段 prompt（<span class="arithmatex">\(n\)</span> token）</td>
-<td>每步 1 个新 token</td>
+<td>输入与动作</td>
+<td>整段 prompt（<span class="arithmatex">\(n\)</span> token）并行前向，产 KV cache 与首 token</td>
+<td>每步 1 个新 token，读历史 KV、出 1 token 并追加 KV</td>
 </tr>
 <tr>
 <td>attention 形状</td>
 <td>矩阵 × 矩阵（GEMM）</td>
-<td>向量 × 矩阵</td>
+<td>向量 × 矩阵（GEMV）</td>
 </tr>
 <tr>
-<td>瓶颈</td>
-<td>算力（compute-bound）</td>
-<td>访存（memory-bound）</td>
+<td>主要限制</td>
+<td>算力受限（compute-bound）</td>
+<td>访存带宽受限（memory-bound / IO-bound）</td>
 </tr>
 <tr>
 <td>单步开销</td>
-<td>正比于 <span class="arithmatex">\(n\)</span></td>
-<td>几乎恒定（只多读一行 KV）</td>
+<td>随 <span class="arithmatex">\(n\)</span> 增长（线性层 <span class="arithmatex">\(O(n)\)</span>、attention <span class="arithmatex">\(O(n^2)\)</span>）</td>
+<td>近似恒定（仅多读一行 KV）</td>
 </tr>
 <tr>
 <td>对应延迟指标</td>
@@ -1984,54 +1989,49 @@
 </tr>
 </tbody>
 </table>
-<p>两阶段瓶颈正相反：</p>
 <ul>
-<li><strong>Prefill = compute-bound</strong>：<span class="arithmatex">\(n \times n\)</span> 打分矩阵 + FFN 全是大 GEMM，算量 <span class="arithmatex">\(\propto n^2\)</span>；访存量被算量盖住，能跑到 GPU 算力上限。</li>
-<li><strong>Decode = memory-bound（IO-bound）</strong>：每步只有 1 个 query，算量极小，但<strong>仍要读完整权重 + 全部历史 KV</strong>——访存量远超算量，瓶颈落在 HBM 带宽，逐 token 串行也无法靠并行掩盖。</li>
+<li><strong>Prefill（compute-bound）</strong>：<span class="arithmatex">\(n \times n\)</span> 注意力矩阵乘（算量 <span class="arithmatex">\(\propto n^2\)</span>）与 FFN 均为大 GEMM，算力先打满并掩盖访存。</li>
+<li><strong>Decode（memory-bound）</strong>：每步仅 1 个 query，算量极小，但仍需读完整权重与全部历史 KV，受限于 HBM 带宽且串行无法靠并行掩盖。</li>
 </ul>
-<p><strong>KV cache 因此既占显存、又占带宽</strong>，是推理优化的主要对象。</p>
+<p>KV Cache 因此同时消耗 HBM 容量与带宽，是推理优化的核心对象。</p>
 <blockquote>
-<p><strong>prefill 不等于"cache 从空开始"</strong>。其本质是"一次并行处理 ≥1 个新 token"——多轮对话场景中，新一轮的用户输入接在前几轮已有的 KV cache 后面 prefill。</p>
+<p><strong>Prefill 不等于空 cache 启动</strong>：它只指一次并行处理 <span class="arithmatex">\(\ge 1\)</span> 个新 token。多轮对话中，新一轮输入直接接在已有 KV cache 之后执行 prefill。</p>
 </blockquote>
 <h2 id="2">2. 推理性能指标</h2>
-<p>§1 把推理分成 prefill / decode 两段。但"推理快"还是模糊的——用户感受到的"等多久"和系统能"接多少并发"是两个轴，对应两套指标。这套度量后面每篇都会引用，放在 KV Cache 之前先讲清。</p>
+<p>推理性能拆两条轴：用户看单请求延迟，系统看整体并发。</p>
 <table>
 <thead>
 <tr>
 <th>视角</th>
-<th>关心什么</th>
+<th>关注点</th>
 <th>主要指标</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>用户（单请求）</td>
-<td>等多久收到 / 流多快</td>
+<td>首字等待 / 输出流畅度</td>
 <td>TTFT, TPOT</td>
 </tr>
 <tr>
 <td>系统（整体）</td>
-<td>同时能服务多少</td>
+<td>可承载的并发规模</td>
 <td>RPS, TPS, Goodput</td>
 </tr>
 </tbody>
 </table>
 <h3 id="21">2.1 单条延迟（用户视角）</h3>
-<p>对于单条请求，延迟主要看两个：<strong>TTFT</strong> 和 <strong>TPOT</strong>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>用户发请求 ──► [排队 + Prefill] ──► token₁ ──► token₂ ──► token₃ ──► ... ──► last
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>            └────────── TTFT ──────────┘└──── 后续 token 间平均间隔 = TPOT ─┘
 </code></pre></div>
 <ul>
-<li><strong>TTFT（Time To First Token）</strong>：请求发出到收到第一个 token 的时间，<strong>含排队 + prefill</strong>。决定用户"等多久才看到第一个字"。</li>
-<li><strong>TPOT（Time Per Output Token）</strong>：第一个 token 之后，每个新 token 的平均间隔。决定"打字速度"流不流畅。</li>
+<li><strong>TTFT（Time To First Token）</strong>：发出请求到收到首 token 的时长（含排队 + prefill），由 prefill 主导。</li>
+<li><strong>TPOT（Time Per Output Token）</strong>：首 token 后相邻输出 token 的平均间隔，由 decode 单步主导。</li>
 </ul>
-<p><strong>和两阶段的映射</strong>：TTFT 主要由 prefill 决定、TPOT 主要由 decode 每步决定。</p>
 <blockquote>
-<p>另外两个偶尔会见到的派生量，了解即可：
-- <strong>E2EL（End-to-End Latency）</strong>：请求发出到最后一个 token 收完，<span class="arithmatex">\(\text{E2EL} = \text{TTFT} + \text{TPOT} \times (N_{\text{out}} - 1)\)</span>，即端到端总时长
-- <strong>ITL（Inter-Token Latency）</strong>：相邻两 token 的精确间隔。单请求下 ITL 均值 = TPOT；多请求聚合时 TPOT 按请求平均、ITL 按 token 平均，serving 报告偶尔区分</p>
+<p><strong>派生指标</strong>：<strong>E2EL（End-to-End Latency）</strong> <span class="arithmatex">\(= \text{TTFT} + \text{TPOT} \times (N_{\text{out}} - 1)\)</span> 为端到端总时长；<strong>ITL（Inter-Token Latency）</strong>为相邻两 token 精确间隔，单请求均值等于 TPOT，多请求聚合时 TPOT 按请求平均、ITL 按 token 平均。</p>
 </blockquote>
-<p><strong>分位数比平均更重要</strong>：生产里常说的<strong>长尾</strong>指延迟分布的末端——少数最慢的请求。Mean 会被长尾拉偏但定位不到它，分位数才能抓到。</p>
+<p>Mean 易被少数极慢请求（<strong>长尾</strong>）拉偏却无法定位，生产 SLO 通常约束 <strong>P95 / P99</strong>（例如 P99 TTFT = 100 s 表示 1% 请求等待超 100 s）：</p>
 <table>
 <thead>
 <tr>
@@ -2044,42 +2044,36 @@
 <tr>
 <td>Mean</td>
 <td>算术平均</td>
-<td>趋势监控，但被长尾拉偏</td>
+<td>趋势监控，易受长尾拉偏</td>
 </tr>
 <tr>
 <td>P50（median）</td>
-<td>一半请求低于此值</td>
-<td>"典型用户"的体验</td>
+<td>50% 请求低于此值</td>
+<td>典型用户体验</td>
 </tr>
 <tr>
 <td>P95 / P99</td>
 <td>95% / 99% 请求低于此值</td>
-<td>抓长尾，SLA 的常用阈值</td>
+<td>刻画长尾，常用 SLA 阈值</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>P99 TTFT = 100 s 意味着 1% 用户要等 100 秒以上才看到第一个字——高流量下不可忽视。生产 SLO 通常以 P95 / P99 为准而非 mean，"治理长尾"本质上就是压低 P95 / P99。</p>
-</blockquote>
 <h3 id="22">2.2 并发吞吐（系统视角）</h3>
-<blockquote>
-<p>引擎视角，看引擎整体能扛多少并发请求。单请求延迟仍看 §2.1。</p>
-</blockquote>
 <ul>
-<li><strong>TPS</strong>（tokens/s）：每秒处理的 token 数。分为 <strong>Input TPS</strong>（prefill 主导）/ <strong>Output TPS</strong>（decode 主导），对应 §1.2 的 compute-bound / memory-bound。</li>
-<li><strong>RPS</strong>（requests/s）：每秒完成请求数，粒度更粗，benchmark 报告常用。</li>
+<li><strong>TPS</strong>（tokens/s）：每秒处理 token 数，分 <strong>Input TPS</strong>（prefill 主导）与 <strong>Output TPS</strong>（decode 主导），对应 §1.2 两类受限形态。</li>
+<li><strong>RPS</strong>（requests/s）：每秒完成请求数，粒度更粗，常用于 benchmark。</li>
 </ul>
-<p>提高并发，TPS 不会线性增长——画出来大致是一条<strong>饱和曲线</strong>：</p>
-<p><img src="../assets/08-inference-basics/fig-02.png" alt="image-20260622001059201" style="zoom:40%;" /></p>
-<p>由于资源有限，过了饱和点请求开始排队、KV cache 反复 evict——TPS <strong>倒退</strong>；排队也让 P95 / P99 的增长速度远超 mean（<strong>长尾</strong>被放大）。</p>
-<p>仅看 raw TPS 是不够的：raw TPS 把所有完成的请求都计入，但延迟超标的请求实际已不可用。引入<strong>延迟阈值 SLO</strong>（如 <code>TTFT(P95) ≤ 500 ms</code>），<strong>只统计达标的</strong> = <strong>Goodput</strong>。结论因此修正：引擎真正能承受的并发上限是 <strong>Goodput 的峰值</strong>，比 raw TPS 饱和点更早到达——这也是 PD 分离论文 DistServe 选 Goodput 而非 raw TPS 作主优化目标的原因。</p>
+<p>并发升高时，TPS 呈<strong>饱和曲线</strong>：</p>
+<p><img src="../assets/08-inference-basics/fig-02.png" alt="image-20260622001059201" style="width: 510px; max-width: 100%;" /></p>
+<p>超过饱和点后，请求排队且 KV cache 反复驱逐（evict），raw TPS 倒退，P95 / P99 急剧放大。</p>
+<p>raw TPS 计入全部完成请求，包含已超时的不可用响应。引入延迟阈值 <strong>SLO</strong>（如 <code>TTFT(P95) ≤ 500 ms</code>）且仅统计达标请求，即 <strong>Goodput</strong>。引擎真实并发上限是 <strong>Goodput 峰值</strong>（早于 raw TPS 饱和点），这也是 PD 分离论文 DistServe 以 Goodput 为主目标的原因。</p>
 <h3 id="23-vs">2.3 核心权衡：延迟 vs 吞吐</h3>
-<p>把 §2.1 的延迟和 §2.2 的吞吐放一起看，根本矛盾在 §1.2 两阶段对 batch 的需求相反：</p>
+<p>矛盾源于 §1.2 两阶段相反的 batch 偏好：</p>
 <table>
 <thead>
 <tr>
 <th>阶段</th>
-<th>瓶颈</th>
+<th>主要限制</th>
 <th>batch 偏好</th>
 </tr>
 </thead>
@@ -2087,100 +2081,89 @@
 <tr>
 <td>Prefill</td>
 <td>compute-bound</td>
-<td>小 batch 即可打满，再大提升有限</td>
+<td>小 batch 即可打满算力，继续加大增益有限</td>
 </tr>
 <tr>
 <td>Decode</td>
 <td>memory-bound</td>
-<td>大 batch 摊薄搬运成本，吞吐随并发提升</td>
+<td>大 batch 摊薄权重搬运，吞吐随并发上升</td>
 </tr>
 </tbody>
 </table>
-<p>→ <strong>压 TTFT</strong>：满足 prefill 需求，小 batch、独占资源 → 吞吐低
-→ <strong>提吞吐</strong>：满足 decode 需求，大 batch、共享资源 → TTFT 上涨</p>
-<p>后面整套优化都在这条 tradeoff 上找折中：</p>
+<ul>
+<li><strong>压 TTFT</strong>：小 batch、独占资源（偏 prefill）→ 吞吐低</li>
+<li><strong>提吞吐</strong>：大 batch、共享资源（偏 decode）→ TTFT 上涨</li>
+</ul>
+<p>后续优化均围绕这一权衡展开：</p>
 <table>
 <thead>
 <tr>
 <th>思路</th>
 <th>做法</th>
-<th>在哪展开</th>
+<th>后续章节</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>continuous batching</strong></td>
-<td>decode 中途插新请求</td>
-<td>PD 混合（后续篇）</td>
+<td>decode 中途插入新请求</td>
+<td>PD 混合</td>
 </tr>
 <tr>
 <td><strong>chunked prefill</strong></td>
-<td>长 prefill 切片，和 decode 同步跑</td>
-<td>PD 混合（后续篇）</td>
+<td>长 prefill 切片并与 decode 同跑</td>
+<td>PD 混合</td>
 </tr>
 <tr>
 <td><strong>PD 分离</strong></td>
-<td>prefill / decode 分池，各用最优并行</td>
-<td>PD 分离（后续篇）</td>
+<td>prefill / decode 分池，各自选最优并行</td>
+<td>PD 分离</td>
 </tr>
 <tr>
 <td><strong>投机解码</strong></td>
-<td>一步 decode 出多个 token</td>
-<td>投机解码（后续篇）</td>
+<td>单步 decode 产出多个 token</td>
+<td>投机解码</td>
 </tr>
 </tbody>
 </table>
 <h2 id="3-kv-cache">3. KV Cache</h2>
 <h3 id="31-cache">3.1 为什么要存 cache</h3>
-<p>先回顾 MHA：三步公式，两次 matmul 夹一个 softmax：</p>
+<p>MHA 为两次矩阵乘夹一次 softmax：</p>
 <div class="arithmatex">\[
 S = Q K^\top / \sqrt{d} \;\;\xrightarrow{\text{softmax}}\;\; A \;\;\xrightarrow{\;\cdot V\;}\;\; O
 \]</div>
-<p><strong>训练</strong>里整段一次性并行前向，K, V 是 forward 内的中间值，算完用完即弃——<strong>无需存储，因为不会再次使用</strong>。</p>
-<p><strong>推理（decode）情况不同</strong>。自回归、逐 token 生成意味着每一步都要让新 token 对<strong>前面所有 token</strong> 做一次 attention：</p>
+<p>训练整句一次并行前向，K / V 用完即弃。自回归 decode 第 <span class="arithmatex">\(L\)</span> 步仅新增 <span class="arithmatex">\(\mathbf{q}_L, \mathbf{k}_L, \mathbf{v}_L\)</span>，但 attention 需读取全部 <span class="arithmatex">\(j \le L\)</span> 的 <span class="arithmatex">\((\mathbf{k}_j, \mathbf{v}_j)\)</span>：</p>
 <p><img src="../assets/08-inference-basics/fig-03.png" alt="attention-pipeline" style="zoom: 33%;" /></p>
-<p>decode 第 <span class="arithmatex">\(L\)</span> 步：</p>
-<ul>
-<li>新计算的只有 <span class="arithmatex">\(\mathbf{q}_L\)</span>、<span class="arithmatex">\(\mathbf{k}_L\)</span>、<span class="arithmatex">\(\mathbf{v}_L\)</span>（图中加粗的最后一行 / 列）</li>
-<li>但 attention 要算的是 <span class="arithmatex">\(\mathbf{q}_L\)</span> 对<strong>所有</strong> <span class="arithmatex">\(j \le L\)</span> 的 token 的 attention，所以前 <span class="arithmatex">\(L-1\)</span> 个 <span class="arithmatex">\(\mathbf{k}_j, \mathbf{v}_j\)</span> 都要参与——<strong>会被反复读取</strong></li>
-<li>下一步（<span class="arithmatex">\(L+1\)</span>）会再读取这些 KV，加上新的 <span class="arithmatex">\(\mathbf{k}_L, \mathbf{v}_L\)</span>；再下一步同理……</li>
-</ul>
-<p>再加上<strong>关键观察</strong>——保证这种复用在数学上是合法的：</p>
-<blockquote>
-<p>已计算的 token <span class="arithmatex">\(j &lt; L\)</span>，其 <span class="arithmatex">\((\mathbf{k}_j, \mathbf{v}_j)\)</span> 不会再变。</p>
-</blockquote>
-<p><strong>反复读取 + 值不变</strong> → 计算一次后缓存、跨 decode step 复用，即 <strong>KV cache</strong>：每层 attention 的 K, V 常驻 HBM。否则就退化为 §1.1 朴素 generate 那种每步重算整段、<span class="arithmatex">\(O(T^2)\)</span> 的浪费。</p>
+<p>因果掩码下，历史 token <span class="arithmatex">\(j &lt; L\)</span> 的 <span class="arithmatex">\((\mathbf{k}_j, \mathbf{v}_j)\)</span> <strong>值不再变化</strong>。<strong>反复读取 + 值不变</strong> → 首次算完常驻 HBM 跨步复用，即 <strong>KV Cache</strong>（模型对前文的记忆，丢失即丧失对应上下文）：</p>
 <table>
 <thead>
 <tr>
-<th></th>
+<th>模式</th>
 <th>每步 K / V 投影</th>
 <th>生成 <span class="arithmatex">\(T\)</span> token 总投影</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>不带 cache（§1.1 朴素 generate）</td>
+<td>不带 cache（§1.1 朴素 <code>generate</code>）</td>
 <td>重算全部 <span class="arithmatex">\(t\)</span> 个位置</td>
 <td><span class="arithmatex">\(O(T^2)\)</span></td>
 </tr>
 <tr>
-<td>带 cache</td>
+<td>带 KV cache</td>
 <td>只算新增 1 个位置</td>
 <td><span class="arithmatex">\(O(T)\)</span></td>
 </tr>
 </tbody>
 </table>
-<p><strong>这组 KV 即模型对前文的"记忆"</strong>——attention 通过读取它们才能"看见"前文，KV 丢失则对应上下文也不复存在。后续整条优化线都围绕这份记忆展开。</p>
 <h3 id="32-mha-kv-cache">3.2 手写 MHA + KV Cache</h3>
 <blockquote>
-<p>常考手写题。它是 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md §4.1</a> LLaMA 版训练 attention 的推理版（命名为 <code>MHA_KV</code>），相对训练版只多了 RoPE 的位置偏移和 KV 拼接两处。建议熟练掌握。</p>
+<p>相对 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md §4.1</a> 训练版 LLaMA Attention，推理版 <code>MHA_KV</code> 仅增两处：<strong>RoPE 位置偏移</strong>与 <strong>KV 拼接</strong>。</p>
 </blockquote>
-<p>KV cache 即每层 attention 的 <span class="arithmatex">\(K, V\)</span> 常驻 HBM，每层一份。流程如下（括号内步骤与训练版 MHA 相同）：</p>
+<p>每层各自维护一份常驻 HBM 的 <code>(past_k, past_v)</code>（括号内同训练版 MHA）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cache:  past_k, past_v: [B, num_head, past_kv_len, head_dim]    各一份, 随生成增长
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>流程:   (proj → split heads) → rope → add kv → (Q@K) → mask → (softmax → @V → merge head → out_proj)
 </code></pre></div>
-<p>decode 每步：用新 token 算出这一层的 <span class="arithmatex">\(\mathbf{k}, \mathbf{v}\)</span>，沿 <code>seq_len</code> 维拼到 cache 末尾，再用全量 <span class="arithmatex">\(K, V\)</span> 算 attention：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rotary_embedding_torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">RotaryEmbedding</span>      <span class="c1"># 同 01-Transformer §4.1，不手写 RoPE</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2223,29 +2206,20 @@ S = Q K^\top / \sqrt{d} \;\;\xrightarrow{\text{softmax}}\;\; A \;\;\xrightarrow{
 <a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
 </code></pre></div>
 <ul>
-<li>prefill：<code>T = n</code>（一批新 token 一次性前向）。首轮 <code>past_kv</code> 传 None 从空建起；多轮 / 复用前缀时 <code>past_kv</code> 非空，新 token 追加到已有 cache 末尾（上面 <code>mask</code> 的 <code>diagonal=past_kv_len</code> 正是为此）。</li>
-<li>decode：<code>past_kv</code> 是上一步返回的 <code>(k, v)</code>，<code>T = 1</code>，只算新 token。</li>
-</ul>
-<p>两个 decode 容易写错、也最常被追问的点：</p>
-<ul>
-<li><strong>RoPE 的位置偏移</strong>：cache 里存的是<strong>已旋转过</strong>的 K，新 token 的 q / k 要按其绝对位置 <code>past_kv_len</code> 旋转。若漏掉 offset，相对位置全部错位。</li>
-<li><strong>causal mask</strong>：prefill 段内部需要 mask（token 不能看后面的）；decode 时 query 只有 1 个，可见范围就是全部已缓存的 K，无需 mask。</li>
+<li><strong>Prefill / Decode 调用</strong>：prefill 传入 <code>T = n</code>（首轮 <code>past_kv=None</code>，多轮复用前缀时非空，由 <code>diagonal=past_kv_len</code> 掩蔽块内未来位置）；decode 传入上步 <code>(k, v)</code> 且 <code>T = 1</code>。</li>
+<li><strong>RoPE 偏移</strong>：cache 存的是<strong>已旋转</strong>的 K，新 token 的 <code>q / k</code> 须按绝对位置 <code>past_kv_len</code> 旋转，漏掉则相对位置全错。</li>
+<li><strong>Causal mask</strong>：prefill 块内需要 mask；decode 仅 1 个 query 且可见全部已缓存 K，无需 mask。</li>
 </ul>
 <blockquote>
-<p>真实框架（HF / vLLM）不会每步 <code>torch.cat</code>（反复分配显存很慢），而是预分配定长 buffer、用游标写入。</p>
+<p>真实引擎（HF / vLLM）用预分配定长 buffer + 游标写入替代每步 <code>torch.cat</code>，避免频繁显存重分配。</p>
 </blockquote>
 <h3 id="33">3.3 显存测算</h3>
-<p>KV cache 总大小（字节）：</p>
+<p>KV cache 总字节数：</p>
 <div class="arithmatex">\[
 \text{KV bytes} = 2 \times b \times L \times s \times (n_{kv} \cdot d_h) \times \text{dtype\_bytes}
 \]</div>
-<ul>
-<li><span class="arithmatex">\(2\)</span>：K 和 V 各一份</li>
-<li><span class="arithmatex">\(b\)</span> batch、<span class="arithmatex">\(L\)</span> 层数、<span class="arithmatex">\(s\)</span> 序列长（prompt + 已生成）</li>
-<li><span class="arithmatex">\(n_{kv} \cdot d_h\)</span>：每个 token 每层的 KV 维度（MHA 下 <span class="arithmatex">\(n_{kv} = n_{head}\)</span>，即 <span class="arithmatex">\(= d_{model}\)</span>）</li>
-<li>dtype_bytes：bf16 = 2</li>
-</ul>
-<p>单看"<strong>每 token 每模型</strong>占多少"最直观（batch=1，bf16）：<span class="arithmatex">\(2 \times L \times (n_{kv}\cdot d_h) \times 2\)</span>：</p>
+<p>其中 <span class="arithmatex">\(2\)</span> 为 K/V 各一份，<span class="arithmatex">\(b\)</span> 为 batch，<span class="arithmatex">\(L\)</span> 为层数，<span class="arithmatex">\(s\)</span> 为序列总长，MHA 下 <span class="arithmatex">\(n_{kv}\cdot d_h = d_{model}\)</span>，bf16 下 <code>dtype_bytes = 2</code>。</p>
+<p>单 token 全模型开销（batch=1, bf16）为 <span class="arithmatex">\(2 \times L \times (n_{kv}\cdot d_h) \times 2\)</span>：</p>
 <table>
 <thead>
 <tr>
@@ -2287,127 +2261,96 @@ S = Q K^\top / \sqrt{d} \;\;\xrightarrow{\text{softmax}}\;\; A \;\;\xrightarrow{
 </tr>
 </tbody>
 </table>
-<p>表里前三行直接套上面公式即可；MLA 那行是特例——它存的是一个同时还原 K 和 V 的联合隐向量（§4.4 展开）。</p>
 <blockquote>
-<p>Llama-3-8B 若用 MHA（32 个 KV 头）会是 512 KiB/token，GQA-8 将其压到 128 KiB（4×）；DeepSeek-V3 若用 MHA（128 头）约 3.8 MiB/token，MLA 压到 68.6 KiB。压缩机制详见 §4。</p>
+<p>前三行直接套公式，Llama-3-8B 用 GQA-8 较 32 头 MHA（512 KiB）压缩 4×。DeepSeek-V3 的 MLA 是特例：每 token 只存一份联合隐向量（同时还原 K 和 V，不再乘公式中的 2，§4.4），即 <span class="arithmatex">\(61 \times 576 \times 2\,\text{B} \approx 68.6\,\text{KiB}\)</span>，较 128 头 MHA（~3.8 MiB/token）大幅压缩。</p>
 </blockquote>
 <h3 id="34-kv-cache">3.4 KV cache 太贵：衍生的优化方向</h3>
-<p>KV cache 正比 token 数 × batch，长上下文 / 高并发下是显存与访存的双重瓶颈（§3.3 + §1.2 decode memory-bound）。围绕"对 KV cache 做什么"，推理优化大致分五类：</p>
-<p><img src="../assets/08-inference-basics/fig-01.png" alt="image-20260622001150907" style="zoom: 45%;" /></p>
-<p>分两层，正交、可叠加：</p>
+<p>KV cache 随 <span class="arithmatex">\(s \times b\)</span> 线性增长，长上下文与高并发下会同时成为显存容量与 HBM 带宽的双重瓶颈（§3.3 + §1.2）。针对 KV 的优化分正交、可叠加的两层：</p>
+<p><img src="../assets/08-inference-basics/fig-01.png" alt="image-20260622001150907" style="width: 610px; max-width: 100%;" /></p>
 <ul>
-<li><strong>模型层</strong>（改 attention 结构、训练时定死、写进权重）：MQA / GQA / MLA，<strong>本篇 §4</strong>。</li>
-<li><strong>推理框架运行时层</strong>（模型不动、serving 时做），后续篇一一展开：<ul>
-<li>PagedAttention 是<strong>显存管理</strong>——接近 OS 虚拟内存的分页式管理，不动 KV 值</li>
-<li>PrefixCache / 稀疏 KV / KV 量化 是对 <strong>KV 内容</strong> 的操作（共享 / 丢 / 压）</li>
+<li><strong>模型层（改 attention 结构、训练固化）</strong>：MQA / GQA / MLA（本篇 §4）。</li>
+<li><strong>运行时层（模型不动、serving 优化，后续篇展开）</strong>：<strong>PagedAttention</strong>（类 OS 虚拟内存分页防碎片，不动 KV 值）；<strong>PrefixCache</strong>（共享相同前缀）/ <strong>稀疏 KV</strong>（丢弃或召回历史）/ <strong>KV 量化</strong>（降低每元素位宽）。</li>
 </ul>
-</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>对 KV cache 动手：
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  显存怎么放      → PagedAttention   （放：模仿 OS 虚拟内存的分页管理、防碎片）
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  请求间复用      → PrefixCache      （共享：相同前缀复用 KV）
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  历史 KV 太长    → 稀疏 KV          （扔：丢 / 召回历史）
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  每 token 太大   → KV 量化          （压：每个 KV 元素更少 bit）
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>另外两条轴（不是 KV 操作）:
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  调度 / 吞吐     → continuous batching / PD 分离 / chunked prefill
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  减 decode 步数  → 投机解码
-</code></pre></div>
+<p>此外还有两条非 KV 轴：调度吞吐（continuous batching / chunked prefill / PD 分离）与减少 decode 步数（投机解码）。</p>
 <h2 id="4-kvmqa-gqa-mla">4. 模型层省 KV：MQA / GQA / MLA</h2>
-<blockquote>
-<p><strong>为什么本篇只展开 MQA / GQA / MLA、其余留到后续篇？</strong> 因为模型层（在 PyTorch attention 模块里直接改）是最直接的省 KV 路线。其余几类都属于推理框架运行时层，各自展开成一篇专题。</p>
-</blockquote>
-<p>这四种 attention 是一条演化线，都在"省 KV cache"和"训练表达力"之间重新权衡。</p>
+<p>四种 attention 沿同一条轴演化：在 KV cache 开销与表达力之间重新权衡。</p>
 <h3 id="41-mha">4.1 MHA 优化思路</h3>
-<p>attention 唯一的硬约束来自<strong>残差</strong>：输出要能加回输入 <code>x + attn(x)</code>，所以输出维度必须 = <span class="arithmatex">\(d_{model}\)</span>（即 <strong>hidden_dim</strong>，模型设计时确定，如 Llama-7B = 4096；见 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md §2.4</a>）。<strong>这个约束只管输出，不管中间怎么算。</strong></p>
+<p>Attention 唯一的硬维度约束来自残差 <code>x + attn(x)</code>：输出宽度必须等于 <span class="arithmatex">\(d_{model}\)</span>（如 Llama-7B 为 4096；残差连接见 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md §2.2</a>），中间计算不受此约束。</p>
 <p><img src="../assets/08-inference-basics/fig-04.png" alt="image-20260621222028102" style="zoom:50%;" /></p>
-<p>拆开一层 attention：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>x [d_model] ──► Q = Wq·x  [n_head × d_h]  ┐
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>                K = Wk·x  [n_kv  × d_h]   ├─► attn ─► O [n_head × d_h] ─► Wo ─► [d_model]
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>                V = Wv·x  [n_kv  × d_h]   ┘                                       ↑ 残差只 pin 这里
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>x [d_model] ──► Q = Wq·x  [n_head × d_h]  ┐
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>                K = Wk·x  [n_kv  × d_h]   ├─► attn ─► O [n_head × d_h] ─► Wo ─► [d_model]
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>                V = Wv·x  [n_kv  × d_h]   ┘                                       ↑ 残差只 pin 这里
 </code></pre></div>
 <ul>
-<li><strong>被 pin 的</strong>：输出 = <span class="arithmatex">\(n_{head} \times d_h\)</span>，由于 Q 与输出形状相同，Q 的头数与形状由此被间接定住（这是表达力的来源）。</li>
-<li><strong>没被 pin 的</strong>：K / V 存几个头（<span class="arithmatex">\(n_{kv}\)</span>），残差完全不约束。</li>
+<li><strong>被约束</strong>：输出经 <span class="arithmatex">\(W_o\)</span> 映射回 <span class="arithmatex">\(d_{model}\)</span>；为保持多头表达力，注意力输出 <span class="arithmatex">\(O\)</span> 与 <span class="arithmatex">\(Q\)</span> 维持 <span class="arithmatex">\(n_{head} \times d_h\)</span>。</li>
+<li><strong>未被约束</strong>：KV 头数 <span class="arithmatex">\(n_{kv}\)</span> 不受残差维度约束。MHA 令 <span class="arithmatex">\(n_{kv} = n_{head}\)</span> 只是约定，却把 KV cache（<span class="arithmatex">\(\propto n_{kv}\)</span>）拉到最大。</li>
 </ul>
-<p>MHA <strong>默认令 <span class="arithmatex">\(n_{kv} = n_{head}\)</span></strong>——这只是约定而非约束，但 KV cache ∝ <span class="arithmatex">\(n_{kv}\)</span>（§3.3），MHA 将其设到了最大值。</p>
-<p>优化方向因此清晰：<strong>保持输出（Q 头数不变、表达力不损失），只压缩未被 pin 的 KV 侧</strong>。</p>
-<ul>
-<li><strong>MQA / GQA</strong>：KV 头数从 <span class="arithmatex">\(n_{head}\)</span> 砍到 1 / <span class="arithmatex">\(G\)</span>（§4.2 / §4.3）</li>
-<li><strong>MLA</strong>：放弃"按头存 KV"，换成低秩隐向量（§4.4）</li>
-</ul>
+<p>因此优化思路是<strong>保 Q 头数不变，仅压缩 KV 侧</strong>：少存头（MQA / GQA，§4.2–4.3）或改存低秩隐向量（MLA，§4.4）：</p>
 <div class="arithmatex">\[
 \text{KV 维度}：\quad \underbrace{n_{head}\cdot d_h}_{\text{MHA}} \;\to\; \underbrace{n_{kv}\cdot d_h}_{\text{MQA/GQA},\ n_{kv}&lt;n_{head}} \;\to\; \underbrace{d_c + d_h^R}_{\text{MLA}}
 \]</div>
-<p><img src="../assets/08-inference-basics/fig-05.png" alt="image-20260622001251978" style="zoom:45%;" /></p>
+<p><img src="../assets/08-inference-basics/fig-05.png" alt="image-20260622001251978" style="width: 612px; max-width: 100%;" /></p>
 <h3 id="42-mqa">4.2 MQA</h3>
-<p>MQA（Multi-Query Attention，Google 2019）最激进：<strong>所有 Q 头共享同一份 K / V</strong>，只有 Q 还是多头。KV 维度从 <span class="arithmatex">\(n_{head}\cdot d_h\)</span> 降到 <span class="arithmatex">\(d_h\)</span>（1 个头），KV cache 缩小 <span class="arithmatex">\(n_{head}\)</span> 倍。</p>
-<p>代码 diff 就是 K / V 投影的输出维度（相对 §3.2）：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">)</span>            <span class="c1"># Q 仍是满头 num_heads × head_dim</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">k_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">)</span>         <span class="c1"># ← K 只投影出 1 个头</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="bp">self</span><span class="o">.</span><span class="n">v_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">)</span>         <span class="c1"># ← V 只投影出 1 个头</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># 算 attention 时 1 份 K/V broadcast 给所有 Q 头</span>
+<p>MQA（Multi-Query Attention，Google 2019）让所有 Q 头共享<strong>同一份 K / V</strong>（<span class="arithmatex">\(n_{kv}=1\)</span>），KV cache 缩小 <span class="arithmatex">\(n_{head}\)</span> 倍。相对 §3.2 仅改 K / V 投影输出维：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">)</span>            <span class="c1"># Q 仍是满头 num_heads × head_dim</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">k_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">)</span>         <span class="c1"># ← K 只投影出 1 个头</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="bp">self</span><span class="o">.</span><span class="n">v_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">)</span>         <span class="c1"># ← V 只投影出 1 个头</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># 算 attention 时 1 份 K/V broadcast 给所有 Q 头</span>
 </code></pre></div>
-<p>代价是表达力：KV 只剩一组，多头不再能在 K / V 维度各自建模，质量有可观下降。因此 MQA 很少被原样大规模采用，更多作为 GQA 的极端端点存在（PaLM、Falcon 用过）。</p>
+<p>代价是各头无法独立建模 K / V 子空间、质量下降明显；除早期 PaLM / Falcon 外，现多作为 GQA 的 <span class="arithmatex">\(G=1\)</span> 端点。</p>
 <h3 id="43-gqa">4.3 GQA</h3>
-<p>GQA（Grouped-Query Attention，Google 2023）是折中：把 <span class="arithmatex">\(n_{head}\)</span> 个 Q 头分成 <span class="arithmatex">\(G\)</span> 组，<strong>每组共享一份 K / V</strong>。</p>
-<ul>
-<li><span class="arithmatex">\(G = 1\)</span>：所有头共享 → 退化成 MQA</li>
-<li><span class="arithmatex">\(G = n_{head}\)</span>：每头一份 → 退化成 MHA</li>
-<li><span class="arithmatex">\(1 &lt; G &lt; n_{head}\)</span>：之间连续插值</li>
-</ul>
-<p>KV cache 缩小 <span class="arithmatex">\(n_{head} / G\)</span> 倍。实践中 <span class="arithmatex">\(G\)</span> 取 8 是常见平衡点（Llama-2-70B、Llama-3 全系、Qwen2/3 多数档位均为 GQA-8）：相对 MHA 将 KV 减少数倍，质量几乎无损。完整 code（★ 是相对 §3.2 MHA_KV 的改动）：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">GQA_KV</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_head</span><span class="p">,</span> <span class="n">num_kv_head</span><span class="p">,</span> <span class="n">dim</span><span class="p">):</span>     <span class="c1"># ★ 多一个 num_kv_head 参数</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="k">assert</span> <span class="n">num_head</span> <span class="o">%</span> <span class="n">num_kv_head</span> <span class="o">==</span> <span class="mi">0</span>                 <span class="c1"># ★ 必须整除</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span> <span class="o">=</span> <span class="n">num_head</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_kv_head</span> <span class="o">=</span> <span class="n">num_kv_head</span>                     <span class="c1"># ★ KV 组数 G</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">group_size</span> <span class="o">=</span> <span class="n">num_head</span> <span class="o">//</span> <span class="n">num_kv_head</span>          <span class="c1"># ★ 每组 Q 数量</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">dim</span> <span class="o">=</span> <span class="n">dim</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span> <span class="o">=</span> <span class="n">dim</span> <span class="o">//</span> <span class="n">num_head</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">k_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">num_kv_head</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  <span class="c1"># ★ K 只投影 G 个头</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">v_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">num_kv_head</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  <span class="c1"># ★ V 同</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">rope</span> <span class="o">=</span> <span class="n">RotaryEmbedding</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">)</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>  <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">past_kv</span><span class="p">):</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>    <span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    <span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_kv_head</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># ★ 用 num_kv_head 拆头</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">v_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_kv_head</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># ★</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="c1"># rope</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>    <span class="n">past_kv_len</span> <span class="o">=</span> <span class="n">past_kv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">0</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>    <span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>    <span class="c1"># add previous kv cache —— cache 里只存 num_kv_head 份, 这就是省 KV 的来源</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>    <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>      <span class="n">past_k</span><span class="p">,</span> <span class="n">past_v</span> <span class="o">=</span> <span class="n">past_kv</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>      <span class="n">k</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_k</span><span class="p">,</span> <span class="n">k</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>      <span class="n">v</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_v</span><span class="p">,</span> <span class="n">v</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>    <span class="n">new_kv</span> <span class="o">=</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>                                                       <span class="c1"># ★ 在 expand 前保存 cache</span>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>    <span class="c1"># ★ expand: 每份 KV broadcast 给组内 group_size 个 Q (逻辑展开, 不真复制显存)</span>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a>    <span class="n">k</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">repeat_interleave</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group_size</span><span class="p">,</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>                     <span class="c1"># [B, num_head, T, head_dim]</span>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a>    <span class="n">v</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">repeat_interleave</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group_size</span><span class="p">,</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a>    <span class="c1"># q@k/sqrt(d)</span>
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="n">q</span> <span class="o">@</span> <span class="n">k</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a>    <span class="c1"># mask</span>
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a>    <span class="k">if</span> <span class="n">T</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a>      <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">device</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">diagonal</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span>
-<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a>      <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
-<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a>    <span class="c1"># softmax</span>
-<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-8-42" name="__codelineno-8-42" href="#__codelineno-8-42"></a>    <span class="c1"># @v</span>
-<a id="__codelineno-8-43" name="__codelineno-8-43" href="#__codelineno-8-43"></a>    <span class="n">out</span> <span class="o">=</span> <span class="p">(</span><span class="n">attn</span> <span class="o">@</span> <span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-8-44" name="__codelineno-8-44" href="#__codelineno-8-44"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">new_kv</span>                                     <span class="c1"># ★ 返回 expand 前的 (num_kv_head 份)</span>
+<p>GQA（Grouped-Query Attention，Google 2023）将 <span class="arithmatex">\(n_{head}\)</span> 个 Q 头分为 <span class="arithmatex">\(G\)</span> 组，<strong>每组共享一份 K / V</strong>，KV cache 缩小 <span class="arithmatex">\(n_{head}/G\)</span> 倍。<span class="arithmatex">\(G=1\)</span> 退化为 MQA，<span class="arithmatex">\(G=n_{head}\)</span> 退化为 MHA；实践常取 <span class="arithmatex">\(G=8\)</span>（Llama-2-70B、Llama-3 全系、Qwen2/3 多数档位），质量几乎无损。完整实现（★ 为相对 §3.2 <code>MHA_KV</code> 的改动）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">GQA_KV</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_head</span><span class="p">,</span> <span class="n">num_kv_head</span><span class="p">,</span> <span class="n">dim</span><span class="p">):</span>     <span class="c1"># ★ 多一个 num_kv_head 参数</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="k">assert</span> <span class="n">num_head</span> <span class="o">%</span> <span class="n">num_kv_head</span> <span class="o">==</span> <span class="mi">0</span>                 <span class="c1"># ★ 必须整除</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span> <span class="o">=</span> <span class="n">num_head</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_kv_head</span> <span class="o">=</span> <span class="n">num_kv_head</span>                     <span class="c1"># ★ KV 组数 G</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">group_size</span> <span class="o">=</span> <span class="n">num_head</span> <span class="o">//</span> <span class="n">num_kv_head</span>          <span class="c1"># ★ 每组 Q 数量</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">dim</span> <span class="o">=</span> <span class="n">dim</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span> <span class="o">=</span> <span class="n">dim</span> <span class="o">//</span> <span class="n">num_head</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">k_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">num_kv_head</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  <span class="c1"># ★ K 只投影 G 个头</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">v_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">num_kv_head</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  <span class="c1"># ★ V 同</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">rope</span> <span class="o">=</span> <span class="n">RotaryEmbedding</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span><span class="p">)</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">past_kv</span><span class="p">):</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>    <span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    <span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_kv_head</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># ★ 用 num_kv_head 拆头</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>    <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">v_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_kv_head</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># ★</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>    <span class="c1"># rope</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    <span class="n">past_kv_len</span> <span class="o">=</span> <span class="n">past_kv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">0</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    <span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    <span class="c1"># add previous kv cache —— cache 里只存 num_kv_head 份, 这就是省 KV 的来源</span>
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>    <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>      <span class="n">past_k</span><span class="p">,</span> <span class="n">past_v</span> <span class="o">=</span> <span class="n">past_kv</span>
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>      <span class="n">k</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_k</span><span class="p">,</span> <span class="n">k</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>      <span class="n">v</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_v</span><span class="p">,</span> <span class="n">v</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>    <span class="n">new_kv</span> <span class="o">=</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>                                                       <span class="c1"># ★ 在 expand 前保存 cache</span>
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>    <span class="c1"># ★ repeat_interleave 将每份 KV 展开给组内 group_size 个 Q（new_kv 仍只存 G 份）</span>
+<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>    <span class="n">k</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">repeat_interleave</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group_size</span><span class="p">,</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>                     <span class="c1"># [B, num_head, total_len, head_dim]</span>
+<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>    <span class="n">v</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">repeat_interleave</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group_size</span><span class="p">,</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>    <span class="c1"># q@k/sqrt(d)</span>
+<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="n">q</span> <span class="o">@</span> <span class="n">k</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">head_dim</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>    <span class="c1"># mask</span>
+<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>    <span class="k">if</span> <span class="n">T</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>      <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">device</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">diagonal</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span>
+<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>      <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
+<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>    <span class="c1"># softmax</span>
+<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a>    <span class="c1"># @v</span>
+<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a>    <span class="n">out</span> <span class="o">=</span> <span class="p">(</span><span class="n">attn</span> <span class="o">@</span> <span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">new_kv</span>                                     <span class="c1"># ★ 返回 expand 前的 (num_kv_head 份)</span>
 </code></pre></div>
 <blockquote>
-<p><code>repeat_interleave</code> / <code>expand</code> 只是逻辑展开，不真复制显存——KV cache 里仍只存 <span class="arithmatex">\(G\)</span> 份。真正在 kernel 层处理"一份 KV 服务多个 Q 头"的是 FlashAttention 的 GQA 支持（一个 KV block 被组内多个 Q 复用）。</p>
+<p><code>repeat_interleave</code> 仅作此处 matmul 展开（零拷贝视图需用 <code>expand</code>，真实部署由 FlashAttention GQA kernel 复用同一 KV block）；持久化 <code>new_kv</code> 仍只存 <span class="arithmatex">\(G\)</span> 份。</p>
 </blockquote>
 <h3 id="44-mla">4.4 MLA</h3>
-<p>MQA / GQA 是"少存几个头"，MLA（Multi-head Latent Attention，DeepSeek-V2）换了一种思路，设计也明显更复杂：<strong>把每个 token 的 K/V 一起压成低维 latent <span class="arithmatex">\(\mathbf{c}_t\)</span> 存储，使用时再还原</strong>（类似 LoRA 式低秩分解，cache 中只存低维 <span class="arithmatex">\(\mathbf{c}_t\)</span>）。</p>
-<p>对照 §3.2 的 MHA 流程，先抓住一个直觉：<strong>只有 <code>Q@K</code> 这一步被改，<code>@V</code> 及之后完全不变</strong>——因为位置（RoPE）只参与 <code>Q·K</code> 打分，不进入 value。</p>
-<p><strong>额外要存的权重</strong>（都是固定模型权重、每层一份、不随 token 涨；真正进 cache 的只有 <span class="arithmatex">\(\mathbf{c}\)</span> 和 <span class="arithmatex">\(k^R\)</span>）：</p>
+<p>MLA（Multi-head Latent Attention，DeepSeek-V2）改存低维联合隐向量 <span class="arithmatex">\(\mathbf{c}_t\)</span>，类比 LoRA 低秩分解；计算时再还原各头独立的 K / V，表达力接近 MHA。在还原出各头独立的 <span class="arithmatex">\(K^C, V\)</span> 后，相对 §3.2 MHA <strong>仅改 <code>Q@K</code> 打分</strong>（拆为内容与 RoPE 两路），<code>@V</code> 及之后流程不变（RoPE 不进入 value）。</p>
+<p>固定权重（每层一份，真正进 cache 的只有 <span class="arithmatex">\(\mathbf{c}\)</span> 与 <span class="arithmatex">\(k^R\)</span>）：</p>
 <table>
 <thead>
 <tr>
@@ -2418,89 +2361,84 @@ S = Q K^\top / \sqrt{d} \;\;\xrightarrow{\text{softmax}}\;\; A \;\;\xrightarrow{
 <tbody>
 <tr>
 <td><span class="arithmatex">\(W^{DKV}\)</span></td>
-<td>下投影 <span class="arithmatex">\(h \to \mathbf{c}\)</span>，把输入压成 latent（<strong><span class="arithmatex">\(\mathbf{c}\)</span> 进 cache</strong>）</td>
+<td>下投影 <span class="arithmatex">\(h \to \mathbf{c}\)</span>，输入压成隐向量（<strong><span class="arithmatex">\(\mathbf{c}\)</span> 进 cache</strong>）</td>
 </tr>
 <tr>
 <td><span class="arithmatex">\(W^{UK}\)</span></td>
-<td>上投影 <span class="arithmatex">\(\mathbf{c} \to K\)</span>，还原出<strong>每头各异</strong>的 key</td>
+<td>上投影 <span class="arithmatex">\(\mathbf{c} \to K\)</span>，还原<strong>每头各异</strong>的 key</td>
 </tr>
 <tr>
 <td><span class="arithmatex">\(W^{UV}\)</span></td>
-<td>上投影 <span class="arithmatex">\(\mathbf{c} \to V\)</span>，还原出每头各异的 value</td>
+<td>上投影 <span class="arithmatex">\(\mathbf{c} \to V\)</span>，还原<strong>每头各异</strong>的 value</td>
 </tr>
 <tr>
 <td><span class="arithmatex">\(W^{KR}\)</span></td>
-<td>生成解耦 RoPE key <span class="arithmatex">\(k^R\)</span>（<strong>共享一份、带位置</strong>，<span class="arithmatex">\(k^R\)</span> 也进 cache）</td>
+<td>生成共享单头、带位置的解耦 RoPE key <span class="arithmatex">\(k^R\)</span>（<strong><span class="arithmatex">\(k^R\)</span> 进 cache</strong>）</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>还原出的 K/V 每头各异，区别于 MQA 的"所有头共用一份"——MLA 是各头从同一个 latent <strong>解出各自的</strong> K/V，因此表达力接近 MHA。</p>
-</blockquote>
-<p>完整 code（★ 是相对 §3.2 MHA_KV 的改动）：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">MLA_KV</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_head</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">d_c</span> <span class="o">=</span> <span class="mi">512</span><span class="p">,</span> <span class="n">d_h</span> <span class="o">=</span> <span class="mi">128</span><span class="p">,</span> <span class="n">d_h_R</span> <span class="o">=</span> <span class="mi">64</span><span class="p">):</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span> <span class="o">=</span> <span class="n">num_head</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span>      <span class="o">=</span> <span class="n">d_h</span>           <span class="c1"># 每头内容段 dim</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span>    <span class="o">=</span> <span class="n">d_h_R</span>         <span class="c1"># 解耦 RoPE key dim (共享单头)</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">d_c</span>      <span class="o">=</span> <span class="n">d_c</span>           <span class="c1"># latent dim</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    <span class="c1"># Q: 比 MHA 每头多劈一段 q^R 扛位置</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span>   <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">num_head</span> <span class="o">*</span> <span class="p">(</span><span class="n">d_h</span> <span class="o">+</span> <span class="n">d_h_R</span><span class="p">),</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  <span class="c1"># ★ q 多劈 d_h_R</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    <span class="c1"># ★ KV 改成: 下投影出 latent + 两个上投影还原成各头 K^C / V</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_DKV</span>    <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">d_c</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>                <span class="c1"># ★ h → c (代替 W_K/W_V)</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_UK</span>     <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_c</span><span class="p">,</span> <span class="n">num_head</span> <span class="o">*</span> <span class="n">d_h</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>     <span class="c1"># ★ c → K^C (各头各异)</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_UV</span>     <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_c</span><span class="p">,</span> <span class="n">num_head</span> <span class="o">*</span> <span class="n">d_h</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>     <span class="c1"># ★ c → V   (各头各异)</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="c1"># ★ 共享单头的 RoPE key</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_KR</span>     <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">d_h_R</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>              <span class="c1"># ★ 共享单头, 带位置</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">num_head</span> <span class="o">*</span> <span class="n">d_h</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">rope</span>     <span class="o">=</span> <span class="n">RotaryEmbedding</span><span class="p">(</span><span class="n">d_h_R</span><span class="p">)</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>  <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">past_kv</span><span class="p">):</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>    <span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>    <span class="c1"># ★ Q 劈成两段: 内容 q^C + 位置 q^R</span>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>    <span class="n">q_C</span><span class="p">,</span> <span class="n">q_R</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">split</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">d_h</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>    <span class="c1"># ★ latent c (代替 K, V 投影; 不分头, shape = [B, T, d_c])</span>
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>    <span class="n">c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_DKV</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>    <span class="c1"># ★ 共享单头 RoPE key, shape = [B, 1, T, d_h_R]</span>
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>    <span class="n">k_R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_KR</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">)</span>
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>    <span class="c1"># rope —— 只 rope 位置段 (q^R / k_R), 内容段不 rope</span>
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>    <span class="n">past_kv_len</span> <span class="o">=</span> <span class="n">past_kv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">0</span>
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>    <span class="n">q_R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">q_R</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>    <span class="n">k_R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">k_R</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>    <span class="c1"># ★ add kv cache: 拼的是 (c, k_R), 不是 (K, V)!</span>
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>    <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>      <span class="n">past_c</span><span class="p">,</span> <span class="n">past_k_R</span> <span class="o">=</span> <span class="n">past_kv</span>
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>      <span class="n">c</span>   <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_c</span><span class="p">,</span>   <span class="n">c</span><span class="p">],</span>   <span class="n">dim</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>      <span class="n">k_R</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_k_R</span><span class="p">,</span> <span class="n">k_R</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>    <span class="n">new_kv</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">k_R</span><span class="p">)</span>                                                     <span class="c1"># ★ cache 每 token 仅 d_c + d_h_R</span>
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>    <span class="c1"># ★ 还原各头各异的 K^C, V</span>
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>    <span class="n">K_C</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_UK</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>    <span class="n">V</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_UV</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a>    <span class="c1"># ★ Q@K = 内容段 + 位置段相加 (MLA 核心结构改动)</span>
-<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="p">(</span><span class="n">q_C</span> <span class="o">@</span> <span class="n">K_C</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">q_R</span> <span class="o">@</span> <span class="n">k_R</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">d_h</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a>    <span class="c1"># mask / softmax (不变)</span>
-<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a>    <span class="k">if</span> <span class="n">T</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a>      <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">K_C</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">device</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">diagonal</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span>
-<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a>      <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
-<a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a>    <span class="c1"># @V + merge + out_proj (不变)</span>
-<a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a>    <span class="n">out</span> <span class="o">=</span> <span class="p">(</span><span class="n">attn</span> <span class="o">@</span> <span class="n">V</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-9-50" name="__codelineno-9-50" href="#__codelineno-9-50"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">new_kv</span>
+<p>完整实现（★ 为相对 §3.2 <code>MHA_KV</code> 的改动）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">MLA_KV</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_head</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">d_c</span> <span class="o">=</span> <span class="mi">512</span><span class="p">,</span> <span class="n">d_h</span> <span class="o">=</span> <span class="mi">128</span><span class="p">,</span> <span class="n">d_h_R</span> <span class="o">=</span> <span class="mi">64</span><span class="p">):</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span> <span class="o">=</span> <span class="n">num_head</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span>      <span class="o">=</span> <span class="n">d_h</span>           <span class="c1"># 每头内容段 dim</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span>    <span class="o">=</span> <span class="n">d_h_R</span>         <span class="c1"># 解耦 RoPE key dim (共享单头)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">d_c</span>      <span class="o">=</span> <span class="n">d_c</span>           <span class="c1"># latent dim</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="c1"># Q: 比 MHA 每头多劈一段 q^R 扛位置</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span>   <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">num_head</span> <span class="o">*</span> <span class="p">(</span><span class="n">d_h</span> <span class="o">+</span> <span class="n">d_h_R</span><span class="p">),</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>  <span class="c1"># ★ q 多劈 d_h_R</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="c1"># ★ KV 改成: 下投影出 latent + 两个上投影还原成各头 K^C / V</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_DKV</span>    <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">d_c</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>                <span class="c1"># ★ h → c (代替 W_K/W_V)</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_UK</span>     <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_c</span><span class="p">,</span> <span class="n">num_head</span> <span class="o">*</span> <span class="n">d_h</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>     <span class="c1"># ★ c → K^C (各头各异)</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_UV</span>     <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_c</span><span class="p">,</span> <span class="n">num_head</span> <span class="o">*</span> <span class="n">d_h</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>     <span class="c1"># ★ c → V   (各头各异)</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="c1"># ★ 共享单头的 RoPE key</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">W_KR</span>     <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">d_h_R</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>              <span class="c1"># ★ 共享单头, 带位置</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">num_head</span> <span class="o">*</span> <span class="n">d_h</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">rope</span>     <span class="o">=</span> <span class="n">RotaryEmbedding</span><span class="p">(</span><span class="n">d_h_R</span><span class="p">)</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>  <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">past_kv</span><span class="p">):</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="c1"># ★ Q 劈成两段: 内容 q^C + 位置 q^R</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_proj</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>    <span class="n">q_C</span><span class="p">,</span> <span class="n">q_R</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">split</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">d_h</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>    <span class="c1"># ★ latent c (代替 K, V 投影; 不分头, shape = [B, T, d_c])</span>
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>    <span class="n">c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_DKV</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>    <span class="c1"># ★ 共享单头 RoPE key, shape = [B, 1, T, d_h_R]</span>
+<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>    <span class="n">k_R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_KR</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">)</span>
+<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>    <span class="c1"># rope —— 只 rope 位置段 (q^R / k_R), 内容段不 rope</span>
+<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>    <span class="n">past_kv_len</span> <span class="o">=</span> <span class="n">past_kv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">0</span>
+<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>    <span class="n">q_R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">q_R</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
+<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>    <span class="n">k_R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rope</span><span class="o">.</span><span class="n">rotate_queries_or_keys</span><span class="p">(</span><span class="n">k_R</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span>
+<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a>    <span class="c1"># ★ add kv cache: 拼的是 (c, k_R), 不是 (K, V)!</span>
+<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a>    <span class="k">if</span> <span class="n">past_kv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a>      <span class="n">past_c</span><span class="p">,</span> <span class="n">past_k_R</span> <span class="o">=</span> <span class="n">past_kv</span>
+<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a>      <span class="n">c</span>   <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_c</span><span class="p">,</span>   <span class="n">c</span><span class="p">],</span>   <span class="n">dim</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a>      <span class="n">k_R</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">past_k_R</span><span class="p">,</span> <span class="n">k_R</span><span class="p">],</span> <span class="n">dim</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a>    <span class="n">new_kv</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">k_R</span><span class="p">)</span>                                                     <span class="c1"># ★ cache 每 token 仅 d_c + d_h_R</span>
+<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a>    <span class="c1"># ★ 还原各头各异的 K^C, V</span>
+<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a>    <span class="n">K_C</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_UK</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a>    <span class="n">V</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">W_UV</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a>    <span class="c1"># ★ Q@K = 内容段 + 位置段相加 (MLA 核心结构改动)</span>
+<a id="__codelineno-8-42" name="__codelineno-8-42" href="#__codelineno-8-42"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="p">(</span><span class="n">q_C</span> <span class="o">@</span> <span class="n">K_C</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">q_R</span> <span class="o">@</span> <span class="n">k_R</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">d_h</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">d_h_R</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-8-43" name="__codelineno-8-43" href="#__codelineno-8-43"></a>    <span class="c1"># mask / softmax (不变)</span>
+<a id="__codelineno-8-44" name="__codelineno-8-44" href="#__codelineno-8-44"></a>    <span class="k">if</span> <span class="n">T</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-8-45" name="__codelineno-8-45" href="#__codelineno-8-45"></a>      <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">K_C</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">device</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">diagonal</span> <span class="o">=</span> <span class="n">past_kv_len</span><span class="p">)</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span>
+<a id="__codelineno-8-46" name="__codelineno-8-46" href="#__codelineno-8-46"></a>      <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
+<a id="__codelineno-8-47" name="__codelineno-8-47" href="#__codelineno-8-47"></a>    <span class="n">attn</span> <span class="o">=</span> <span class="n">attn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-8-48" name="__codelineno-8-48" href="#__codelineno-8-48"></a>    <span class="c1"># @V + merge + out_proj (不变)</span>
+<a id="__codelineno-8-49" name="__codelineno-8-49" href="#__codelineno-8-49"></a>    <span class="n">out</span> <span class="o">=</span> <span class="p">(</span><span class="n">attn</span> <span class="o">@</span> <span class="n">V</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-8-50" name="__codelineno-8-50" href="#__codelineno-8-50"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out_proj</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">new_kv</span>
 </code></pre></div>
-<p><code>Q@K</code> 拆成"内容段 + 位置段"两项相加是 MLA 的核心设计：内容段 <span class="arithmatex">\(K^C\)</span> 不带位置，位置段由共享的带 RoPE key 单独承载。</p>
-<p><strong>这不是数学上复现标准 RoPE</strong>——标准 RoPE 把内容和位置耦合在 key 的所有维度上；MLA 主动将两者拆成两路，换来内容通道可被吸收（见下）。</p>
+<p>MLA 将 <code>Q@K</code> 主动拆成无位置的 <span class="arithmatex">\(K^C\)</span> 与共享带 RoPE 的 <span class="arithmatex">\(k^R\)</span> 两路（不等价于标准 RoPE），目的是让内容通道支持<strong>矩阵吸收</strong>：</p>
 <blockquote>
-<p><strong>吸收</strong>：上面"还原 <span class="arithmatex">\(K^C\)</span> / <span class="arithmatex">\(V\)</span>"运行时其实不做——<span class="arithmatex">\(W^{UK}\)</span> 可预乘进 <span class="arithmatex">\(W^Q\)</span>、<span class="arithmatex">\(W^{UV}\)</span> 预乘进 <span class="arithmatex">\(W^O\)</span>，直接在低维空间用 q 和 latent 计算。于是<strong>访存像 MQA</strong>（一份共享 latent 读一次），<strong>表达力像 MHA</strong>（每头 query 变换不同）。</p>
+<p><strong>矩阵吸收</strong>：推理时不显式还原 <span class="arithmatex">\(K^C / V\)</span>，将 <span class="arithmatex">\(W^{UK}\)</span> 预乘进 <span class="arithmatex">\(W^Q\)</span>、<span class="arithmatex">\(W^{UV}\)</span> 预乘进 <span class="arithmatex">\(W^O\)</span>，直接在低维空间用 <span class="arithmatex">\(q\)</span> 与 <span class="arithmatex">\(\mathbf{c}\)</span> 计算。由此实现 <strong>MQA 级访存</strong>（共享一份 latent）与 <strong>MHA 级表达力</strong>（每头独立 query 变换）。</p>
 </blockquote>
-<p><strong>代价与收益</strong>：每 token 每层实际缓存 <span class="arithmatex">\(d_c + d_h^R\)</span>。</p>
-<p>DeepSeek-V2 取 <span class="arithmatex">\(d_c=512, d_h^R=64\)</span>（共 576），相比同代 GQA 减少约 93% KV cache；代价是结构 / kernel / 训练都明显比 MQA / GQA 复杂——这也是稠密模型默认仍用 GQA、MLA 主要见于 DeepSeek 系的原因。</p>
+<p>DeepSeek-V2 取 <span class="arithmatex">\(d_c=512, d_h^R=64\)</span>（共 576）：按 DeepSeek-V2 论文口径，相对层数更多、单 token KV 更大的 DeepSeek 67B 可省约 93.3% KV cache；若按单层同口径对比，MLA（576）较 GQA-8（2048）省约 3.6×，较 128 头 MHA（32,768）省约 57×。因结构、kernel 与训练复杂度高，稠密模型仍多用 GQA，MLA 主要用于 DeepSeek 系。</p>
 <h3 id="45-cache">4.5 Cache 需求对比</h3>
 <table>
 <thead>
 <tr>
-<th></th>
+<th>变体</th>
 <th>每 token 每层 KV</th>
 <th>训练表达力</th>
 <th>推理收益</th>
@@ -2518,124 +2456,132 @@ S = Q K^\top / \sqrt{d} \;\;\xrightarrow{\text{softmax}}\;\; A \;\;\xrightarrow{
 <tr>
 <td><strong>MQA</strong></td>
 <td><span class="arithmatex">\(2\,d_h\)</span></td>
-<td>弱（KV 只一组）</td>
+<td>弱（KV 仅一组）</td>
 <td>KV ÷ <span class="arithmatex">\(n_{head}\)</span>，质量下降明显</td>
 <td>PaLM、Falcon</td>
 </tr>
 <tr>
 <td><strong>GQA</strong></td>
 <td><span class="arithmatex">\(2\,G\,d_h\)</span></td>
-<td>接近 MHA（<span class="arithmatex">\(G\)</span> 适中时）</td>
-<td>KV ÷ <span class="arithmatex">\((n_{head}/G)\)</span>，质量几乎不掉</td>
+<td>接近 MHA（<span class="arithmatex">\(G\)</span> 适中）</td>
+<td>KV ÷ <span class="arithmatex">\((n_{head}/G)\)</span>，质量几乎无损</td>
 <td>Llama-3、Qwen2/3</td>
 </tr>
 <tr>
 <td><strong>MLA</strong></td>
 <td><span class="arithmatex">\(d_c + d_h^R\)</span></td>
-<td>强（低秩但联合压缩）</td>
-<td>KV 最小，但结构最复杂</td>
+<td>强（低秩联合压缩）</td>
+<td>KV 最小，结构最复杂</td>
 <td>DeepSeek-V2/V3</td>
 </tr>
 </tbody>
 </table>
 <h2 id="5-sampling">5. Sampling</h2>
-<p>得到最后一个位置的 logits（词表上每个 token 的分数）后，如何选下一个 token，就是采样。它和 KV cache 那条线正交——只决定生成的确定性 vs 多样性，不影响推理的计算结构，属于解码算法的设计。本节相对独立，了解即可。</p>
+<p>从末位 logits 选 next token 的解码策略，与 KV cache 正交，仅控制确定性与多样性。</p>
 <h3 id="51">5.1 基本策略</h3>
-<ul>
-<li><strong>Greedy（贪心）</strong>：每步选概率最高的 token。简单可复现，但容易重复单调。</li>
-<li><strong>Random Sampling</strong>：按 softmax 概率直接抽样。具备多样性，但质量不稳定。</li>
-<li><strong>Top-k</strong>：只在概率最高的 <span class="arithmatex">\(k\)</span> 个里采样，其余置零再归一化，截断长尾。<span class="arithmatex">\(k=1\)</span> 即 greedy。</li>
-<li><strong>Top-p（核采样 / Nucleus）</strong>：从大到小累加概率，到刚超过 <span class="arithmatex">\(p\)</span> 为止的那批 token 里采样。保留集合大小<strong>随分布形状自适应</strong>，通常优于 top-k。</li>
-<li><strong>Beam Search</strong>：同时维护 <span class="arithmatex">\(k\)</span> 条候选序列，按累计对数概率扩展、剪枝。偏高似然、通顺但保守，常用于翻译 / 摘要，<strong>开放式生成基本不用</strong>（缺乏多样性，且每条 beam 各自维护一份 KV cache，成本高）。</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>机制</th>
+<th>特点与适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Greedy</strong></td>
+<td>每步取概率最高 token</td>
+<td>确定可复现，易重复单调</td>
+</tr>
+<tr>
+<td><strong>Random Sampling</strong></td>
+<td>按 softmax 概率直接抽样</td>
+<td>多样性高，质量不稳定</td>
+</tr>
+<tr>
+<td><strong>Top-k</strong></td>
+<td>仅留最高 <span class="arithmatex">\(k\)</span> 个重归一化抽样（<span class="arithmatex">\(k=1\)</span> 即 greedy）</td>
+<td>截断长尾，但 <span class="arithmatex">\(k\)</span> 固定</td>
+</tr>
+<tr>
+<td><strong>Top-p（Nucleus）</strong></td>
+<td>按概率降序累加至刚超 <span class="arithmatex">\(p\)</span> 的最小集合抽样</td>
+<td>集合大小随分布自适应，通常优于 top-k</td>
+</tr>
+<tr>
+<td><strong>Beam Search</strong></td>
+<td>维护 <span class="arithmatex">\(k\)</span> 条候选按累计对数概率扩展剪枝</td>
+<td>适合翻译/摘要；开放生成少用（缺多样性且每 beam 独占 KV cache）</td>
+</tr>
+</tbody>
+</table>
 <h3 id="52-temperature">5.2 Temperature</h3>
-<p>Temperature <span class="arithmatex">\(T\)</span> 不直接选 token，而是先缩放 logits 再 softmax：</p>
+<p>Temperature <span class="arithmatex">\(T\)</span> 在 softmax 前缩放 logits：</p>
 <div class="arithmatex">\[
 p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}
 \]</div>
-<ul>
-<li><span class="arithmatex">\(T &lt; 1\)</span>：分布更尖锐，更倾向最高分（更确定）</li>
-<li><span class="arithmatex">\(T &gt; 1\)</span>：分布更平坦，更随机</li>
-<li><span class="arithmatex">\(T \to 0\)</span>：退化成 greedy；<span class="arithmatex">\(T \to \infty\)</span>：趋近均匀</li>
-</ul>
+<p><span class="arithmatex">\(T &lt; 1\)</span> 分布更尖锐确定（<span class="arithmatex">\(T \to 0\)</span> 退化为 greedy）；<span class="arithmatex">\(T &gt; 1\)</span> 更平坦随机（<span class="arithmatex">\(T \to \infty\)</span> 趋近均匀）。</p>
 <h3 id="53">5.3 工程组合</h3>
-<p>实际推理里这些串成一条流水线，再叠惩罚项：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>logits ─► temperature 缩放 ─► top-k 截断 ─► top-p 截断 ─► softmax ─► 按概率抽 1 个
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>                              （repetition_penalty / logit_bias 在 softmax 前改 logits）
+<p>实际推理按流水线串联，并在 softmax 前叠加惩罚项：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>logits ─► temperature 缩放 ─► top-k 截断 ─► top-p 截断 ─► softmax ─► 按概率抽 1 个
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>                              （repetition_penalty / logit_bias 在 softmax 前改 logits）
 </code></pre></div>
 <ul>
-<li><strong>repetition_penalty</strong>：对最近已生成过的 token 压低 logit，避免重复生成。</li>
-<li><strong>logit_bias / bad words</strong>：强制禁用或鼓励某些 token（屏蔽词、强制格式）。</li>
+<li><strong><code>repetition_penalty</code></strong>：压低近期已生成 token 的 logit，抑制重复。</li>
+<li><strong><code>logit_bias</code> / bad words</strong>：强制屏蔽或提升特定 token（过滤词、约束格式）。</li>
+<li><strong>常用配置</strong>：对话取 <code>temperature≈0.7 + top_p≈0.9</code>；确定性结构化输出取 <code>temperature=0</code>。</li>
 </ul>
-<p>典型配置：ChatBot 类用 <code>temperature≈0.7 + top_p≈0.9</code>；要稳定可复现的结构化输出用 <code>temperature=0</code>（greedy）。</p>
 <h2 id="6-generatekv-cache-pd">6. 手写 generate（KV Cache + PD 两阶段）</h2>
-<p>常考手写题：写一个 next-token <code>generate()</code>，带 KV cache、分 prefill / decode 两阶段。</p>
-<h3 id="61-code">6.1 核心 code（需要背诵）</h3>
+<h3 id="61">6.1 核心代码</h3>
 <p><strong>[Next Token Generate]</strong></p>
 <ul>
-<li>Input：model, input_ids, max_new_tokens, [past], [eos_id]<ul>
-<li>input_ids: [B, n] prompt</li>
+<li><strong>接口</strong>：输入 <code>(model, input_ids [B, n], max_new_tokens, [past], [eos_id])</code> → 输出 <code>(generated_ids [B, n + gen_len], past)</code>（<code>past</code> 供下轮复用）。</li>
+<li><strong>流程</strong>：Prefill 一次前向 <code>input_ids</code> 建 KV cache 并采首 token；Decode 循环输入单 token <code>next_id</code> 复用 <code>past</code>，全 batch 命中 EOS 后退出。</li>
 </ul>
-</li>
-<li>Output：(generated_ids [B, n + 生成长度], past) —— past 给下一轮复用</li>
-<li>Prefill：(past, input_ids) → model → logits, past<ul>
-<li>next_id = sample(logits[:, -1]) → 写入 out / 检查 EOS</li>
-</ul>
-</li>
-<li>Decode：循环 (past, next_id) → model → logits, past<ul>
-<li>next_id = sample(logits[:, -1]) → 写入 out / 检查 EOS（全 batch 完成才退）</li>
-</ul>
-</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">input_ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="p">,</span> <span class="n">past</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eos_id</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  <span class="n">B</span> <span class="o">=</span> <span class="n">input_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                           <span class="c1"># input_ids: [B, n]</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  <span class="c1"># prefill: 整段 prompt 一次前向, 写进 KV cache</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  <span class="n">logits</span><span class="p">,</span> <span class="n">past</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">past</span><span class="p">)</span>            <span class="c1"># logits [B, n, V]; past 可空(新会话)/非空(多轮复用)</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  <span class="n">next_id</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">logits</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>            <span class="c1"># logits[:,-1] [B, V] → next_id [B, 1]</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="n">next_id</span><span class="p">]</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  <span class="n">finished</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">input_ids</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>   <span class="c1"># 各序列是否已完成</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  <span class="k">if</span> <span class="n">eos_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="n">finished</span> <span class="o">=</span> <span class="n">next_id</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="n">eos_id</span>        <span class="c1"># prefill 出的第一个 token 也可能是 EOS</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  <span class="c1"># decode: 每步只输入上一步产出的 1 个 token</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_new_tokens</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    <span class="n">logits</span><span class="p">,</span> <span class="n">past</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">next_id</span><span class="p">,</span> <span class="n">past</span><span class="p">)</span>            <span class="c1"># 输入 [B,1] → logits [B, 1, V]; 复用历史 KV</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    <span class="n">next_id</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">logits</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>          <span class="c1"># [B, 1]</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    <span class="k">if</span> <span class="n">eos_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>      <span class="n">next_id</span> <span class="o">=</span> <span class="n">next_id</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">finished</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">eos_id</span><span class="p">)</span>  <span class="c1"># 已停的填 EOS, 不再附加新 token</span>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>      <span class="n">finished</span> <span class="o">|=</span> <span class="p">(</span><span class="n">next_id</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="n">eos_id</span><span class="p">)</span>                <span class="c1"># 累积: 一旦停就永远算停(异步结束)</span>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">next_id</span><span class="p">)</span>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>    <span class="k">if</span> <span class="n">eos_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">finished</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>      <span class="c1"># 全停才退</span>
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>      <span class="k">break</span>
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>  <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">input_ids</span><span class="p">,</span> <span class="o">*</span><span class="n">out</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">past</span> <span class="c1"># [B, n + 生成长度], past 给下一轮复用</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">input_ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="p">,</span> <span class="n">past</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eos_id</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  <span class="n">B</span> <span class="o">=</span> <span class="n">input_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                           <span class="c1"># input_ids: [B, n]</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  <span class="c1"># prefill: 整段 prompt 一次前向, 写进 KV cache</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  <span class="n">logits</span><span class="p">,</span> <span class="n">past</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">past</span><span class="p">)</span>            <span class="c1"># logits [B, n, V]; past 可空(新会话)/非空(多轮复用)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  <span class="n">next_id</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">logits</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>            <span class="c1"># logits[:,-1] [B, V] → next_id [B, 1]</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="n">next_id</span><span class="p">]</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  <span class="n">finished</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">input_ids</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>   <span class="c1"># 各序列是否已完成</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>  <span class="k">if</span> <span class="n">eos_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>    <span class="n">finished</span> <span class="o">=</span> <span class="n">next_id</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="n">eos_id</span>        <span class="c1"># prefill 出的第一个 token 也可能是 EOS</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>  <span class="c1"># decode: 每步只输入上一步产出的 1 个 token</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>  <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_new_tokens</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>    <span class="k">if</span> <span class="n">eos_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">finished</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>      <span class="c1"># prefill 或上一步已全停则直接退出</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>      <span class="k">break</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>    <span class="n">logits</span><span class="p">,</span> <span class="n">past</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">next_id</span><span class="p">,</span> <span class="n">past</span><span class="p">)</span>            <span class="c1"># 输入 [B,1] → logits [B, 1, V]; 复用历史 KV</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>    <span class="n">next_id</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">logits</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>          <span class="c1"># [B, 1]</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>    <span class="k">if</span> <span class="n">eos_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>      <span class="n">next_id</span> <span class="o">=</span> <span class="n">next_id</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">finished</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">eos_id</span><span class="p">)</span>  <span class="c1"># 已停的填 EOS, 不再附加新 token</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>      <span class="n">finished</span> <span class="o">|=</span> <span class="p">(</span><span class="n">next_id</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="n">eos_id</span><span class="p">)</span>                <span class="c1"># 累积: 一旦停就永远算停(异步结束)</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">next_id</span><span class="p">)</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>  <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">input_ids</span><span class="p">,</span> <span class="o">*</span><span class="n">out</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">past</span> <span class="c1"># [B, n + 生成长度], past 给下一轮复用</span>
 </code></pre></div>
-<p><strong>[Sampling pipeline]</strong></p>
-<p>次要，了解即可。（§5：temperature → top-k → top-p → 按概率抽 1 个）</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>   <span class="c1"># logits: [B, V]</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  <span class="k">if</span> <span class="n">temperature</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>                             <span class="c1"># greedy (可复现)</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="k">return</span> <span class="n">logits</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>         <span class="c1"># [B, 1]</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>  <span class="n">logits</span> <span class="o">=</span> <span class="n">logits</span> <span class="o">/</span> <span class="n">temperature</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>  <span class="k">if</span> <span class="n">top_k</span><span class="p">:</span>                                        <span class="c1"># 只留最高的 k 个</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    <span class="n">kth</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">top_k</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>    <span class="c1"># 第 k 大的门槛 [B, 1]</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>    <span class="n">logits</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">logits</span> <span class="o">&lt;</span> <span class="n">kth</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>  <span class="k">if</span> <span class="n">top_p</span><span class="p">:</span>                                        <span class="c1"># 留累计概率到 p 的最小集合</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="n">s</span><span class="p">,</span> <span class="n">si</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">descending</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># s/si: [B, V] 排序后的值 / 原下标</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>    <span class="n">cum</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>                 <span class="c1"># [B, V] 累计概率</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>    <span class="n">drop</span> <span class="o">=</span> <span class="n">cum</span> <span class="o">&gt;</span> <span class="n">top_p</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>    <span class="n">drop</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="n">drop</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>         <span class="c1"># 右移一位, 保留刚越过 p 的那个</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>    <span class="n">drop</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">drop</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>    <span class="n">logits</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">si</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>   <span class="c1"># 散回原词表序 [B, V]</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>  <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># [B, V] 概率 → 抽 1 个 → [B, 1]</span>
+<p><strong>[Sampling pipeline]</strong>（§5：temperature → top-k → top-p → 抽样）</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>   <span class="c1"># logits: [B, V]</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  <span class="k">if</span> <span class="n">temperature</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>                             <span class="c1"># greedy (可复现)</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    <span class="k">return</span> <span class="n">logits</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>         <span class="c1"># [B, 1]</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  <span class="n">logits</span> <span class="o">=</span> <span class="n">logits</span> <span class="o">/</span> <span class="n">temperature</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  <span class="k">if</span> <span class="n">top_k</span><span class="p">:</span>                                        <span class="c1"># 只留最高的 k 个</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>    <span class="n">kth</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">top_k</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>    <span class="c1"># 第 k 大的门槛 [B, 1]</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    <span class="n">logits</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">logits</span> <span class="o">&lt;</span> <span class="n">kth</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  <span class="k">if</span> <span class="n">top_p</span><span class="p">:</span>                                        <span class="c1"># 留累计概率到 p 的最小集合</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="n">s</span><span class="p">,</span> <span class="n">si</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">descending</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># s/si: [B, V] 排序后的值 / 原下标</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    <span class="n">cum</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>                 <span class="c1"># [B, V] 累计概率</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>    <span class="n">drop</span> <span class="o">=</span> <span class="n">cum</span> <span class="o">&gt;</span> <span class="n">top_p</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    <span class="n">drop</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="n">drop</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>         <span class="c1"># 右移一位, 保留刚越过 p 的那个</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    <span class="n">drop</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">drop</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span>
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    <span class="n">logits</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">))</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">si</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>   <span class="c1"># 散回原词表序 [B, V]</span>
+<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># [B, V] 概率 → 抽 1 个 → [B, 1]</span>
 </code></pre></div>
 <h3 id="62">6.2 完整可跑版</h3>
-<p>完整版：<a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/08_mini_inference.ipynb">08_mini_inference.ipynb</a> ｜ <a href="https://drive.google.com/file/d/1Zlicq3BShtFv4iWECkbHSqJ2iNZT42xW/view?usp=sharing">Colab</a>（免费 T4 可跑）</p>
-<ul>
-<li>核心： §6.1 那两段 generate + sample </li>
-<li>其他部分：DecoderBlock + MiniLlama_KV 装配让上面能跑起来</li>
-</ul>
-<p>将同一份 generate 应用到真实 TinyLlama-1.1B-Chat 上，可以成功续写啦：</p>
+<p>完整 notebook（含 <code>DecoderBlock</code> + <code>MiniLlama_KV</code> 装配，T4 可跑）：<a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/08_mini_inference.ipynb">08_mini_inference.ipynb</a> ｜ <a href="https://drive.google.com/file/d/1Zlicq3BShtFv4iWECkbHSqJ2iNZT42xW/view?usp=sharing">Colab</a></p>
+<p>将同一份 <code>generate()</code> 直接用于 TinyLlama-1.1B-Chat 的续写输出：</p>
 <blockquote>
 <p>Prompt：<em>"The future of LLM inference is"</em></p>
 <p>Output：<em>"...not to be confused with a particular machine learning algorithm or framework. Rather, it is the development of new techniques and architectures that can be used to perform highly efficient and accurate inference on large-scale data sets. These techniques can range from novel optimization methods to novel hardware architectures that enable efficient parallelism..."</em></p>
@@ -2698,12 +2644,14 @@ p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/heading-font.js"></script>
+      
+        <script src="../javascripts/lang-switch.js"></script>
       
         <script src="../javascripts/katex.js"></script>
       

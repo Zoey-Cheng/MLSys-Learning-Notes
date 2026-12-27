@@ -20,10 +20,14 @@
       
       
         
+          <link rel="alternate" href="01_03_VLM.html" hreflang="zh">
+        
+          <link rel="alternate" href="../en/01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_03_VLM.html" hreflang="en">
+        
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -148,6 +152,32 @@
     
       <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
     
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="01_03_VLM.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_03_VLM.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
     
     
       
@@ -478,7 +508,7 @@
   <a href="#11-llm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.1 相比LLM的三段式
+        1.1 相比 LLM 的三段式
       
     </span>
   </a>
@@ -489,7 +519,7 @@
   <a href="#12-vit-token" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.2 ViT: 图变 token (通常冻结)
+        1.2 ViT：图变 token
       
     </span>
   </a>
@@ -500,7 +530,7 @@
   <a href="#13-clip-siglip" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.3 CLIP / SigLIP: 图文语义对齐 (通常冻结)
+        1.3 CLIP / SigLIP：图文语义对齐
       
     </span>
   </a>
@@ -508,10 +538,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#14-llava" class="md-nav__link">
+  <a href="#14-connector" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.4 LLaVA: 图文空间对齐
+        1.4 Connector：空间对齐的三条路线
       
     </span>
   </a>
@@ -522,7 +552,7 @@
   <a href="#15" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.5 一条时间线
+        1.5 演进时间线
       
     </span>
   </a>
@@ -538,19 +568,19 @@
   <a href="#2-vlm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. 手写一个最小 VLM
+        2. 手写最小 VLM
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. 手写一个最小 VLM">
+    <nav class="md-nav" aria-label="2. 手写最小 VLM">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#21-llava-mini-vlm" class="md-nav__link">
+  <a href="#21-llava-minivlm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.1 LLaVA 式 mini VLM
+        2.1 LLaVA 骨架（MiniVLM）
       
     </span>
   </a>
@@ -561,7 +591,7 @@
   <a href="#22" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.2 训练范式：两阶段
+        2.2 两阶段训练
       
     </span>
   </a>
@@ -574,15 +604,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-real-world" class="md-nav__link">
+  <a href="#3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. 走向 real-world：绕不开的问题
+        3. 真实场景的三个工程问题
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="3. 走向 real-world：绕不开的问题">
+    <nav class="md-nav" aria-label="3. 真实场景的三个工程问题">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -597,10 +627,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#32-1d-2d-m-rope" class="md-nav__link">
+  <a href="#32-2d-rope-m-rope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.2 位置编码：1D → 2D / M-RoPE
+        3.2 位置编码：2D-RoPE &amp; M-RoPE
       
     </span>
   </a>
@@ -611,7 +641,7 @@
   <a href="#33-token-patchmerger" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.3 token 压缩：PatchMerger
+        3.3 Token 压缩：PatchMerger
       
     </span>
   </a>
@@ -639,7 +669,7 @@
   <a href="#41" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4.1 设计变化对比
+        4.1 五代演进对比
       
     </span>
   </a>
@@ -678,7 +708,7 @@
   <a href="#51" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.1 设计变化对比
+        5.1 演进对比
       
     </span>
   </a>
@@ -697,10 +727,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#53-vlm" class="md-nav__link">
+  <a href="#53" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.3 其它 VLM 线
+        5.3 其它主流路线速览
       
     </span>
   </a>
@@ -716,18 +746,7 @@
   <a href="#6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. 总结
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. 代码实现
+        6. 总结与代码验证
       
     </span>
   </a>
@@ -1531,7 +1550,7 @@
   <a href="#11-llm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.1 相比LLM的三段式
+        1.1 相比 LLM 的三段式
       
     </span>
   </a>
@@ -1542,7 +1561,7 @@
   <a href="#12-vit-token" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.2 ViT: 图变 token (通常冻结)
+        1.2 ViT：图变 token
       
     </span>
   </a>
@@ -1553,7 +1572,7 @@
   <a href="#13-clip-siglip" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.3 CLIP / SigLIP: 图文语义对齐 (通常冻结)
+        1.3 CLIP / SigLIP：图文语义对齐
       
     </span>
   </a>
@@ -1561,10 +1580,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#14-llava" class="md-nav__link">
+  <a href="#14-connector" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.4 LLaVA: 图文空间对齐
+        1.4 Connector：空间对齐的三条路线
       
     </span>
   </a>
@@ -1575,7 +1594,7 @@
   <a href="#15" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1.5 一条时间线
+        1.5 演进时间线
       
     </span>
   </a>
@@ -1591,19 +1610,19 @@
   <a href="#2-vlm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. 手写一个最小 VLM
+        2. 手写最小 VLM
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. 手写一个最小 VLM">
+    <nav class="md-nav" aria-label="2. 手写最小 VLM">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#21-llava-mini-vlm" class="md-nav__link">
+  <a href="#21-llava-minivlm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.1 LLaVA 式 mini VLM
+        2.1 LLaVA 骨架（MiniVLM）
       
     </span>
   </a>
@@ -1614,7 +1633,7 @@
   <a href="#22" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.2 训练范式：两阶段
+        2.2 两阶段训练
       
     </span>
   </a>
@@ -1627,15 +1646,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-real-world" class="md-nav__link">
+  <a href="#3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. 走向 real-world：绕不开的问题
+        3. 真实场景的三个工程问题
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="3. 走向 real-world：绕不开的问题">
+    <nav class="md-nav" aria-label="3. 真实场景的三个工程问题">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1650,10 +1669,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#32-1d-2d-m-rope" class="md-nav__link">
+  <a href="#32-2d-rope-m-rope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.2 位置编码：1D → 2D / M-RoPE
+        3.2 位置编码：2D-RoPE &amp; M-RoPE
       
     </span>
   </a>
@@ -1664,7 +1683,7 @@
   <a href="#33-token-patchmerger" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.3 token 压缩：PatchMerger
+        3.3 Token 压缩：PatchMerger
       
     </span>
   </a>
@@ -1692,7 +1711,7 @@
   <a href="#41" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4.1 设计变化对比
+        4.1 五代演进对比
       
     </span>
   </a>
@@ -1731,7 +1750,7 @@
   <a href="#51" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.1 设计变化对比
+        5.1 演进对比
       
     </span>
   </a>
@@ -1750,10 +1769,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#53-vlm" class="md-nav__link">
+  <a href="#53" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.3 其它 VLM 线
+        5.3 其它主流路线速览
       
     </span>
   </a>
@@ -1769,18 +1788,7 @@
   <a href="#6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. 总结
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. 代码实现
+        6. 总结与代码验证
       
     </span>
   </a>
@@ -1809,144 +1817,113 @@
 
 <h1 id="03-vlm-vitclip-qwen2-vl-deepseek-ocr">03-VLM: 从 ViT/CLIP 到 Qwen2-VL / DeepSeek-OCR</h1>
 <blockquote>
-<p><strong>TL; DR</strong>：相比 LLM 需要理解的（ViT + CLIP/SigLIP + Connector）→ 手写 mini VLM（LLaVA 式 = 冻 vision / LLM + 训 Connector）→ 三个工程问题（动态分辨率 / 位置编码 / token 压缩）→ Qwen-VL 线（Qwen2-VL = mini VLM + 三个工程解）+ DeepSeek 线（ DeepSeek-OCR "光学压缩"）</p>
+<p><strong>TL;DR</strong>：LLM 本体不动，前面接 <strong>Vision Encoder（ViT + CLIP/SigLIP）+ Connector（MLP）</strong> 组成最小 VLM；真实模型再补三件工程改造（动态分辨率 / 2D &amp; M-RoPE / token 压缩），代表线为 <strong>Qwen2-VL</strong> 与 <strong>DeepSeek-OCR</strong>。</p>
 </blockquote>
 <ul>
-<li><strong>[Quick Ref for 手写 code]</strong>：MiniVLM + Qwen2-VL + DeepSeek-OCR ｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/09_mini_vlm.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1XvnV8GDKcBRJ7viE3p9bfzrMWbXcDuwV/view?usp=sharing">colab</a><ul>
-<li>doc 每节后有简化版手写代码（§2.1 MiniVLM / §4.2 Qwen2-VL / §5.2 DeepSeek-OCR）</li>
-<li>Qwen2-VL 部分与 HF 真模型逐元素对齐</li>
-</ul>
-</li>
-<li><strong>[面试点]</strong>：看懂 MiniVLM 部分应该就够了——Vision 和 LLM 部分相对冻结，设计核心是 Connector</li>
+<li><strong>[Quick Ref — 手写 code]</strong>：MiniVLM / Qwen2-VL / DeepSeek-OCR ｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/09_mini_vlm.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1XvnV8GDKcBRJ7viE3p9bfzrMWbXcDuwV/view?usp=sharing">colab</a></li>
+<li><strong>[面试重点]</strong>：掌握 MiniVLM 骨架和 Connector 设计；Vision 与 LLM 通常直接复用现成预训练权重。</li>
 </ul>
 <h2 id="_1">前言</h2>
-<p>读完 <a href="01_01_Transformer.html">01_01_Transformer.md</a> 知道：LLM 只认 embedding 向量序列，不在乎这个向量从哪来。VLM 就是抓住这一点——LLM 本体不动，前面加 pipeline 把"图"转化成能输入 LLM 的 token。本篇大部分内容讲这段 pipeline 怎么搭。</p>
-<p>本篇顺序（从概念到 real-world 简化版，同 <a href="01_02_MoE.html">01_02_MoE.md</a> 思路）：</p>
+<p>LLM 只认 embedding 序列（<a href="01_01_Transformer.html">01_01</a>）。VLM 不动 LLM，只在前面加一条「图 → 视觉 token」的 pipeline。结构同 <a href="01_02_MoE.html">01_02 MoE</a>（概念 → 最小核 → 代表线；同样 Qwen 极简、DeepSeek 自定义多）：</p>
 <ul>
-<li><strong>§1 什么是 VLM</strong>：从 LLM 视角拆出新增设计（Vision Encoder + Connector），对应概念（ViT / CLIP &amp; SigLIP / LLaVA）</li>
-<li><strong>§2 手写最小 VLM</strong>：LLaVA 式 forward 骨架——Vision 和 LLM 冻结、直接调用，训 MLP Connector</li>
-<li><strong>§3 走向 real-world</strong>：固定分辨率不够用——动态分辨率 / 2D-RoPE &amp; M-RoPE / token 压缩</li>
-<li><strong>§4 Qwen-VL 系列</strong>：经典版 Qwen2-VL（= §2.1 + 补§3）</li>
-<li><strong>§5 DeepSeek 系列</strong>：经典版 DeepSeek-OCR（视觉 token 当文本压缩器）</li>
+<li><strong>§1 相比 LLM 的增量</strong>：Vision Encoder（ViT + CLIP/SigLIP）+ Connector（LLaVA）</li>
+<li><strong>§2 手写最小 VLM</strong>：LLaVA 骨架（类比 BasicMoE）+ 两阶段训练</li>
+<li><strong>§3 三个工程问题</strong>：动态分辨率 / 2D &amp; M-RoPE / PatchMerger 压缩</li>
+<li><strong>§4 Qwen-VL</strong>：经典代表 <strong>Qwen2-VL</strong>（§2 最小核 + 补齐 §3）</li>
+<li><strong>§5 DeepSeek</strong>：经典代表 <strong>DeepSeek-OCR</strong>（光学压缩长上下文）</li>
 </ul>
-<p>Qwen 线延续简约设计，DeepSeek 线自定义组件更多——和 MoE 篇的观感一致。</p>
 <h2 id="1-vlm">1. 什么是 VLM</h2>
-<h3 id="11-llm">1.1 相比LLM的三段式</h3>
-<p>从已熟悉 LLM 的角度看，VLM 只需要回答两个问题：</p>
-<blockquote>
-<p><strong>Q1：怎么把一张图变成一串 token？</strong>——VIT（编码成向量序列）</p>
-<p><strong>Q2：这串 token 怎么"接得上"LLM？</strong>——分两层：</p>
-<p>- <strong>Q2a 语义对齐</strong>：feature要表意近似，猫的“图”能靠近"a photo of a cat"那段话
-  - <strong>Q2b 空间对齐</strong>：feature 的维度也得对得上 LLM 的 hidden_dim</p>
-</blockquote>
-<p>答完这两个问题，LLM 一侧完全不动。几乎所有理解侧 VLM 都是同一个三段式，三段刚好对应 Q1/Q2：</p>
-<p><img src="../assets/09-vlm/fig-01.png" alt="image-20260627211020200" style="zoom:50%;" /></p>
+<h3 id="11-llm">1.1 相比 LLM 的三段式</h3>
+<p>相比 LLM，接入图像只需两步（LLM 本体不动）：
+- <strong>Q1（图变 token）</strong>：<strong>ViT</strong> 把图像编成向量序列。
+- <strong>Q2（接上 LLM）</strong>：<strong>CLIP / SigLIP</strong> 做图文<strong>语义对齐</strong>，<strong>Connector</strong> 把维度和分布映射到 LLM 空间（<strong>空间对齐</strong>）。</p>
+<p>理解侧 VLM 几乎共用同一套三段式：</p>
+<p><img src="../assets/09-vlm/fig-01.png" alt="image-20260627211020200" style="width: 601px; max-width: 100%;" /></p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+<th>训练状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vision Encoder</strong></td>
+<td>ViT（§1.2）+ CLIP/SigLIP 图文预训练（§1.3），输出带语言语义的视觉特征</td>
+<td>通常冻结</td>
+</tr>
+<tr>
+<td><strong>Connector / Projector</strong></td>
+<td>将 <code>d_vision</code>（如 1024）投到 <code>d_llm</code>（如 4096）</td>
+<td><strong>唯一从头训的主体</strong>（§1.4）</td>
+</tr>
+<tr>
+<td><strong>LLM</strong></td>
+<td>现成文本基座（Vicuna / LLaMA / Qwen / DeepSeek），结构不动</td>
+<td>初期冻结，SFT 解冻</td>
+</tr>
+</tbody>
+</table>
+<p>因为 Vision 和 LLM 都直接复用现成权重，LLaVA 范式只用 ~1M 图文对就能训出可用效果。</p>
+<h3 id="12-vit-token">1.2 ViT：图变 token</h3>
+<p><strong>ViT（Vision Transformer）</strong>把图像切成 patch 序列，再送进标准 Transformer（以 ViT-B/16 输入 <code>224×224×3</code> 为例，<code>d=768</code>、12 层）：</p>
 <ul>
-<li><strong>Vision Encoder（答 Q1 + Q2a）</strong>：把图编码成一串 visual 特征，<strong>训练时一般全程冻结</strong><ul>
-<li><strong>架构</strong>上是 ViT（§1.2，conv patch 当 token，答 Q1）</li>
-<li><strong>预训练目标</strong>用 CLIP/SigLIP 做图文对齐（§1.3，答 Q2a）。对齐后的 feature 带语言语义，才能接进后面的 LLM</li>
+<li><strong>Conv Patchify</strong>：过一次无重叠 <code>Conv2d(kernel=stride=16)</code>，每个输出位置就是一个 <strong>patch token</strong>。</li>
+<li><strong><code>[CLS]</code> + 位置编码</strong>：序列头部拼可学习 <code>[CLS]</code> 作整图摘要；可学习位置矩阵进 Transformer 前<strong>一次性逐元素相加</strong>（对比 LLaMA 的 RoPE：每层旋转 Q/K）。</li>
+<li><strong>主干 &amp; 分类头</strong>：N 层 Transformer 后，取 <code>[CLS]</code> 过 <code>Linear(d, K)</code>——同 LLM 的 LM head（<code>K</code> 从 <code>vocab_size</code> 换成类别数）。</li>
 </ul>
-</li>
-</ul>
+<p><img src="../assets/09-vlm/fig-02.png" alt="image-20260624135126530" style="width: 723px; max-width: 100%;" /></p>
+<p>ViT 缺少 CNN 的局部性归纳偏置，需要超大规模预训练（原论文 JFT-300M）才能超过 CNN。</p>
+<h3 id="13-clip-siglip">1.3 CLIP / SigLIP：图文语义对齐</h3>
+<p>ImageNet 分类预训练只区分 1000 个类别，特征不带语言语义。<strong>CLIP / SigLIP</strong> 用大规模 <code>(图, 文本)</code> 配对做对比学习，把图像特征拉进语言语义空间。</p>
+<p><strong>[CLIP（OpenAI, 2021）]</strong></p>
+<p>双塔独立编码，线性投影到同一 <code>d</code> 维空间并做 <strong>L2 归一化</strong>（使余弦相似度退化为点积 <code>v·t</code>）：</p>
 <ul>
-<li><strong>Connector / Projector（答 Q2b）</strong>：<ul>
-<li>ViT 出来的 feature 维度（如 1024）和 LLM 的 hidden_dim（如 4096）不一样，要 MLP 投过去</li>
-<li><strong>这是整套结构里唯一从头训的部件</strong>——也是 VLM 设计里改动最频繁的（§1.4）。</li>
+<li><strong>Image Tower</strong>：<code>[B, 3, H, W]</code> → ViT → <code>Linear(d_v, d)</code> → L2 norm</li>
+<li><strong>Text Tower</strong>：<code>[B, T]</code> → causal Transformer → 取末尾 <code>[EOS]</code>（看遍全句）→ <code>Linear(d_t, d)</code> → L2 norm</li>
 </ul>
-</li>
-</ul>
+<p><img src="../assets/09-vlm/fig-03.png" alt="image-20260627211212977" style="width: 546px; max-width: 100%;" /></p>
 <ul>
-<li><strong>LLM</strong>：直接拿现成的文本基座（Vicuna / LLaMA / Qwen / DeepSeek），结构上几乎不动。训练初期冻结、后期 SFT 时才解冻调</li>
+<li><strong>对称 InfoNCE loss</strong>：计算 <code>N×N</code> 相似度矩阵 <code>M</code>，以单位矩阵 <code>I</code> 为 GT，按行（图找文）和按列（文找图）各做 N 路 softmax + CE 后相加。必须整 batch 一起算才有 <code>N-1</code> 个负样本。</li>
+<li><strong>VLM 用法</strong>：训完丢弃文本塔，只保留图像塔。</li>
 </ul>
-<p>三段里，LLM 拿来即用；Vision Encoder 借自视觉领域，训练时冻结；真正从头训的只有 Connector。所以 LLaVA 范式只用 ~1M 量级数据就能训好。VLM 的设计空间也集中在 Connector 和图像输入方式上（§3 工程问题）。</p>
-<h3 id="12-vit-token">1.2 ViT: 图变 token (通常冻结)</h3>
-<p><strong>ViT (Vision Transformer)</strong> = 把图先切成 token、再走一遍纯 Transformer 主干。拆成三步（以 ViT-B/16 处理 <code>224×224×3</code> 为例）：</p>
-<ul>
-<li><strong>入口</strong>：Conv Patchify + <code>[CLS]</code> + 位置编码<ul>
-<li><strong>Conv Patchify</strong>：图过一次 <strong>无重叠的 Conv2d，每个输出位置就是一个 token——业界把它叫 patch</strong></li>
-<li><strong><code>[CLS]</code> token</strong>：BERT 沿用过来的"分类位"——一个加在序列最前面的可学习向量，N 层 attention 之后它的 hidden 就是整张图的"摘要"（出口拿它过分类头）。</li>
-<li><strong>位置编码</strong>：一个可学习的位置矩阵，<strong>逐元素</strong>加到序列上。和 LLaMA 的 RoPE（每层旋转 Q/K）不同，ViT 这里是进 Transformer 之前<strong>一次性加好</strong>，后面 N 层都不再管位置。</li>
-</ul>
-</li>
-<li><strong>主干</strong>：N 层 Transformer</li>
-<li><strong>出口</strong>：<strong>取 <code>[CLS]</code> 过分类头</strong>（<code>Linear(d, K)</code> → K 类 logits）——结构和 LLM 末尾的 <strong>LM head</strong> 完全一样（K = <code>vocab_size</code>）。</li>
-</ul>
-<p><img src="../assets/09-vlm/fig-02.png" alt="image-20260624135126530" style="zoom:40%;" /></p>
-<p>图里数字按 ViT-B/16 走（hidden_dim <strong>768</strong>、N = 12 层、分类头到 ImageNet 1000 类）。</p>
-<p><strong>一个事实约束</strong>：ViT 没有 CNN 的局部性归纳偏置，所以只有在超大规模数据上预训练才会显著超过 CNN（原文用 JFT-300M，3 亿张图）。</p>
-<h3 id="13-clip-siglip">1.3 CLIP / SigLIP: 图文语义对齐 (通常冻结)</h3>
-<p>接 §1.2 末尾：ViT 必须大规模预训练，但 ImageNet 分类预训练对 VLM 不友好——学到的 feature 只为"分进 1000 类某一类"服务，和语言没有直接关系（向量空间里"狗"特征和"dog"这个词无关）。VLM 要的是：feature = 语言级语义，CLIP / SigLIP 就是这个语义对齐的两种解法。</p>
-<p>实际模型大多直接用对齐好的 ckpt，有时也在此基础上解冻继续训（见 Qwen 系列）。</p>
-<p><strong>[CLIP（OpenAI, 2021）：图文对比对齐]</strong></p>
-<p>核心 idea：放弃人工分类标签，用 4 亿对 <code>(图, 描述文本)</code> 配对来训——让"猫的图"和"a photo of a cat" 文本特征靠近。</p>
-<blockquote>
-<p>如果不想了解训练设计，看到这里已经可以跳过了。</p>
-</blockquote>
-<p>CLIP 结构 = 双塔 + 共享投影空间——两个 encoder 独立处理图和文，但都投到同一个 d 维空间，可以直接算余弦相似度：</p>
-<ul>
-<li><strong>Image Tower</strong>：<code>[B, 3, H, W]</code> 图 → ViT → <code>[B, hidden_vit]</code> → <strong>Linear 投影到 <code>[B, d]</code></strong> → <strong>L2 归一化</strong>。</li>
-<li><strong>Text Tower</strong>：<code>[B, T]</code> 文本 token → Transformer 主干 → 取 <code>[EOS]</code> 位置的 hidden <code>[B, hidden_txt]</code> → <strong>Linear 投影到 <code>[B, d]</code></strong>（<strong>同一个 d</strong>）→ <strong>L2 归一化</strong>。</li>
-</ul>
-<blockquote>
-<p><strong><code>[EOS]</code> 不是终止符吗？</strong> 在 CLIP 的 text encoder 里它还兼"全句摘要位"——因为 text encoder 是 <strong>causal</strong>（看前不看后），只有最末尾的 <code>[EOS]</code> 看遍了全句。</p>
-<p><strong>L2 归一化 vs L1 归一化，为啥这里用 L2？</strong></p>
-<ul>
-<li><strong>L1 归一化</strong>：除以 <code>Σ|v_i|</code>（绝对值之和）→ 元素和 = 1。</li>
-<li><strong>L2 归一化</strong>：除以 <code>√(Σv_i²)</code>→ Euclidean 欧几里得 长度 = 1。例：2D 向量 <code>(3,4)</code>，√(9+16) = 5，除以 5 → <code>(0.6, 0.8)</code>，平方和 = 1。</li>
-<li><strong>为什么 CLIP 用 L2</strong>：余弦相似度公式 <code>cos(v,t) = (v·t)/(‖v‖₂‖t‖₂)</code>，用L2 <strong>余弦退化成纯点积</strong> <code>v·t</code>，方便计算</li>
-</ul>
-</blockquote>
-<p><img src="../assets/09-vlm/fig-03.png" alt="image-20260627211212977" style="zoom:50%;" /></p>
-<ul>
-<li><strong>训练 loss（对称 InfoNCE，只训练时用）</strong>：<ul>
-<li><strong>GT = N×N 单位矩阵 <code>I</code></strong>（对角线 1，其它 0），训练目标 = 把 M 推成 I 的形状（要的只是相对排序——<code>M[i,i]</code> 在同行同列里最大，不要求绝对值 = 1）。</li>
-<li><strong>必须整 batch 一起算</strong>：每张图 <code>v_i</code> 要和 batch 里 N 个文本都算相似度，才有"正样本 <code>t_i</code> vs N−1 个负样本"的对比信号；单对单算不出 loss。</li>
-<li><strong>Loss = 对称 softmax + CE</strong>：按行算 N 次 CE（"图找文本"：等价于 v_i 在 N 个 t 里挑 t_i 的 N 类分类）+ 按列算 N 次 CE（"文本找图"），两边相加。</li>
-</ul>
-</li>
-</ul>
-<ul>
-<li><strong>训完后 / VLM 用法</strong>：只用图像塔（文本塔丢掉），它输出的 feature 已"指向"语言空间</li>
-</ul>
-<p><strong>[SigLIP（Google, 2023）：同思路换 loss（softmax → sigmoid），工程化]</strong></p>
-<p>结构和 CLIP 完全一样，只换"怎么对比 M 和 I"。改的动机：CLIP loss 强依赖大 batch（论文 batch = 32k，负样本越多对比信号越强），工程上有两个痛点：</p>
-<ul>
-<li><strong>softmax 是 batch 级归一化</strong>：softmax 要看遍整个 batch；分布式必须先 <strong>all-gather</strong></li>
-<li><strong>N×N 相似度矩阵 → 显存 <code>O(N²)</code></strong>：batch 一大显存就不够</li>
-</ul>
-<p><strong>SigLIP 改法：softmax → sigmoid</strong>——把"N 路分类"变成 <strong>N² 个独立二分类</strong>。M 的每格 <code>M[i,j]</code> 独立判断"是否配对"。</p>
-<blockquote>
-<p>SigLIP 输出的图像特征同样"自带语义"，可以直接替换 CLIP 当 vision encoder。2023 年起新一代 VLM 几乎都用 SigLIP 系（Qwen3-VL 用 SigLIP2-SO400M、DeepSeek-VL2 用 SigLIP-SO400M，直接调用 checkpoint）。</p>
-</blockquote>
-<h3 id="14-llava">1.4 LLaVA: 图文空间对齐</h3>
-<p>§1.3 训出了可以直接用的 vision encoder（CLIP/SigLIP 图像塔），能输出"带语义"的视觉 feature。但这些 feature 在自己的 <code>d_vision</code> 空间里（如 <strong>1024</strong>），和 LLM 的 <code>d_llm</code> 词嵌入空间（如 <strong>4096</strong>）——维度对不上、分布也不一样，没法直接拼进 LLM 输入。还差一个<strong>变换</strong>把它送进 LLM 空间，让 LLM 当普通 token 读。这个变换就是 <strong>Connector / Projector</strong>。</p>
-<p>历史上有三条路，按"对 LLM 改动从大到小"排：</p>
-<p><img src="../assets/09-vlm/fig-04.png" alt="image-20260627213632786" style="zoom:50%;" /></p>
-<p><strong>[范式 A：Cross-Attention 注入] —— Flamingo（2022，已淘汰）</strong></p>
-<ul>
-<li>在冻结的 LLM 层之间插入新的 cross-attn 层（Q=文本 hidden，K/V=视觉特征），让文本"主动来读"视觉。</li>
-</ul>
-<ul>
-<li><strong>淘汰原因</strong>：对 LLM 做了侵入式修改——结构重、改造成本高。</li>
-</ul>
-<p><strong>[范式 B：Q-Former 抽取] —— BLIP-2（2023，已淘汰）</strong></p>
-<ul>
-<li>在 ViT 和 LLM 之间塞一个 Q-Former：用 32 个可学习 query + cross-attn 从 N 个 patch 里抽出定长 32 个视觉 token，再接进 LLM。</li>
-<li><strong>淘汰原因</strong>：query 数定死 → <strong>有损压缩</strong>，细粒度任务（DocVQA、OCR）明显处于劣势；query 训练比 MLP 难调，对数据配比敏感。</li>
-</ul>
-<p><strong>[范式 C：MLP 投影] —— LLaVA（2023，胜出，主流方案）</strong></p>
-<ul>
-<li>最朴素：一个可训练 MLP 把每个 patch feature 独立投到 LLM 词嵌入空间。</li>
-<li>整套结构里只有这个 MLP 是从头训的——ViT 和 LLM 都用预训练好的现成模型。这是 LLaVA 范式数据高效的根本原因。</li>
-</ul>
-<p><strong>为什么胜出</strong>：</p>
-<ul>
-<li><strong>信息无损</strong>：patch token 数原封不动搬过去，细粒度任务（OCR、文档）不受影响。</li>
-<li><strong>训练稳定 + 数据高效</strong>：MLP 是最简单的可训练变换，从头训的参数量极小。LLaVA 约 <strong>1M</strong> 量级图文对就训得很好，而 Q-Former 路线动辄 <strong>1B+</strong>（因为 Q-Former 自身那套 query + cross-attn 参数也得从头训）。</li>
-<li><strong>要压 token 数也不必上 Q-Former</strong>：简单的 2×2 合并 / average pooling 就能顶上（§3.3 PatchMerger），避免 Q-Former 复杂结构。</li>
-</ul>
-<p>到这里 <strong>三段式全齐</strong>：vision encoder (VIT + CLIP/SigLIP) + connector (MLP) + LLM (Vicuna/LLaMA/Qwen/...) = <strong>LLaVA 架构</strong>。下一节 §2 把它写成代码，就是个最小 VLM。</p>
-<h3 id="15">1.5 一条时间线</h3>
+<p><strong>[SigLIP（Google, 2023）]</strong></p>
+<p>CLIP 依赖超大 batch（32k），softmax 需要跨卡 <code>all-gather</code> 且 <code>N×N</code> 矩阵显存为 <code>O(N²)</code>。</p>
+<p>SigLIP 仅把 loss 从 <strong>softmax 换成 sigmoid</strong>——把 N 路分类改成 <code>N²</code> 个独立二分类，不依赖全局归一化，小 batch 更稳、工程更省。2023 年后主流 VLM（Qwen3-VL、DeepSeek-VL2）基本都直接采用 SigLIP checkpoint。</p>
+<h3 id="14-connector">1.4 Connector：空间对齐的三条路线</h3>
+<p><img src="../assets/09-vlm/fig-04.png" alt="image-20260627213632786" style="width: 579px; max-width: 100%;" /></p>
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>代表</th>
+<th>做法</th>
+<th>现状与原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Cross-Attn 注入</strong></td>
+<td>Flamingo (2022)</td>
+<td>在冻结 LLM 层间插入 cross-attn 读视觉特征</td>
+<td>淘汰：侵入 LLM 结构，改造成本高</td>
+</tr>
+<tr>
+<td><strong>B. Q-Former 抽取</strong></td>
+<td>BLIP-2 (2023)</td>
+<td>32 个可学习 query + cross-attn 抽定长视觉 token</td>
+<td>淘汰：定长压缩伤 OCR/细粒度；从头训需 1B+ 数据</td>
+</tr>
+<tr>
+<td><strong>C. MLP 投影</strong></td>
+<td><strong>LLaVA (2023)</strong></td>
+<td>两层 MLP 直接把每个 patch 投到 <code>d_llm</code></td>
+<td><strong>主流</strong>：信息无损、参数极小（~1M 数据即收敛）；压缩交给 §3.3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="15">1.5 演进时间线</h3>
 <table>
 <thead>
 <tr>
@@ -1960,37 +1937,37 @@
 <tr>
 <td>2020</td>
 <td>ViT</td>
-<td>conv patch 当 token，纯 Transformer 做视觉</td>
+<td>Conv patch 当 token，纯 Transformer 做视觉</td>
 <td>§1.2</td>
 </tr>
 <tr>
 <td>2021</td>
 <td>CLIP</td>
-<td>图文对比学习，feature 自带语言语义</td>
+<td>图文对比学习，视觉特征对齐语言语义</td>
 <td>§1.3</td>
 </tr>
 <tr>
 <td>2023</td>
 <td>SigLIP</td>
-<td>sigmoid 替 softmax，工程化更省</td>
+<td>Sigmoid 替 softmax，去大 batch 瓶颈</td>
 <td>§1.3</td>
 </tr>
 <tr>
 <td>2023.04</td>
 <td><strong>LLaVA</strong></td>
-<td>MLP 投影 + 拼进文本序列（连接范式胜出）</td>
-<td>§1.4</td>
+<td>MLP 投影 + 拼进文本序列（主流三段式）</td>
+<td>§1.4 / §2</td>
 </tr>
 <tr>
 <td>2024.09</td>
 <td><strong>Qwen2-VL</strong></td>
-<td>原生动态分辨率 + M-RoPE + PatchMerger（<strong>Qwen 线转折点 / §4 经典版</strong>）</td>
+<td>原生动态分辨率 + M-RoPE + PatchMerger（§4 经典版）</td>
 <td>§4</td>
 </tr>
 <tr>
 <td>2024.12</td>
 <td>DeepSeek-VL2</td>
-<td>单 SigLIP + DeepSeekMoE + 动态切图</td>
+<td>SigLIP + DeepSeekMoE + 动态切图</td>
 <td>§5</td>
 </tr>
 <tr>
@@ -2002,36 +1979,28 @@
 <tr>
 <td>2025.10</td>
 <td><strong>DeepSeek-OCR</strong></td>
-<td>光学压缩长上下文：视觉 token 当文本压缩器（<strong>§5 经典版</strong>）</td>
+<td>光学压缩长上下文（§5 经典版）</td>
 <td>§5</td>
 </tr>
 <tr>
 <td>2026</td>
 <td>Qwen-3.5</td>
-<td>backbone 换 Qwen3-Next 混合线性注意力</td>
-<td>§4 末尾</td>
+<td>Qwen3-Next 混合线性注意力 backbone</td>
+<td>§4</td>
 </tr>
 </tbody>
 </table>
-<p>下面 §2 写"最小核"（LLaVA 式），§3 三个工程问题，§4/§5 两条模型线展开。</p>
-<h2 id="2-vlm">2. 手写一个最小 VLM</h2>
+<h2 id="2-vlm">2. 手写最小 VLM</h2>
 <blockquote>
-<p>目的：看清"三段式"拼起来到底是什么——其实就是 encode 图 → 投影 → 把视觉 token 拼进文本序列，剩下全交给原来的 LLM。这就是后面所有真实模型的公共最小核（类比 <a href="01_02_MoE.html">01_02_MoE.md</a> 里的 BasicMoE）。</p>
+<p>公共最小核（类比 <a href="01_02_MoE.html">01_02</a> BasicMoE）：编图 → 投影 → 替换文本 embedding，后续全走原版 LLM。</p>
 </blockquote>
-<h3 id="21-llava-mini-vlm">2.1 LLaVA 式 mini VLM</h3>
-<p><strong>先说三段都用什么具体模块</strong>（以 LLaVA-1.5 为例），拼起来就是 forward：</p>
-<ul>
-<li><strong>Vision Tower (全程冻结)</strong>：直接调用 CLIP ViT-L/14-336，输入 <code>[B, 3, 336, 336]</code>，按 §1.2 的 patchify → <code>576 个 patch</code> → 输出 <code>[B, 576, 1024]</code>（576 个 patch token，d_vision = 1024）。</li>
-<li><strong>Projector (训练主体)</strong>：<strong>两层 MLP</strong> <code>Linear(1024, 4096) → GELU → Linear(4096, 4096)</code>。把每个 patch token 的 1024 维投到 LLM 的 hidden_dim（4096）。唯一需要从头训的部件。</li>
-<li><strong>LLM (冻结, SFT 时训练)</strong>：现成文本基座，hidden_dim = 4096，<strong>结构完全不改</strong>。LLaVA-1.5 原版用 <strong>Vicuna-7B</strong>（= LLaMA-2 + ShareGPT 对话数据微调出来的 chat 模型）。</li>
-</ul>
-<p>关键 trick：</p>
-<ul>
-<li>在输入文本里放 <strong>N_patch 个连续 <code>&lt;image&gt;</code> 占位 token</strong>，先正常 embedding 查表得到序列</li>
-<li>再把这 N 个占位位置的 embedding <strong>替换</strong>成投影后的 N 个视觉 token。</li>
-</ul>
-<p>这样后面 LLM 完全按普通 causal LM 跑，根本不知道某些 token 是从图来的。</p>
-<p><img src="../assets/09-vlm/fig-05.png" alt="image-20260628181118968" style="zoom:50%;" /></p>
+<h3 id="21-llava-minivlm">2.1 LLaVA 骨架（MiniVLM）</h3>
+<p>以 LLaVA-1.5 为例：
+- <strong>Vision Tower（冻结）</strong>：CLIP ViT-L/14-336，<code>[B, 3, 336, 336]</code> → <code>[B, 576, 1024]</code>。
+- <strong>Projector（从头训）</strong>：<code>Linear(1024, 4096) → GELU → Linear(4096, 4096)</code>。
+- <strong>LLM（初冻后调）</strong>：Vicuna-7B（LLaMA-2 + ShareGPT 微调），<code>hidden_dim = 4096</code>。</p>
+<p>核心 trick：文本序列里放 <code>N_patch</code> 个 <code>&lt;image&gt;</code> 占位 token，查完 embedding 表后用投影后的视觉向量<strong>原地替换</strong>。LLM 后续完全按普通 causal LM 运行。</p>
+<p><img src="../assets/09-vlm/fig-05.png" alt="image-20260628181118968" style="width: 615px; max-width: 100%;" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 双塔: 都是预训练好的现成模型, 直接加载即可 </span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLIPVisionModel</span><span class="p">,</span> <span class="n">AutoModelForCausalLM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">vision_tower</span> <span class="o">=</span> <span class="n">CLIPVisionModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"openai/clip-vit-large-patch14-336"</span><span class="p">)</span>
@@ -2048,10 +2017,10 @@
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_ids</span><span class="p">,</span> <span class="n">pixel_values</span><span class="p">,</span> <span class="n">image_token_id</span><span class="p">):</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="c1"># 1. 文本照常查 embedding (用 LLM 自带的 token embedding 表, 不动)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="n">inputs_embeds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">embed_tokens</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span>     <span class="c1"># [B, T, d_llm]      ← 调用 API</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="n">inputs_embeds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">get_input_embeddings</span><span class="p">()(</span><span class="n">input_ids</span><span class="p">)</span>  <span class="c1"># [B, T, d_llm] ← 调用 API</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        <span class="c1"># 2. 图像走 vision tower + projector → 得到 LLM 空间里的视觉 token</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="n">img_feats</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vision_tower</span><span class="p">(</span><span class="n">pixel_values</span><span class="p">)</span>         <span class="c1"># [B, N_patch, d_vision]  ← 调用</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="n">img_feats</span>  <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vision_tower</span><span class="p">(</span><span class="n">pixel_values</span><span class="p">)</span><span class="o">.</span><span class="n">last_hidden_state</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span>  <span class="c1"># [B, N_patch, d_vision] (去 [CLS]) ← 调用</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="n">img_embeds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">projector</span><span class="p">(</span><span class="n">img_feats</span><span class="p">)</span>               <span class="c1"># [B, N_patch, d_llm]     ← 手写</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="c1"># 3. 把 &lt;image&gt; 占位 token 的 embedding 替换成视觉 token</span>
@@ -2062,129 +2031,80 @@
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="c1"># 4. 拼好的混合序列照常过 LLM, next-token 预测 (LLM 完全不知道里头混了视觉)</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="p">(</span><span class="n">inputs_embeds</span><span class="o">=</span><span class="n">inputs_embeds</span><span class="p">)</span>         <span class="c1"># ← 调用 forward</span>
 </code></pre></div>
-<p><strong>两段独立串行，合并点在 LLM 输入 embedding 层</strong>——这带来两个好处：</p>
-<ul>
-<li>§3 后面所有改动（动态分辨率 / 2D-RoPE / PatchMerger）都只动 <code>vision_tower</code> 和 <code>projector</code>，forward 第 4 步 LLM 完全不动</li>
-<li>工程上方便 <strong>Encoder/Prefill (E/P) 分离</strong>——E 节点跑 ViT 出视觉 token，P 节点做合并 + LLM prefill。</li>
-</ul>
-<p>后面每个真实模型 = 这个最小核 + 一点增量。</p>
-<h3 id="22">2.2 训练范式：两阶段</h3>
-<p>forward 看不出训练怎么做，单独说一下。LLaVA 的经典做法是<strong>两阶段</strong>，核心是"先对齐、再调教"：</p>
+<p>这种在 embedding 层汇合的解耦设计带来两个好处：§3 的视觉改造全部局限在 <code>vision_tower</code> / <code>projector</code> 内；推理部署时天然支持 <strong>Encoder/Prefill（E/P）分离</strong>。</p>
+<h3 id="22">2.2 两阶段训练</h3>
 <table>
 <thead>
 <tr>
 <th>阶段</th>
-<th>训什么</th>
-<th>冻什么</th>
+<th>训练部件</th>
+<th>冻结部件</th>
 <th>数据</th>
+<th>目的</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>① 特征对齐</strong></td>
-<td>只训 projector</td>
-<td>冻 ViT + 冻 LLM</td>
-<td>~600K 图-文对（caption 式）</td>
+<td>Projector</td>
+<td>ViT + LLM</td>
+<td>~600K 图文描述</td>
+<td>先把未对齐的视觉特征映射到 LLM 空间</td>
 </tr>
 <tr>
 <td><strong>② 指令微调 SFT</strong></td>
-<td>训 projector + LLM</td>
-<td><strong>始终冻 ViT</strong></td>
-<td>~150K 指令跟随数据</td>
+<td>Projector + LLM</td>
+<td>ViT</td>
+<td>~150K 指令数据</td>
+<td>让 LLM 学会结合图像执行指令</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li>阶段 ① 的唯一目的：让 projector 学会"把视觉特征翻译到 LLM 听得懂的空间"，所以只动 projector。</li>
-<li>阶段 ② 才解锁 LLM，让它学会按指令用图里的信息回答。</li>
-</ul>
 <blockquote>
-<p>这里要分清<strong>硬约束 vs 约定</strong>：</p>
-<ul>
-<li>ViT 全程冻结<strong>不是必须的</strong>，只是常见选择——SigLIP2 那篇实验过解冻 ViT 对质量影响很小，所以多数工作图省事就冻着。</li>
-<li>真正接近硬约束的是阶段 ①"只训 projector"： ViT 和 LLM 都是预训练好的，唯一没对齐的就是中间那个 projector，先单独把它训出来最稳。</li>
-</ul>
+<p><strong>约束 vs 约定</strong>：阶段 ① 单独训 projector 接近硬约束（否则未对齐梯度会冲坏 LLM）；ViT 全程冻结只是工程省事的约定（SigLIP2 实测解冻增益不大）。</p>
 </blockquote>
-<h2 id="3-real-world">3. 走向 real-world：绕不开的问题</h2>
-<p>最小 VLM（§2）有个隐含前提：<strong>图像被 resize 成固定分辨率</strong>（LLaVA 的 336×336）。</p>
-<p>真实场景里有 4K 文档、竖屏视频、超宽表格。固定分辨率要么把小字压糊，要么强行改长宽比造成形变。真实 VLM 普遍要解决<strong>三个相互关联的问题</strong>：</p>
-<p><img src="../assets/09-vlm/fig-08.png" alt="image-20260628182845270" style="zoom:50%;" /></p>
+<h2 id="3">3. 真实场景的三个工程问题</h2>
+<p>MiniVLM 默认把所有图 resize 到固定分辨率（如 <code>336×336</code>），面对 4K 文档、竖屏视频或超宽表格会丢细节、拉形变。真实 VLM 需要联动解决三个问题：</p>
+<p><img src="../assets/09-vlm/fig-08.png" alt="image-20260628182845270" style="width: 549px; max-width: 100%;" /></p>
 <h3 id="31">3.1 动态分辨率</h3>
-<p><strong>固定分辨率的几个害处</strong>：</p>
-<ul>
-<li><strong>低分辨率丢细节</strong>（小字、图表线条压糊）</li>
-<li>强行改长宽比导致<strong>形变</strong>（长文档被拉成正方形）</li>
-<li>而且<strong>不同图信息密度差异大</strong>（同一个固定 token 数既浪费又不够）</li>
-</ul>
-<p>两条解法：</p>
 <table>
 <thead>
 <tr>
 <th>路线</th>
-<th>怎么做</th>
-<th>谁用</th>
-<th>代价</th>
+<th>做法</th>
+<th>代表</th>
+<th>权衡</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>原生分辨率(NaViT)</strong></td>
-<td>保留原图分辨率和长宽比直接切 patch → 不同图得到不同 patch 数（变长序列）</td>
+<td><strong>原生分辨率（NaViT）</strong></td>
+<td>保持原分辨率和长宽比直接切 patch，输出变长序列</td>
 <td>Qwen2-VL 起</td>
-<td>ViT 原版绝对位置编码失效，必须换（→ §3.2）</td>
+<td>需把 ViT 位置编码换成 2D-RoPE（§3.2）</td>
 </tr>
 <tr>
-<td><strong>动态切图(Dynamic Tiling)</strong></td>
-<td>切成若干固定尺寸 tile + 1 张全局缩略图，各自编码再拼</td>
+<td><strong>动态切图（Tiling）</strong></td>
+<td>切成多块固定尺寸 tile + 1 张全局缩略图，分别编码再拼接</td>
 <td>LLaVA-NeXT、InternVL、DeepSeek-VL2</td>
-<td>tile 边界处可能丢上下文；好处是复用现成的固定分辨率 ViT</td>
+<td>可复用固定分辨率 ViT，但 tile 边界易断上下文</td>
 </tr>
 </tbody>
 </table>
-<p>两条路殊途同归：<code>token 数 ∝ 图实际大小</code>。代价：token 可能很多——引出 §3.3。</p>
-<h3 id="32-1d-2d-m-rope">3.2 位置编码：1D → 2D / M-RoPE</h3>
-<p><strong>为什么必须重做</strong>：</p>
+<h3 id="32-2d-rope-m-rope">3.2 位置编码：2D-RoPE &amp; M-RoPE</h3>
+<p>动态分辨率让 ViT 原版绝对位置编码失效，LLM 的 1D-RoPE（见 <a href="01_01_Transformer.html">01_01_Transformer.md</a>）也无法表达图像 2D / 视频 3D 结构，因此分两层改造：</p>
 <ul>
-<li>§3.1 动态分辨率后，ViT 原版的可学习绝对位置编码失效（尺寸一变维度对不上）。</li>
-<li>LLM 用的 1D RoPE 也表达不了图像 2D / 视频 3D 的结构。</li>
+<li><strong>ViT 内部 — 2D-RoPE</strong>：head 维度对半切，分别按 patch 的 <code>(x, y)</code> 坐标旋转 Q/K，天然支持任意分辨率。</li>
+<li><strong>LLM 内部 — M-RoPE（3D RoPE，Qwen2-VL）</strong>：把位置扩成 <code>(t, h, w)</code> 三轴，head 维度切三段分别旋转。文本 token 三轴取同值自动退化为 1D-RoPE；图像/视频用各自坐标。</li>
 </ul>
-<blockquote>
-<p><strong>RoPE 回顾</strong>（详 <a href="01_01_Transformer.html">01_01_Transformer.md</a>）：LLaMA 用的位置编码——把 token 在序列里的 1D 位置编进 Q/K 的旋转角度，位置 <code>i</code> 对应一组旋转角，不同位置的 Q/K 内积自然带上相对位置信息。<strong>文本只需 1 个位置轴</strong>。</p>
-</blockquote>
-<p>分两层做：</p>
-<p><strong>[ViT 内部] 2D-RoPE</strong>：head 维度切两半，一半按 patch x 坐标旋转、一半按 y 坐标旋转——有了 2D 相对位置，<strong>任意分辨率都能用</strong>。</p>
-<p><strong>[LLM 侧] M-RoPE（Multimodal RoPE，Qwen2-VL 提出）—— 本质就是 3D RoPE</strong>：把 1D 序列位置扩成 <code>(t, h, w)</code> 三轴，head 维度切成 时间 t / 高 h / 宽 w 三段分别旋转 Q/K。文本 token 三轴相同 → 自动退化成 1D-RoPE；图像/视频用各自的 <code>(t, h, w)</code></p>
-<p><img src="../assets/09-vlm/fig-06.png" alt="image-20260628185412244" style="zoom:50%;" /></p>
-<h3 id="33-token-patchmerger">3.3 token 压缩：PatchMerger</h3>
-<p>§3.1 动态分辨率的副作用：一张高分辨率图能切出几千个 patch。全部进入 LLM 序列，序列长、计算贵（attention 是 <code>O(T²)</code>），投影进 LLM 之前要先压缩一道。</p>
-<p><strong>主流做法：PatchMerger（= 2×2 合并 + MLP）</strong></p>
-<ul>
-<li>相邻 2×2 的 4 个视觉 token 在 hidden 维上拼起来（<code>d → 4d</code>）</li>
-<li>再过 MLP 投到 <code>d_llm</code></li>
-<li>token 数直接降到 1/4</li>
-</ul>
-<p><img src="../assets/09-vlm/fig-07.png" alt="image-20260628185546159" style="zoom:50%;" /></p>
-<p><strong>重要</strong>：PatchMerger 就是 §2 那个 projector——压缩和"投到 LLM 空间"合并成一步。</p>
-<p>这三件事（动态分辨率 + 2D/M-RoPE + PatchMerger）是 2024 后所有真实 VLM 的标配。下面 §4/§5 看两条模型线怎么组装、又各自加了什么。</p>
+<p><img src="../assets/09-vlm/fig-06.png" alt="image-20260628185412244" style="width: 613px; max-width: 100%;" /></p>
+<h3 id="33-token-patchmerger">3.3 Token 压缩：PatchMerger</h3>
+<p>高分辨率图可切出数千个 patch，直接进 LLM 会拉爆 <code>O(T²)</code> attention 开销。</p>
+<p>主流解法 <strong>PatchMerger</strong>：把相邻 <code>2×2</code> 个视觉 token 在 hidden 维拼接（<code>d → 4d</code>），再过 MLP 投到 <code>d_llm</code>——将 <strong>token 压缩（÷4）与空间投影合并为一步</strong>，直接替代 §2 的 Projector。</p>
+<p><img src="../assets/09-vlm/fig-07.png" alt="image-20260628185546159" style="width: 543px; max-width: 100%;" /></p>
 <h2 id="4-qwen-vl">4. Qwen-VL 系列</h2>
-<p>Qwen 这条线从 2023 走到 2026 跨了五代，把 §3 的每个工程问题都处理了一遍。</p>
-<p>和 <a href="01_02_MoE.html">01_02_MoE.md</a> §5 一样<strong>挑一代当经典展开——选 Qwen2-VL</strong>：它是 §3 三件事第一次被一次性补齐的转折点，结构最有代表性，之后各代都是 "Qwen2-VL + X" 的增量。</p>
-<h3 id="41">4.1 设计变化对比</h3>
-<p><strong>先回忆每个组件有哪些主流选项</strong>（<strong>加粗 = 2024 后真实模型的主流</strong>）：</p>
-<p>基础结构：</p>
-<ul>
-<li><strong>图变 token</strong>：全部 ViT（§1.2）</li>
-<li><strong>图文语义对齐</strong>：CLIP / <strong>SigLIP</strong>（§1.3）</li>
-<li><strong>图文空间对齐</strong>：范式 A cross-attn / 范式 B Q-Former / <strong>范式 C MLP</strong>（主流形态是 PatchMerger = 2×2 合并 + MLP，§3.3）</li>
-</ul>
-<p>工业级：</p>
-<ul>
-<li><strong>Vision Encoder 分辨率</strong>：固定 / <strong>动态分辨率 NaViT</strong> / 动态切图 Tiling（§3.1）</li>
-<li><strong>Vision Encoder 位置编码</strong>：绝对位置编码 / <strong>2D-RoPE</strong>（§3.2）</li>
-<li><strong>LLM 位置编码</strong>：1D-RoPE / <strong>M-RoPE 3D</strong>（§3.2）/ Interleaved-MRoPE（= M-RoPE 频段交错版，§4.2）</li>
-<li><strong>LLM 上下文长度</strong>：LLM 一次能处理的最大 token 数（视觉 + 文本一起算）。<strong>8K → 32K → 128K → 256K+</strong></li>
-</ul>
-<p>下面这张表看 Qwen 各代在每个组件上的具体选择：</p>
+<p>五代里挑 <strong>Qwen2-VL</strong> 当经典（同 <a href="01_02_MoE.html">01_02</a> §5 选法）——首次齐补 §3 三件事，后续均在其上增量。</p>
+<h3 id="41">4.1 五代演进对比</h3>
 <table>
 <thead>
 <tr>
@@ -2192,94 +2112,52 @@
 <th>Vision Encoder</th>
 <th>Connector</th>
 <th>LLM</th>
-<th>这代核心 idea</th>
+<th>核心变化</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Qwen-VL (2023.08)</td>
-<td>CLIP (冻结) + 固定分辨率</td>
-<td>cross-attn</td>
+<td>CLIP (冻) + 固定分辨率</td>
+<td>Cross-Attn</td>
 <td>Qwen-7B dense + 1D-RoPE + 8K</td>
-<td>第一代旧范式</td>
+<td>旧范式起点</td>
 </tr>
 <tr>
 <td><strong>Qwen2-VL</strong> (2024.09)</td>
-<td>CLIP-init (解冻继续训) + <strong>2D-RoPE</strong> + <strong>动态分辨率</strong></td>
-<td><strong>MLP PatchMerger</strong></td>
+<td>CLIP-init (解冻) + <strong>2D-RoPE</strong> + <strong>NaViT</strong></td>
+<td><strong>PatchMerger</strong></td>
 <td>Qwen2 dense + <strong>M-RoPE</strong> + 32K</td>
-<td><strong>本节经典版 + 转折点</strong>；§3 三件事一次性补齐</td>
+<td><strong>转折点（本节经典）</strong>：一次性补齐 §3 三件事</td>
 </tr>
 <tr>
 <td>Qwen2.5-VL (2025.01)</td>
-<td>沿用 + 加 <strong>Window Attn</strong></td>
+<td>沿用 + <strong>Window Attn</strong></td>
 <td>PatchMerger</td>
-<td>Qwen2.5 dense + M-RoPE + <strong>绝对时间</strong> + 128K</td>
-<td>ViT 工程化 + 时间维绑 FPS</td>
+<td>Qwen2.5 dense + M-RoPE (<strong>绝对时间</strong>) + 128K</td>
+<td>ViT 降算力 + 时间轴绑 FPS</td>
 </tr>
 <tr>
 <td>Qwen3-VL (2025)</td>
-<td><strong>换 SigLIP2-init</strong> + 2D-RoPE + 动态分辨率</td>
-<td>PatchMerger + <strong>DeepStack</strong> (多层注入)</td>
-<td><strong>Qwen3 / Qwen3-MoE</strong> + <strong>Interleaved-MRoPE</strong> + <strong>256K</strong></td>
-<td>切到 SigLIP2 系 + DeepStack 注入 + 升级 Qwen3-MoE</td>
+<td><strong>SigLIP2-init</strong> + 2D-RoPE + NaViT</td>
+<td>PatchMerger + <strong>DeepStack</strong></td>
+<td><strong>Qwen3 / MoE</strong> + <strong>Interleaved-MRoPE</strong> + 256K</td>
+<td>换 SigLIP2 + 多层注入 + MoE 主干</td>
 </tr>
 <tr>
-<td>Qwen-3.5 (2026, preview)</td>
+<td>Qwen-3.5 (2026)</td>
 <td>沿用</td>
 <td>PatchMerger (<strong>去 DeepStack</strong>)</td>
 <td><strong>Qwen3-Next</strong>（混合线性）+ Interleaved-MRoPE</td>
-<td>视觉路简化；backbone 换混合线性；<strong>shared expert 回归</strong></td>
+<td>视觉路回归简洁；backbone 换混合线性；<strong>shared expert 回归</strong></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>2D-RoPE vs M-RoPE 不冲突</strong>：分两层用——2D-RoPE 在 <strong>ViT 内部</strong>（patch x/y 坐标），M-RoPE / Interleaved-MRoPE 在 <strong>LLM 内部</strong>（混合序列里 (t, h, w) 三轴），各管各的。</p>
-<p><strong>DeepStack（Qwen3-VL 引入，Qwen-3.5 又去掉）</strong>：本质是类似 ResNet 式多层残差注入</p>
+<p><strong>名词速查</strong>：<strong>2D-RoPE</strong> 在 ViT 内管 patch <code>(x, y)</code>，<strong>M-RoPE</strong> 在 LLM 内管多模态 <code>(t, h, w)</code>，互不冲突；<strong>DeepStack</strong> 是类似 ResNet 的多层视觉残差注入（Qwen3-VL 引入，3.5 去掉）。</p>
 </blockquote>
 <h3 id="42-qwen2-vl">4.2 经典版：Qwen2-VL</h3>
-<p>Qwen2-VL 是 §3 三件事第一次被一次性补齐的 VLM——之前 Qwen-VL v1 还停在旧范式，之后各代都是 "Qwen2-VL + X" 的增量。每段都是前面章节的"标准答案"：</p>
-<table>
-<thead>
-<tr>
-<th>组件</th>
-<th>Qwen2-VL 用的</th>
-<th>对应章节</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Vision Encoder</strong></td>
-<td>CLIP-init 重训 ViT + 2D-RoPE + NaViT 动态分辨率</td>
-<td>§1.3 + §3.1 + §3.2</td>
-</tr>
-<tr>
-<td><strong>Connector</strong></td>
-<td>PatchMerger（2×2 合并 + MLP，token 数 ÷4）</td>
-<td>§1.4 范式 C + §3.3</td>
-</tr>
-<tr>
-<td><strong>LLM 位置编码</strong></td>
-<td>M-RoPE 三轴（<code>mrope_section=[16, 24, 24]</code> 连续切）</td>
-<td>§3.2</td>
-</tr>
-<tr>
-<td><strong>LLM 主干</strong></td>
-<td>Qwen2 dense + 32K 上下文</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<p>相对 §2.1 MiniVLM 的差异 = §3 三件事补齐：</p>
-<ul>
-<li>vision_tower 是 <strong>NaViT 动态分辨率</strong>（§3.1）：patch 数随图变，不再固定 576。</li>
-</ul>
-<ul>
-<li><strong>MLP → PatchMerger</strong>（§3.3）：projector 升级成 2×2 合并 (token 压缩) + MLP，token 数 ÷4。</li>
-</ul>
-<ul>
-<li>LLM 用 <strong>M-RoPE</strong> 位置编码（§3.2）：<code>position_ids</code> 从 1D 序号变成 <code>(t, h, w)</code> 三轴元组，要根据 <code>image_grid_thw</code> 算。</li>
-</ul>
+<p>相对 §2.1 <code>MiniVLM</code>，Qwen2-VL 仅三处增量（即 §3 三件事）：<code>vision_tower</code> 换 NaViT + 2D-RoPE、MLP 换 <code>PatchMerger</code>（token ÷4）、LLM 换 M-RoPE 三轴 <code>position_ids</code>（<code>mrope_section=[16, 24, 24]</code>）。因改动了 ViT 内部位置编码，训练时需<strong>解冻 ViT 一起训</strong>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 调用: vision_tower 是 Qwen 自己 CLIP-init 重训出来的 675M ViT，内部用 2D-RoPE + NaViT</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># vision_tower = AutoModel.from_pretrained("Qwen/Qwen2-VL-7B-Instruct", subfolder="visual")</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># llm          = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2-7B")</span>
@@ -2297,7 +2175,7 @@
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="n">img_embeds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">merger</span><span class="p">(</span><span class="n">img_feats</span><span class="p">)</span>               <span class="c1"># [N_patch_total/4, d_llm]  ← ÷4</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="c1"># 2-3. embedding 查表 + mask 替换占位 token —— 和 §2.1 一样</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="n">inputs_embeds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">embed_tokens</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="n">inputs_embeds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">get_input_embeddings</span><span class="p">()(</span><span class="n">input_ids</span><span class="p">)</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">input_ids</span> <span class="o">==</span> <span class="n">image_token_id</span><span class="p">)</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="n">inputs_embeds</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">=</span> <span class="n">img_embeds</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">img_embeds</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
@@ -2318,113 +2196,74 @@
 <a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">group_2x2</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>                     <span class="c1"># [N, d_vision] → [N/4, 4*d_vision]</span>
 <a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>                   <span class="c1"># → [N/4, d_llm]</span>
 </code></pre></div>
-<p>训练策略上还多一处差别：§2.1 冻 ViT 只训 MLP；Qwen2-VL 因为 ViT 内部结构改了（2D-RoPE 换 1D pos embed），必须<strong>解冻让 ViT 一起训</strong>。</p>
 <h2 id="5-deepseek">5. DeepSeek 系列</h2>
-<p>DeepSeek 这条线和 Qwen 路线不同：Qwen 补通用 VLM 能力；DeepSeek 越往后越聚焦在一个问题上——视觉 token 能压到多小。挑一代当经典展开，选 DeepSeek-OCR：它把"<strong>光学压缩长上下文</strong>"做成了系统方案（详 §5.1 表）。</p>
-<p>（个人感觉学习价值不如 Qwen-VL 线。）</p>
-<h3 id="51">5.1 设计变化对比</h3>
-<p><strong>回忆每个组件的主流选项</strong>（维度框架同 §4.1）：</p>
-<p>基础结构：</p>
-<ul>
-<li><strong>图变 token</strong>：全部 ViT（§1.2）</li>
-<li><strong>图文语义对齐</strong>：CLIP / SigLIP（§1.3）—— DeepSeek 线主<strong>走 SigLIP 系</strong>（DeepSeek-OCR 的 DeepEncoder 内含一段 CLIP-ViT）</li>
-<li><strong>图文空间对齐</strong>：范式 A / 范式 B / 范式 C <strong>MLP</strong>（§1.4）—— DeepSeek 线<strong>全部范式 C</strong></li>
-</ul>
-<p>工业级：</p>
-<ul>
-<li><strong>Vision Encoder 分辨率</strong>：固定 / 动态分辨率 NaViT / 动态切图 Tiling（§3.1）—— DeepSeek 线从 VL2 起全走 tiling 路线（NaViT 是 Qwen 那条线的选择）</li>
-<li><strong>Vision Encoder 位置编码</strong>：绝对位置编码 / 2D-RoPE（§3.2）—— 沿用各 encoder ，没专门改</li>
-<li><strong>LLM 位置编码</strong>：1D-RoPE / M-RoPE / Interleaved-MRoPE（§3.2）—— 沿用 <strong>1D-RoPE</strong>（DeepSeek 线偏 OCR / 文档，不像 Qwen 还要做视频时序定位，多模态 RoPE 用不上）</li>
-<li><strong>LLM 上下文长度</strong>：8K → 32K → 128K → 256K+（§4.1）—— DeepSeek 线靠"光学压缩"省视觉 token，对 LLM 原生上下文长度反而要求没那么激进</li>
-</ul>
-<p>所以 DeepSeek 线真正在变的是三个维度：<strong>Vision Encoder 怎么编</strong>、<strong>token 怎么压 / 抽</strong>、<strong>LLM 主干（Dense → MoE）</strong>。下面表只列这三列：</p>
+<p>Qwen 做通用多模态，DeepSeek 越往后越聚焦<strong>把视觉 token 压到极致</strong>（全线走 Tiling + MLP + 1D-RoPE，不做视频时序定位，因此不用 M-RoPE）。</p>
+<h3 id="51">5.1 演进对比</h3>
 <table>
 <thead>
 <tr>
-<th>模型</th>
-<th>时间</th>
+<th>模型 (时间)</th>
 <th>Vision Encoder</th>
-<th>token 压缩 / 抽取</th>
+<th>Token 压缩 / 抽取</th>
 <th>LLM</th>
-<th>这一代的核心 idea</th>
+<th>核心 idea</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DeepSeek-VL</td>
-<td>2024.03</td>
+<td>DeepSeek-VL (2024.03)</td>
 <td>SigLIP + SAM 双编码器</td>
 <td>无</td>
 <td>Dense</td>
-<td>低分辨率语义 + 高分辨率细节；护语言能力</td>
+<td>低分辨率语义 + 高分辨率细节</td>
 </tr>
 <tr>
-<td>DeepSeek-VL2</td>
-<td>2024.12</td>
-<td>SigLIP ckpt</td>
-<td>2×2 pixel shuffle（每块 → 196 token）</td>
-<td>DeepSeekMoE+MLA</td>
-<td>动态切图 + MoE backbone（通用 VLM）</td>
+<td>DeepSeek-VL2 (2024.12)</td>
+<td>SigLIP</td>
+<td>2×2 pixel shuffle（每块 196 token）</td>
+<td>DeepSeekMoE + MLA</td>
+<td>动态切图 + MoE 通用 VLM</td>
 </tr>
 <tr>
-<td><strong>DeepSeek-OCR</strong></td>
-<td>2025.10</td>
-<td>DeepEncoder（SAM + CLIP）</td>
-<td><strong>16× conv 下采样</strong>（夹在 SAM 和 CLIP 中间）</td>
+<td><strong>DeepSeek-OCR</strong> (2025.10)</td>
+<td><strong>DeepEncoder</strong>（SAM + CLIP）</td>
+<td><strong>16× conv 下采样</strong></td>
 <td>3B-MoE</td>
-<td><strong>本节经典版</strong>；把光学压缩立为一等目标</td>
+<td><strong>本节经典</strong>：光学压缩长上下文</td>
 </tr>
 <tr>
-<td>DeepSeek-OCR 2</td>
-<td>2025</td>
-<td>+ LM Vision Encoder（Qwen2-0.5B 改）</td>
-<td><strong>+ 因果 query</strong>（类 Q-Former + query 间 causal）</td>
+<td>DeepSeek-OCR 2 (2025)</td>
+<td>+ Qwen2-0.5B 改 Vision Encoder</td>
+<td><strong>因果 query</strong>（类 Q-Former）</td>
 <td>3B-MoE</td>
-<td>因果 query 做语义重排，压缩更贴合 LLM 解码</td>
+<td>因果 query 重排语义，贴合解码</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>表里出现的新名词速查</strong>：</p>
-<ul>
-<li><strong>SAM</strong>（Segment Anything Model，Meta 2023）：原本是分割模型，这里只取它的 image encoder（不要分割头）。在 1024×1024 高分辨率上预训过，长于细粒度细节；DeepSeek-VL 用 SAM encoder 补 CLIP/SigLIP 在小字、纹理上的弱项。</li>
-<li><strong>DeepEncoder</strong>：DeepSeek-OCR 自命名的复合 encoder = SAM-ViT（局部 attn，提细节）→ 16× conv 下采样（核心压缩点）→ CLIP-ViT（全局 attn，补语义）。三段连起来，把高分图压成很少的视觉 token。</li>
-</ul>
+<p><strong>速查</strong>：<strong>SAM</strong> 取自 Meta 分割模型的图像编码器（1024² 预训，强于小字纹理）；<strong>DeepEncoder</strong> 将 <code>SAM-ViT（局部细节）→ 16× conv（强压缩）→ CLIP-ViT（全局语义）</code> 串联。</p>
 </blockquote>
 <h3 id="52-deepseek-ocr">5.2 经典版：DeepSeek-OCR</h3>
-<p><strong>核心 idea</strong>：文本先渲染成图，再用视觉 token 装下原本要几千个文本 token 的内容——视觉 token 数远少于直接 tokenize 的文本 token 数。这叫 <strong>Contexts Optical Compression（光学压缩）</strong>。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>传统：  一万字文档 ──► tokenizer ──► ~几千个文本 token ──► 塞满 LLM 上下文
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>OCR ：  一万字文档 ──► 渲染成图 ──► DeepEncoder ──► 几百个视觉 token ──► LLM 还原文字
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>                                       ↑ 压缩比是一等目标
+<p>把长文档渲染成图像，经 DeepEncoder 压成几百个视觉 token 输入 LLM 还原（<strong>Contexts Optical Compression</strong>），10× 压缩比内解码精度 ~97%：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>传统：一万字文档 ─► tokenizer ─► 数千文本 token ─► 占满上下文
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>OCR ：一万字文档 ─► 渲染成图  ─► DeepEncoder   ─► 数百视觉 token ─► LLM 还原
 </code></pre></div>
-<p><strong>和 §2.1 MiniVLM 的关系</strong>：forward 骨架完全一样，唯一替换 <code>self.vision_tower = DeepEncoder()</code>——所以本节不展开 code，新东西全在 DeepEncoder 内部。</p>
-<p><strong>DeepEncoder 内部结构</strong>（以 Base 1024² 配置为例）：</p>
-<p><img src="../assets/09-vlm/fig-09.png" alt="image-20260628211129057" style="zoom:40%;" /></p>
-<h3 id="53-vlm">5.3 其它 VLM 线</h3>
-<p>补几条 Qwen / DeepSeek 之外的 VLM 线：</p>
+<p>与 §2.1 <code>MiniVLM</code> 的关系：forward 骨架完全不变，唯一替换 <code>self.vision_tower = DeepEncoder()</code>，故不重复展开代码。Base 1024² 配置结构如下：</p>
+<p><img src="../assets/09-vlm/fig-09.png" alt="image-20260628211129057" style="width: 770px; max-width: 100%;" /></p>
+<h3 id="53">5.3 其它主流路线速览</h3>
 <ul>
-<li><strong>InternVL</strong>（上海 AI Lab / OpenGVLab）：tiling 切图（448 块 + 全局图）+ 自家 InternViT + 原生多模态预训练（图文 + 纯文本同周期混训）</li>
-<li><strong>LLaMA-4</strong>（Meta, 2025）：标榜 early fusion，但 connector 仍是 MLP + vision 用 MetaCLIP；主要变化在数据混训和统一 MoE 主干，不在架构上</li>
-<li><strong>Janus-Pro</strong>（DeepSeek）：统一理解 + 生成——理解用 SigLIP，生成用 VQ tokenizer，共享 LLM</li>
+<li><strong>InternVL</strong>（上海 AI Lab）：448×448 动态切图（Tiling + 全局缩略图）+ InternViT + 图文/纯文本同周期原生混训。</li>
+<li><strong>LLaMA-4</strong>（Meta, 2025）：MetaCLIP + MLP + 统一 MoE 主干，重点在早期多模态数据混训而非结构创新。</li>
+<li><strong>Janus-Pro</strong>（DeepSeek）：理解（SigLIP）与生成（VQ tokenizer）解耦，共享 LLM。</li>
 </ul>
-<h2 id="6">6. 总结</h2>
-<p>一条线串起来：</p>
-<p><img src="../assets/09-vlm/fig-01.png" alt="image-20260627211020200" style="zoom:50%;" /></p>
+<h2 id="6">6. 总结与代码验证</h2>
+<p><img src="../assets/09-vlm/fig-01.png" alt="image-20260627211020200" style="width: 601px; max-width: 100%;" /></p>
 <ul>
-<li><strong>§1 什么是 VLM</strong>：三段式 - Vision Encoder（ViT + CLIP/SigLIP 预训, 冻）+ Connector（MLP, 主力训）+ LLM（冻）。</li>
-<li><strong>§2 手写最小 VLM</strong>：call 现成 <code>vision_tower</code> + <code>llm</code>（都冻），自己写 MLP projector + ~30 行 forward；核心 trick = 按 image_token_id mask 替换 vision feature。</li>
-<li><strong>§3 走向 real-world</strong>：三个工程问题——动态分辨率 + 2D-RoPE / M-RoPE（图像 2D / 视频 3D）+ PatchMerger（token 压缩）。</li>
-<li><strong>§4 Qwen-VL 系列</strong>：Qwen2-VL = <strong>§2.1 forward 骨架 + §3 三件事补齐</strong>——分别落在 vision_tower 内（NaViT + 2D-RoPE）/ Connector（MLP → PatchMerger）/ LLM 位置编码（1D → M-RoPE）。</li>
-<li><strong>§5 DeepSeek 系列</strong>：DeepSeek-OCR forward 骨架同 §2.1，只换 <code>vision_tower = DeepEncoder</code>（SAM + 16× conv + CLIP 串行）；压缩比 10× 内 ~97% 解码精度。</li>
+<li><strong>最小核（§1–§2）</strong>：冻 Vision + 冻 LLM，只训 MLP Connector，通过 <code>&lt;image&gt;</code> 占位 mask 把视觉向量写入文本 embedding。</li>
+<li><strong>工业改造（§3）</strong>：动态分辨率（NaViT / Tiling）+ 2D/M-RoPE + PatchMerger 压缩。</li>
+<li><strong>两条代表线（§4–§5）</strong>：<strong>Qwen2-VL</strong> = 最小核补齐 §3 三件事；<strong>DeepSeek-OCR</strong> = 最小核换 <code>DeepEncoder</code> 主攻 16× 光学压缩。</li>
 </ul>
-<p>重点：</p>
-<ul>
-<li>核心是训 Connector，Vision 和 LLM 相对固定 / 冻结</li>
-<li>具体模型的差异集中在 Vision Encoder（整体换 / 动态分辨率）和位置编码（2D-RoPE / M-RoPE）</li>
-</ul>
-<h2 id="7">7. 代码实现</h2>
-<p>按 doc 顺序写三段可跑代码（MiniVLM / Qwen2-VL / DeepEncoder），并和 HF 对齐。</p>
-<p><strong>验证强度按模型分</strong>：</p>
+<p>配套可运行代码按文档顺序实现了三个模型（可下载 <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/09_mini_vlm.ipynb">ipynb</a> 或在 <a href="https://drive.google.com/file/d/1XvnV8GDKcBRJ7viE3p9bfzrMWbXcDuwV/view?usp=sharing">Colab</a> T4 直接跑）：</p>
 <table>
 <thead>
 <tr>
@@ -2436,23 +2275,21 @@
 <tbody>
 <tr>
 <td>MiniVLM (§2.1)</td>
-<td>sentinel vision feature 自检 mask 替换正确性</td>
-<td>正确性自检</td>
+<td>sentinel vision feature 自检 mask 替换</td>
+<td>逻辑自检</td>
 </tr>
 <tr>
 <td><strong>Qwen2-VL (§4.2)</strong></td>
-<td>在 §2.1 MiniVLM 骨架上加 <strong>PatchMerger</strong>（替代 MLP）+ <strong>M-RoPE position_ids</strong>；和 HF Qwen2-VL 对齐</td>
-<td><strong>逐元素数值对齐</strong> ✓</td>
+<td>PatchMerger + M-RoPE，与 HF 真模型对照</td>
+<td><strong>逐元素数值对齐 ✓</strong></td>
 </tr>
 <tr>
 <td>DeepSeek-OCR (§5.2)</td>
-<td>shape + 16× 压缩比检查</td>
+<td>输出 shape 与 16× 压缩比核验</td>
 <td>形状检查</td>
 </tr>
 </tbody>
 </table>
-<p>只 Qwen2-VL 做到数值对齐，因为另外两个没 HF 里对应的对齐目标。</p>
-<p>你可以下载 <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/09_mini_vlm.ipynb">ipynb</a> 或在 <a href="https://drive.google.com/file/d/1XvnV8GDKcBRJ7viE3p9bfzrMWbXcDuwV/view?usp=sharing">Colab</a> 上选 T4 直接运行。</p>
 
 
 
@@ -2511,12 +2348,14 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/heading-font.js"></script>
+      
+        <script src="../javascripts/lang-switch.js"></script>
       
         <script src="../javascripts/katex.js"></script>
       

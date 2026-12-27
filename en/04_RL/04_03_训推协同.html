@@ -1,0 +1,2909 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MLSys self-study notes with runnable code">
+      
+      
+      
+        <link rel="canonical" href="https://zoey-cheng.github.io/MLSys-Learning-Notes/en/04_RL/04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">
+      
+      
+        <link rel="prev" href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html">
+      
+      
+        <link rel="next" href="04_05_diffusionRL.html">
+      
+      
+        
+          <link rel="alternate" href="../../04_RL/04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" hreflang="zh">
+        
+          <link rel="alternate" href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>03-Train-Infer Coordination: Sync vs. Async - MLSys Self-Study Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../katex/katex.min.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#03-train-infer-coordination-sync-vs-async" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-header__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLSys Self-Study Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              03-Train-Infer Coordination: Sync vs. Async
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../04_RL/04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-nav__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLSys Self-Study Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Transformer Architecture: LLaMA Walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_02_MoE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-MoE Architecture: From Basics to DeepSeek & Qwen3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_03_VLM.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-VLM: From ViT/CLIP to Qwen2-VL & DeepSeek-OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_04_Diffusion%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04-Diffusion (Part 1): From VAE to DDPM & DDIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Parallelism
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Parallelism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Distributed Training Fundamentals: Collectives & Single-GPU Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_01_Pretrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Pre-training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Supervised Fine-Tuning (SFT)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-RL Training Fundamentals: Loop & RLHF-PPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Algorithm Evolution: DPO / GRPO / DAPO / OPD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-Train-Infer Coordination: Sync vs. Async
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-Train-Infer Coordination: Sync vs. Async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Control
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-multi-controller-vs-single-controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Multi-Controller vs. Single-Controller
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-hybrid-control-layered-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Hybrid Control: Layered Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-fork-join-top-level-concurrency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Fork-Join: Top-Level Concurrency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-placement-colocated-vs-disaggregated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Placement: Colocated vs. Disaggregated
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Placement: Colocated vs. Disaggregated">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-placement-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Placement Options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-memory-capacity-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Memory Capacity Budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-pool-sizing-gpu-ratio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Pool Sizing (GPU Ratio)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-transfer-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Transfer Budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-synchronous-two-barriers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Synchronous: Two Barriers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Synchronous: Two Barriers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-theory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Theory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-case-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Case Study
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-side-note-long-cot-tail-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Side Note: Long-CoT Tail Latency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-asynchronous-separate-pools-staggered-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Asynchronous: Separate Pools, Staggered Versions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Asynchronous: Separate Pools, Staggered Versions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-theory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Theory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-case-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Case Study
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-beyond-the-case-study-further-relaxation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Beyond the Case Study: Further Relaxation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-code-minimal-ray-scheduler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Code: Minimal Ray Scheduler
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_05_diffusionRL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion RL vs. LLM RL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference Optimization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference Optimization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Inference Fundamentals: Prefill/Decode, Metrics & KV Cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernels & Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Kernels & Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E7%AE%97%E5%AD%90/05_01_CUDA%E5%85%A5%E9%97%A8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-CUDA Kernel Basics (From-Scratch Ops)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ♪ Coding Quick Ref
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ♪ Coding Quick Ref
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_01_%E6%A8%A1%E5%9E%8B.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_02_%E6%8E%A8%E7%90%86.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_03_%E7%AE%97%E5%AD%90CUDA.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-CUDA Kernels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Control
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-multi-controller-vs-single-controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Multi-Controller vs. Single-Controller
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-hybrid-control-layered-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Hybrid Control: Layered Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-fork-join-top-level-concurrency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Fork-Join: Top-Level Concurrency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-placement-colocated-vs-disaggregated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Placement: Colocated vs. Disaggregated
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Placement: Colocated vs. Disaggregated">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-placement-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Placement Options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-memory-capacity-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Memory Capacity Budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-pool-sizing-gpu-ratio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Pool Sizing (GPU Ratio)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-transfer-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Transfer Budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-synchronous-two-barriers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Synchronous: Two Barriers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Synchronous: Two Barriers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-theory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Theory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-case-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Case Study
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-side-note-long-cot-tail-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Side Note: Long-CoT Tail Latency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-asynchronous-separate-pools-staggered-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Asynchronous: Separate Pools, Staggered Versions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Asynchronous: Separate Pools, Staggered Versions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-theory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Theory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-case-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Case Study
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-beyond-the-case-study-further-relaxation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Beyond the Case Study: Further Relaxation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-code-minimal-ray-scheduler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Code: Minimal Ray Scheduler
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="03-train-infer-coordination-sync-vs-async">03-Train-Infer Coordination: Sync vs. Async</h1>
+<div class="admonition note">
+<p class="admonition-title">English Edition</p>
+<p>Originally written in <a href="../../04_RL/04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">Chinese</a> to keep learning velocity high, and translated into English with AI assistance (still being polished).</p>
+</div>
+<blockquote>
+<p><strong>TL;DR</strong>: Synchronous RL alternates rollout and update on the same GPU pool; asynchronous RL splits them across separate pools with staggered weight versions. This note covers control (§1) and placement (§2), traces a real GRPO job from sync (§3) to async (§4) with measurements, and ends with a minimal Ray scheduler (§5).</p>
+</blockquote>
+<ul>
+<li><strong>[Quick Ref — From-Scratch Code]</strong>: Minimal Ray scheduler (§5) | <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/13_sync_async_ray.ipynb">ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/13_sync_async_ray.ipynb">Colab</a><ul>
+<li>One <code>Worker</code> actor represents a GPU pool; sync runs one loop, async runs two.</li>
+</ul>
+</li>
+</ul>
+<h2 id="overview">Overview</h2>
+<p>Building on <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html">04_02</a> (where GRPO drops PPO's critic for group-relative advantages), this note examines how to schedule an RM-backed GRPO job across GPUs.</p>
+<blockquote>
+<p><strong>Baseline job</strong>: Qwen3-30B-A3B, 16× B200 GPUs running synchronous GRPO with an external RM service, then extended to an asynchronous setup. All measurements in this note come from this job.</p>
+</blockquote>
+<p>Setup: <span class="arithmatex">\(G = 8\)</span>, 128 prompts per batch (1,024 trajectories total). Following <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">04_01</a>'s four logical RL stages split into five execution phases (separating update prep), each step runs across three models—actor (trainable), RM (frozen), and ref (frozen):</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Model &amp; State</th>
+<th>Computation &amp; Workload</th>
+<th>Engine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rollout</td>
+<td>actor (inference)</td>
+<td>Sample <span class="arithmatex">\(G\)</span> responses per prompt; autoregressive generation</td>
+<td>Inference</td>
+</tr>
+<tr>
+<td>reward</td>
+<td>RM (frozen)</td>
+<td>Score each trajectory; workload depends on RM type</td>
+<td>Depends on RM type</td>
+</tr>
+<tr>
+<td>advantage</td>
+<td>—</td>
+<td>Subtract group mean, divide by group std</td>
+<td>CPU</td>
+</tr>
+<tr>
+<td>update prep</td>
+<td>ref (frozen) / actor</td>
+<td>No-grad forward for <code>ref_logp</code> and <code>old_logp</code></td>
+<td>Training</td>
+</tr>
+<tr>
+<td>update</td>
+<td>actor (training)</td>
+<td>Multiple mini-batch fwd + bwd + step passes</td>
+<td>Training</td>
+</tr>
+</tbody>
+</table>
+<p>RMs come in three common types (GPU placement in §2):
+- <strong>Discriminative RM</strong>: outputs a scalar score via no-grad forward / prefill only (training or inference engine).
+- <strong>Generative RM</strong>: outputs a critique + score via prefill + decode, with long tails (inference engine).
+- <strong>Rule / verifier</strong>: CPU rule matching or sandboxed execution (RLVR; uses no GPU).</p>
+<p>Three computation details:
+- <strong>Multiple mini-batch updates</strong>: e.g., 1,024 trajectories split into mini-batches of 512 yield 2 updates; from update 2 onward, the actor has drifted from the rollout policy and relies on ratio + clipping to bound step size (<a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">04_01</a> §3.5).
+- <strong>Two logprobs</strong>: computed once as constants over the full batch between rollout and update (unused in advantage). <code>old_logp</code> must run before updating; both default to the training engine to match <code>new_logp</code> (or return <code>old_logp</code> from rollout to skip a forward pass; see Note 04 for engine mismatch).
+- <strong>Loss form</strong> (matching the minimal GRPO in <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html">04_02</a> §3.4):</p>
+<div class="arithmatex">\[
+\text{loss} = -\min\big(\rho A,\ \text{clip}(\rho, 1-\epsilon, 1+\epsilon) A\big) + \beta\, \text{KL}(\text{new\_logp}, \text{ref\_logp}),
+\qquad \rho = \exp(\text{new\_logp} - \text{old\_logp})
+\]</div>
+<p><img src="../assets/13-rl-sync-async/fig-01.png" alt="Five stages of a GRPO step and the models executing each stage" width="820" /></p>
+<p>Each step has two opposing dependencies—taking step 17 (<code>rollout v17 → update v18</code>): the <strong>data path (infer → train)</strong> waits for rollouts, scores, and logprobs, while the <strong>weight path (train → infer)</strong> determines whether the next rollout waits for <code>v18</code>. This note follows <strong>§1 Control → §2 Placement → §3 Sync / §4 Async → §5 Ray Code</strong>.</p>
+<h2 id="1-control">1. Control</h2>
+<p>RL coordinates 3 models across 5 execution stages, with each model sharded across GPUs via FSDP or TP. Control decides who dispatches each step and how data flows between stages.</p>
+<h3 id="11-multi-controller-vs-single-controller">1.1 Multi-Controller vs. Single-Controller</h3>
+<p>As in Training Parallelism Note 02 §1.1 (PyTorch data parallelism tried both, and multi-controller SPMD is now standard for SFT and pre-training), neither pure paradigm works in multi-model RL:</p>
+<table>
+<thead>
+<tr>
+<th>Paradigm</th>
+<th>Mechanism</th>
+<th>Training Analogue</th>
+<th>Problem in Multi-Model RL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Multi-controller (SPMD)</strong></td>
+<td>One process per GPU, same program on different data, direct collectives</td>
+<td>DDP / FSDP (modern default)</td>
+<td>Mismatched layouts across models have no standard collective, requiring hand-coded <code>send</code>/<code>recv</code>; changing placement or adding a model touches every role</td>
+</tr>
+<tr>
+<td><strong>Single-controller</strong></td>
+<td>One process holds global control, dispatches calls, and relays data</td>
+<td>Legacy DP (GPU 0 bottleneck, deprecated)</td>
+<td>GB-scale intra-model traffic funnels through the driver, recreating the DP bottleneck</td>
+</tr>
+</tbody>
+</table>
+<p>The two communication tiers differ by three orders of magnitude: <strong>cross-model</strong> transfers carry only tokens and logprobs at MB scale (§2.4), whereas <strong>intra-model</strong> communication runs AllGather over full parameters per FSDP forward pass (~61 GB for a 30B model). <strong>Layered hybrid control</strong> splits the difference: keep SPMD inside each model and place a single driver above them to coordinate cross-model dataflow.</p>
+<h3 id="12-hybrid-control-layered-architecture">1.2 Hybrid Control: Layered Architecture</h3>
+<p><a href="https://arxiv.org/abs/2409.19256">HybridFlow</a> (open-sourced as <code>verl</code>) splits control into three tiers:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Abstraction</th>
+<th>Ray Primitive</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top</td>
+<td>driver</td>
+<td>Main process</td>
+<td>Single-controller; invokes worker groups only, stays out of intra-group comm</td>
+</tr>
+<tr>
+<td>Middle</td>
+<td>worker group (1 per model)</td>
+<td>placement group</td>
+<td>Holds worker handles; binding models to the same resource pool colocates them</td>
+</tr>
+<tr>
+<td>Bottom</td>
+<td>worker (1 per GPU)</td>
+<td>Ray actor (long-lived process)</td>
+<td>Keeps weights resident; hosts engine (FSDP/Megatron or vLLM/SGLang), SPMD</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Major Frameworks]</strong></p>
+<p>Major RL frameworks share this split—an orchestration layer over existing engines:</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Top-Level Orchestration</th>
+<th>Training Engine</th>
+<th>Inference Engine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>verl</td>
+<td>Ray, single driver</td>
+<td>FSDP, Megatron</td>
+<td>vLLM, SGLang</td>
+</tr>
+<tr>
+<td>OpenRLHF</td>
+<td>Ray</td>
+<td>DeepSpeed</td>
+<td>vLLM, with SGLang support</td>
+</tr>
+<tr>
+<td>NeMo-RL</td>
+<td>Ray</td>
+<td>DTensor (FSDP2), Megatron</td>
+<td>vLLM, Megatron, with SGLang support</td>
+</tr>
+<tr>
+<td>slime</td>
+<td>Ray</td>
+<td>Megatron, with FSDP support</td>
+<td>SGLang</td>
+</tr>
+<tr>
+<td>AReaL</td>
+<td>Self-orchestrated in training process; HTTP to inference server</td>
+<td>FSDP</td>
+<td>SGLang server</td>
+</tr>
+</tbody>
+</table>
+<p>Every framework except AReaL (where the training process orchestrates and Ray only launches workers) runs on Ray; see Note 07 for detailed comparisons. Below we use <code>verl</code> as the concrete example.</p>
+<p><strong>[What Layering Adds]</strong></p>
+<ul>
+<li><strong><code>DataProto</code></strong>: unified cross-model batch container holding batch-aligned tensors (tokens, <code>old_logp</code>, rewards, etc.) plus metadata; each stage <code>union</code>s outputs in and <code>chunk</code>s/<code>concat</code>s along dim 0.</li>
+<li><strong>Data dispatch</strong>: shifted to the driver (replacing <code>DistributedSampler</code> in standalone FSDP) because models can use different parallelism layouts.</li>
+<li><strong>Parameter sharding</strong>: unchanged—each rank loads its own shard in <code>init_model</code> without driver involvement.</li>
+</ul>
+<p><strong>[Execution Path of One Call]</strong></p>
+<p>Take <code>ref_policy_wg.compute_ref_log_prob(batch)</code> across 8 ranks:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Location</th>
+<th>Action</th>
+<th>Traffic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 dispatch</td>
+<td>driver</td>
+<td>Split <code>DataProto</code> into <code>dp_size</code> chunks along DP</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2 remote</td>
+<td>driver → ranks</td>
+<td>Issue 8 <code>.remote(chunk)</code> calls; return futures immediately</td>
+<td>Data chunks, MB scale</td>
+</tr>
+<tr>
+<td>3 compute</td>
+<td>ranks</td>
+<td>Run FSDP forward; ranks trigger AllGather autonomously (driver stays out)</td>
+<td>Full params, GB scale</td>
+</tr>
+<tr>
+<td>4 collect</td>
+<td>ranks → driver</td>
+<td><code>ray.get</code> pulls results (1 rank per TP group), <code>concat</code>s along DP, and <code>union</code>s back</td>
+<td>Result chunks, MB scale</td>
+</tr>
+</tbody>
+</table>
+<p>Method decorators declare dispatch modes: compute methods shard and gather along DP, while setup methods (<code>init_model</code>) broadcast unchanged. Changing parallelism configs only requires updating worker registration.</p>
+<p><img src="../assets/13-rl-sync-async/fig-02.png" alt="Three-tier hybrid control hierarchy and the execution path of a single call" width="800" /></p>
+<blockquote>
+<p><strong>Corresponding <code>verl</code> symbols</strong> (<code>single_controller</code>): <code>@register(dispatch_mode=Dispatch.DP_COMPUTE_PROTO / ONE_TO_ALL)</code> (newer versions use <code>make_nd_compute_dataproto_dispatch_fn(mesh_name=...)</code>), <code>RayWorkerGroup</code>, and the <code>blocking</code> flag; outputs return from TP rank 0 and PP rank 0.</p>
+</blockquote>
+<h3 id="13-fork-join-top-level-concurrency">1.3 Fork-Join: Top-Level Concurrency</h3>
+<p>The three no-grad passes before update—RM scoring, actor <code>old_logp</code> recompute, and ref forward—are independent, though frameworks serialize them by default (<code>blocking=True</code>). With <code>.remote()</code> returning futures, the driver launches the slowest task first, runs the remaining forwards concurrently, and calls <code>ray.get</code> before update.</p>
+<ul>
+<li><strong>Case-study gain</strong>: external RM scoring takes 58 s; the two forwards plus a streaming head start hide 39 s, leaving 19 s of wait (§2.3, §3.2).</li>
+<li><strong>Boundary</strong>: logical concurrency only; calls targeting the same GPU pool still serialize (§2).</li>
+</ul>
+<h2 id="2-placement-colocated-vs-disaggregated">2. Placement: Colocated vs. Disaggregated</h2>
+<p>Placement maps each stage to an engine and GPU pool. We evaluate it via layout options (§2.1) and three budgets: memory capacity (§2.2), pool sizing (§2.3), and cross-pool transfer (§2.4).</p>
+<h3 id="21-placement-options">2.1 Placement Options</h3>
+<table>
+<thead>
+<tr>
+<th>Computation</th>
+<th>Model</th>
+<th>Engine &amp; Workload</th>
+<th>Placement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rollout</td>
+<td>actor</td>
+<td>Inference engine, prefill + decode</td>
+<td>Rollout GPU pool</td>
+</tr>
+<tr>
+<td>RM scoring</td>
+<td>RM</td>
+<td>Training fwd-only / inference engine / CPU rules</td>
+<td>Colocated with training / dedicated pool / external service</td>
+</tr>
+<tr>
+<td><code>old_logp</code></td>
+<td>actor</td>
+<td>Training fwd-only (recompute), or returned with rollout</td>
+<td>Training side / bundled with rollout</td>
+</tr>
+<tr>
+<td><code>ref_logp</code></td>
+<td>ref</td>
+<td>Training fwd-only</td>
+<td>Training side</td>
+</tr>
+<tr>
+<td>update</td>
+<td>actor</td>
+<td>Training engine, fwd + bwd (needs gradients &amp; optimizer states)</td>
+<td>Training GPU pool</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>RM colocated with training</strong>: each model takes its own VRAM; colocated roles default to one Ray actor per GPU and run serially (§1.2). True overlap requires a dedicated pool or an external service (HTTP/RPC).</li>
+<li><strong><code>old_logp</code> trade-off</strong>: returning it from rollout skips one forward pass; recomputing on the training engine aligns with <code>new_logp</code> (a 0.05 cross-engine logprob gap shifts the ratio by 5%, vs. ±0.2 clipping; see Note 04).</li>
+<li><strong><code>ref_logp</code></strong>: insensitive because the KL weight is small; running on the training engine is simply convenient.</li>
+</ul>
+<p>The core architectural split is whether actor rollout and update share GPUs (analogous to colocated vs. disaggregated prefill-decode serving in <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">05_01 Inference Fundamentals</a>):
+- <strong>Colocated</strong>: same GPU pool alternates stages → synchronous only (§3).
+- <strong>Disaggregated</strong>: separate pools run concurrently → prerequisite for async (§4), at the cost of cross-pool weight and trajectory transfers.</p>
+<p><img src="../assets/13-rl-sync-async/fig-03.png" alt="Four placement layouts showing which models share a GPU pool" width="600" /></p>
+<p>Case-study setup: external RM service, with <code>old_logp</code> and <code>ref_logp</code> on the training engine. Below we compare <strong>8-GPU colocated sync</strong> against <strong>8+8 disaggregated async</strong>.</p>
+<h3 id="22-memory-capacity-budget">2.2 Memory Capacity Budget</h3>
+<p>Colocated sync uses the least memory since each stage can claim the whole GPU in turn. Using Qwen3-30B-A3B public specs (30.5B total / 3.3B active parameters, MoE top-8 of 128 experts per layer; 48 layers, hidden size 2048, 4 KV heads, <code>head_dim</code> 128; accounting follows Training Parallelism Note 02):</p>
+<p><strong>[Training Side: Update (Gate 1)]</strong></p>
+<p>ZeRO-3 (full FSDP sharding) + gradient checkpointing across 8 GPUs:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Calculation</th>
+<th style="text-align: right;">Per GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actor training states</td>
+<td>30.5B × 16 B / 8</td>
+<td style="text-align: right;">61 GB</td>
+</tr>
+<tr>
+<td>Activations</td>
+<td>~10 GB for 4K tokens × micro-batch 2</td>
+<td style="text-align: right;">20 GB</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>(excl. AllGather buffers / CUDA context)</td>
+<td style="text-align: right;"><strong>81 GB</strong></td>
+</tr>
+</tbody>
+</table>
+<p>81 GB overflows an 80 GB H100 (8× H100 won't fit), whereas B200 (192 GB) has ample headroom. Activations remain modest because hidden size is 2048 and each token activates only 8 experts.</p>
+<p><strong>[Inference Side: Weights + KV Cache]</strong></p>
+<ul>
+<li><strong>Weights</strong>: 61 GB in BF16; 30.5 GB per GPU under TP 2.</li>
+<li><strong>KV per token</strong>: <code>2 (K/V) × 48 layers × 4 KV heads × 128 head_dim × 2 B (BF16) ≈ 98 KB</code> (GQA with 4 KV heads is 8× smaller than 32-head MHA).</li>
+<li><strong>Total KV</strong>: 1,024 trajectories across 4 TP 2 replicas (256 per replica, KV sharded across 2 GPUs):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Max Sequence Length</th>
+<th style="text-align: right;">KV per GPU</th>
+<th style="text-align: right;">Total per GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1K (short response)</td>
+<td style="text-align: right;">12.5 GB</td>
+<td style="text-align: right;">43 GB</td>
+</tr>
+<tr>
+<td>16K (long-CoT)</td>
+<td style="text-align: right;">200 GB</td>
+<td style="text-align: right;">Won't fit; engine caps concurrency and runs in waves</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Remaining Stages &amp; Offloading]</strong></p>
+<p><code>ref</code> sharded across 8 GPUs takes 7.6 GB/GPU (forward-only, negligible activations); <code>old_logp</code> reuses resident actor weights with zero extra footprint; external RM uses zero local memory. Full-residency check:</p>
+<table>
+<thead>
+<tr>
+<th>GPU</th>
+<th>All Resident</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B200 (192 GB)</td>
+<td>61 + 20 + 7.6 + 30.5 + 12.5 ≈ 132 GB</td>
+<td>Fits; disable all offloading</td>
+</tr>
+<tr>
+<td>Smaller GPUs</td>
+<td>Exceeds capacity</td>
+<td>Release between stages; peak drops to <code>max(81, 30.5 + KV)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Release mechanisms &amp; cost</strong>: vLLM sleep mode / SGLang memory release on inference; CPU offloading of shards, optimizer states, and ref on training. Swapping 61 GB over 20 GB/s PCIe takes ~3 s each way (two transfers per step).</li>
+<li><strong>Disaggregated memory</strong>: training pool uses 89 GB/GPU (<code>61 + 20 + 7.6</code>) and rollout pool uses <code>30.5 GB + KV</code>; both stay resident on B200 without offloading. Async needs 16 GPUs for concurrency, not memory relief.</li>
+</ul>
+<h3 id="23-pool-sizing-gpu-ratio">2.3 Pool Sizing (GPU Ratio)</h3>
+<p>Under disaggregation, both pools run concurrently and the slower side dictates step time, so latencies should match. Global batch size stays fixed at 1,024 trajectories (an algorithm hyperparameter, not a throughput knob). Measured single-stage latencies (sync, rounded):</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th style="text-align: right;">8 GPUs</th>
+<th style="text-align: right;">16 GPUs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rollout generation</td>
+<td style="text-align: right;">22 s</td>
+<td style="text-align: right;">20 s</td>
+</tr>
+<tr>
+<td>Actor <code>old_logp</code> recompute</td>
+<td style="text-align: right;">16 s</td>
+<td style="text-align: right;">9 s</td>
+</tr>
+<tr>
+<td>Ref forward</td>
+<td style="text-align: right;">16 s</td>
+<td style="text-align: right;">9 s</td>
+</tr>
+<tr>
+<td>Actor update</td>
+<td style="text-align: right;">53 s</td>
+<td style="text-align: right;">27 s</td>
+</tr>
+<tr>
+<td>Weight sync</td>
+<td style="text-align: right;">6 s</td>
+<td style="text-align: right;">6 s</td>
+</tr>
+<tr>
+<td>External scoring</td>
+<td style="text-align: right;">58 s (100+ s when degraded)</td>
+<td style="text-align: right;">53 s (independent of GPU count)</td>
+</tr>
+</tbody>
+</table>
+<p>With global batch fixed, changing GPU count changes per-GPU batch size, affecting each workload differently:
+- <strong>Rollout barely changes</strong>: decode is memory-bandwidth-bound, and KV &lt;&lt; 30.5 GB weights, so per-GPU batch 128 vs. 256 barely moves latency; decode steps are governed by the longest response.
+- <strong>Training scales nearly linearly</strong>: compute-bound, scaling directly with per-GPU batch size.
+- <strong>Weight sync stays constant</strong>: each inference GPU loads a fixed slice (30.5 GB at TP 2).</p>
+<p>Rollout therefore gets fewer GPUs, subject to two hard gates—<strong>divisibility</strong> (inference TP and training DP/TP/PP must divide their pool sizes, and replica/DP counts must divide the batch size) and <strong>capacity</strong> (§2.2)—preferably aligned to whole nodes. Valid splits within 16 GPUs (excluding external scoring, <code>step = max(rollout, train) + 6 s</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th style="text-align: right;">Rollout Pool</th>
+<th style="text-align: right;">Training Pool</th>
+<th style="text-align: right;">Step (Excl. Scoring)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 + 4 (within 8 GPUs)</td>
+<td style="text-align: right;">≈ 22 s</td>
+<td style="text-align: right;">≈ 170 s</td>
+<td style="text-align: right;">≈ 176 s</td>
+<td>Slower than 8-GPU colocated sync (135 s): disaggregation requires more GPUs</td>
+</tr>
+<tr>
+<td>16 GPUs (8 + 8)</td>
+<td style="text-align: right;">22 s</td>
+<td style="text-align: right;">85 s</td>
+<td style="text-align: right;">91 s</td>
+<td>Node-aligned; baseline split for comparison</td>
+</tr>
+</tbody>
+</table>
+<p>On paper 4 + 12 is faster, but 12 does not divide 1,024; any extra GPUs should go to training. Whether scoring hides inside the step depends on scheduling (§3.2, §4.2).</p>
+<h3 id="24-transfer-budget">2.4 Transfer Budget</h3>
+<ul>
+<li><strong>Colocated</strong>: zero cross-pool transfer; weight handoff stays local to each GPU.</li>
+<li><strong>Disaggregated</strong>: dominated by one <strong>61 GB weight sync</strong> per step (~2.4 s over direct IB vs. ~61 s via checkpoint files; §2.3 uses 6 s including resharding and loading). Trajectory transfer is 1–17 MB and negligible.</li>
+<li><strong>RM</strong>: external service overhead is queueing delay; an internal dedicated pool transfers trajectory-sized payloads (negligible). Resharding and version switching are covered in Note 04.</li>
+</ul>
+<h3 id="25-summary">2.5 Summary</h3>
+<p>Disaggregation buys <strong>concurrency</strong>, not memory relief: verify capacity first (§2.2), size pools around divisibility and the training bottleneck (§2.3), and pay one cross-pool weight sync per step (§2.4).</p>
+<p><img src="../assets/13-rl-sync-async/fig-04.png" alt="Per-GPU memory footprint and cross-pool transfers: colocated vs. disaggregated" width="700" /></p>
+<h2 id="3-synchronous-two-barriers">3. Synchronous: Two Barriers</h2>
+<h3 id="31-theory">3.1 Theory</h3>
+<p><strong>[Sync vs. Async]</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Synchronous</th>
+<th>Asynchronous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPUs</td>
+<td>Rollout and update share one pool and alternate</td>
+<td>Separate pools running in parallel</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Update consumes the batch generated this step</td>
+<td>Rollout runs on weights lagging training by several versions</td>
+</tr>
+<tr>
+<td>Version lag <span class="arithmatex">\(\Delta v\)</span> (example)</td>
+<td>0, 1 (2 mini-batch updates)</td>
+<td>1, 2 (1 batch ahead, sync every 2 steps)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Where <span class="arithmatex">\(\Delta v\)</span> comes from</strong>: under sync, 2 mini-batch updates leave the second update 1 version behind, bounded by ratio clipping (<a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">04_01</a>). Under async, leading by <span class="arithmatex">\(L\)</span> batches starts <span class="arithmatex">\(\Delta v\)</span> at <span class="arithmatex">\(L\)</span> and increments it by 1 per update until syncing every <span class="arithmatex">\(N\)</span> updates (see Note 04).</li>
+<li><strong>Two barriers</strong>: (1) update waits for the current batch's data (an algorithmic dependency that cannot be removed); (2) the next rollout waits for update and fresh weights. Sync keeps both; async drops barrier (2) via separate pools and stale weights.</li>
+</ul>
+<p>One cycle on the same time scale (rounded measurements; <strong>sync</strong>: 16 colocated GPUs, external RM, 1,024 traj / 2 updates; <strong>async</strong>: 2 gen + 6 judge + 8 train, 512 traj/step, <span class="arithmatex">\(L=1, N=2\)</span>):</p>
+<div class="gantt-wide">
+<pre class="mermaid"><code>%%{init: {'theme': 'base', 'themeCSS': '.task{stroke-width:1.2px}.activeCrit0,.activeCrit1,.activeCrit2,.activeCrit3{fill:#FAEEC6;stroke:#B58A26}.taskText.critText0,.taskText.critText1,.taskText.critText2,.taskText.critText3{fill:#FFFFFF !important}.taskText.activeText0,.taskText.activeText1,.taskText.activeText2,.taskText.activeText3{fill:#12416F !important}.taskText.activeCritText0,.taskText.activeCritText1,.taskText.activeCritText2,.taskText.activeCritText3{fill:#6F4E08 !important}.grid .tick line{stroke:#E6E4DE !important}.grid .tick text{font-size:12px !important}[id$=pv1],[id$=pv3],[id$=nx1],[id$=nx2]{fill:#FFFFFF;stroke:#A5A49D;stroke-dasharray:4 2}[id$=sp1]{transform:scaleY(.08);fill:#A5A49D;stroke:none}rect.vert{fill:#75746E !important;stroke:none !important;y:36px;height:72px}[id$=cy1]{height:1.5px;y:105px;fill:#75746E !important;stroke:none !important}[id$=cy1-text]{transform:translateY(-2px)}[id$=s4-text],[id$=b4-text]{font-size:11px}.taskText[id$=pv1-text],.taskText[id$=pv3-text],.taskText[id$=nx1-text],.taskText[id$=nx2-text]{fill:#5F5E5A !important}.taskText[id$=cy1-text]{fill:#2C2C2A !important}[id$=sw]{fill:none !important;stroke:none !important}.taskText[id$=sw-text]{fill:#5F5E5A !important}', 'gantt': {'displayMode': 'compact', 'fontSize': 14, 'sectionFontSize': 14, 'topPadding': 40, 'leftPadding': 100, 'rightPadding': 60, 'useWidth': 1050}, 'themeVariables': {'fontFamily': 'Roboto, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif', 'textColor': '#2C2C2A', 'titleColor': '#2C2C2A', 'gridColor': '#E6E4DE', 'sectionBkgColor': '#FFFFFF', 'sectionBkgColor2': '#FFFFFF', 'altSectionBkgColor': '#FFFFFF', 'taskBkgColor': '#CDD0F2', 'taskBorderColor': '#747AD6', 'activeTaskBkgColor': '#D3E3F4', 'activeTaskBorderColor': '#3B7DBF', 'critBkgColor': '#747AD6', 'critBorderColor': '#534FBC', 'doneTaskBkgColor': '#EDEBE4', 'doneTaskBorderColor': '#A5A49D', 'taskTextColor': '#2B2D73', 'taskTextDarkColor': '#2C2C2A', 'taskTextLightColor': '#2C2C2A', 'taskTextOutsideColor': '#2C2C2A', 'vertLineColor': '#75746E'}}}%%
+gantt
+    title Sync 16 GPUs (Colocated) — 1,024 trajectories per step
+    dateFormat X
+    axisFormat %s
+    section Infer &amp; Train
+    rollout (1024)              :active, s1, 0, 20s
+    fwd                         :s5, after s1, 18s
+    scoring wait                :done, sw, after s5, 30s
+    update ①                    :crit, s2, after sw, 13s
+    update ②                    :crit, s3, after s2, 14s
+    weight sync                 :done, s4, after s3, 6s
+    section Scoring (Ext.)
+    scoring (streaming)         :active, crit, j0, 0, 68s
+    section ​​
+    1024 traj, 102 s            :cy1, 0, 101s
+    section ​
+    ​                           :done, sp1, 0, 140s
+    ​                           :vert, ve0, 0, 0s
+    ​                           :vert, ve1, after s4, 0s</code></pre>
+</div>
+<div class="gantt-wide">
+<pre class="mermaid"><code>%%{init: {'theme': 'base', 'themeCSS': '.task{stroke-width:1.2px}.activeCrit0,.activeCrit1,.activeCrit2,.activeCrit3{fill:#FAEEC6;stroke:#B58A26}.taskText.critText0,.taskText.critText1,.taskText.critText2,.taskText.critText3{fill:#FFFFFF !important}.taskText.activeText0,.taskText.activeText1,.taskText.activeText2,.taskText.activeText3{fill:#12416F !important}.taskText.activeCritText0,.taskText.activeCritText1,.taskText.activeCritText2,.taskText.activeCritText3{fill:#6F4E08 !important}.grid .tick line{stroke:#E6E4DE !important}.grid .tick text{font-size:12px !important}[id$=pv1],[id$=pv3],[id$=nx1],[id$=nx2]{fill:#FFFFFF;stroke:#A5A49D;stroke-dasharray:4 2}[id$=sp1]{transform:scaleY(.08);fill:#A5A49D;stroke:none}rect.vert{fill:#75746E !important;stroke:none !important;y:36px;height:120px}[id$=cy1]{height:1.5px;y:153px;fill:#75746E !important;stroke:none !important}[id$=cy1-text]{transform:translateY(-2px)}[id$=s4-text],[id$=b4-text]{font-size:11px}.taskText[id$=pv1-text],.taskText[id$=pv3-text],.taskText[id$=nx1-text],.taskText[id$=nx2-text]{fill:#5F5E5A !important}.taskText[id$=cy1-text]{fill:#2C2C2A !important}[id$=w0],[id$=w1]{fill:none !important;stroke:none !important}.taskText[id$=w0-text],.taskText[id$=w1-text]{fill:#5F5E5A !important}', 'gantt': {'displayMode': 'compact', 'fontSize': 14, 'sectionFontSize': 14, 'topPadding': 40, 'leftPadding': 100, 'rightPadding': 60, 'useWidth': 1050}, 'themeVariables': {'fontFamily': 'Roboto, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif', 'textColor': '#2C2C2A', 'titleColor': '#2C2C2A', 'gridColor': '#E6E4DE', 'sectionBkgColor': '#FFFFFF', 'sectionBkgColor2': '#FFFFFF', 'altSectionBkgColor': '#FFFFFF', 'taskBkgColor': '#CDD0F2', 'taskBorderColor': '#747AD6', 'activeTaskBkgColor': '#D3E3F4', 'activeTaskBorderColor': '#3B7DBF', 'critBkgColor': '#747AD6', 'critBorderColor': '#534FBC', 'doneTaskBkgColor': '#EDEBE4', 'doneTaskBorderColor': '#A5A49D', 'taskTextColor': '#2B2D73', 'taskTextDarkColor': '#2C2C2A', 'taskTextLightColor': '#2C2C2A', 'taskTextOutsideColor': '#2C2C2A', 'vertLineColor': '#75746E'}}}%%
+gantt
+    title Async 16 GPUs (2 Gen + 6 Judge + 8 Train) — Two steps of 512 each
+    dateFormat X
+    axisFormat %s
+    section Infer 2 GPUs
+    rollout batch k             :active, q1, 0, 18s
+    rollout batch k+1           :active, q2, after pv3, 18s
+    rollout batch k+2           :active, nx1, after b0, 18s
+    section Judge 6 GPUs
+    score batch k               :active, crit, k1, 0, 59s
+    score batch k+1             :active, crit, k2, after pv3, 61s
+    score batch k+2             :active, crit, nx2, after b0, 59s
+    section Train 8 GPUs
+    fwd batch k-1               :pv1, 0, 16s
+    update batch k-1            :pv3, after pv1, 25s
+    fwd batch k                 :g0, after pv3, 16s
+    ​                           :done, w0, after g0, 2s
+    update batch k              :crit, b0, after w0, 25s
+    fwd batch k+1               :g1, after b0, 16s
+    ​                           :done, w1, after g1, 2s
+    update batch k+1            :crit, b1, after w1, 25s
+    weight sync                 :done, b4, after b1, 6s
+    section ​​
+    1024 traj, 92 s             :cy1, after pv3, 92s
+    section ​
+    ​                           :done, sp1, 0, 140s
+    ​                           :vert, ve0, after pv3, 0s
+    ​                           :vert, ve1, after b4, 0s</code></pre>
+</div>
+<p><strong>[Step Time]</strong></p>
+<p>Under sync, both training and inference engines stay resident (zero switching overhead), and external scoring overlaps with the two score-independent forward passes:</p>
+<div class="arithmatex">\[
+T_{\text{sync}} = T_{\text{gen}} + T_{\text{old}} + T_{\text{ref}} + T_{\text{update}} + T_{\text{sync\_w}} + \max(J - H,\ 0)
+\]</div>
+<ul>
+<li><strong><span class="arithmatex">\(T_{\text{gen}}\)</span> / <span class="arithmatex">\(T_{\text{old}}, T_{\text{ref}}\)</span> / <span class="arithmatex">\(T_{\text{update}}\)</span> / <span class="arithmatex">\(T_{\text{sync\_w}}\)</span></strong>: rollout, two forward passes, multi-mini-batch update, and weight sync latencies.</li>
+<li><strong><span class="arithmatex">\(J\)</span> / <span class="arithmatex">\(H\)</span></strong>: batch scoring latency / overlap budget (two forwards + streaming head start); <span class="arithmatex">\(\max(J - H, 0)\)</span> is the exposed scoring wait.</li>
+</ul>
+<p>Idle time comes from scoring wait and weight sync; long-CoT adds rollout tail latency (§3.3).</p>
+<h3 id="32-case-study">3.2 Case Study</h3>
+<p><strong>[Configuration]</strong></p>
+<ul>
+<li><strong>Algorithm &amp; model</strong>: GRPO, 128 prompts × <span class="arithmatex">\(G=8\)</span> = 1,024 trajectories (2 mini-batches); Qwen3-30B-A3B (MoE) + frozen ref, 16× B200 colocated.</li>
+<li><strong>Scoring &amp; forwards</strong>: external 35B generative RM (SGLang FP8, 10× H100); both forwards run on the training side, with timings from the 16-GPU column of §2.3.</li>
+</ul>
+<p><strong>[One Step &amp; Utilization]</strong></p>
+<div class="gantt-wide">
+<pre class="mermaid"><code>%%{init: {'theme': 'base', 'themeCSS': '.task{stroke-width:1.2px}.activeCrit0,.activeCrit1,.activeCrit2,.activeCrit3{fill:#FAEEC6;stroke:#B58A26}.taskText.critText0,.taskText.critText1,.taskText.critText2,.taskText.critText3{fill:#FFFFFF !important}.taskText.activeText0,.taskText.activeText1,.taskText.activeText2,.taskText.activeText3{fill:#12416F !important}.taskText.activeCritText0,.taskText.activeCritText1,.taskText.activeCritText2,.taskText.activeCritText3{fill:#6F4E08 !important}.grid .tick line{stroke:#E6E4DE !important}.grid .tick text{font-size:12px !important}[id$=g5-text],[id$=g7-text],[id$=g6-text]{font-size:12px}[id$=m1],[id$=s0]{fill:none !important;stroke:none !important}.taskText[id$=m1-text],.taskText[id$=s0-text]{fill:#5F5E5A !important}', 'gantt': {'displayMode': 'compact', 'fontSize': 14, 'sectionFontSize': 14, 'useWidth': 1050, 'leftPadding': 100, 'rightPadding': 20, 'topPadding': 40}, 'themeVariables': {'fontFamily': 'Roboto, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif', 'textColor': '#2C2C2A', 'titleColor': '#2C2C2A', 'gridColor': '#E6E4DE', 'sectionBkgColor': '#FFFFFF', 'sectionBkgColor2': '#FFFFFF', 'altSectionBkgColor': '#FFFFFF', 'taskBkgColor': '#CDD0F2', 'taskBorderColor': '#747AD6', 'activeTaskBkgColor': '#D3E3F4', 'activeTaskBorderColor': '#3B7DBF', 'critBkgColor': '#747AD6', 'critBorderColor': '#534FBC', 'doneTaskBkgColor': '#EDEBE4', 'doneTaskBorderColor': '#A5A49D', 'taskTextColor': '#2B2D73', 'taskTextDarkColor': '#2C2C2A', 'taskTextLightColor': '#2C2C2A', 'taskTextOutsideColor': '#2C2C2A', 'vertLineColor': '#75746E'}}}%%
+gantt
+    title 16-GPU Colocated Sync — 102 s per step
+    dateFormat X
+    axisFormat %s
+    section 16 GPUs
+    rollout v17              :active, g1, 0, 20s
+    actor fwd                :g2, after g1, 9s
+    ref fwd                  :g3, after g2, 9s
+    scoring wait 30 s        :done, m1, after g3, 30s
+    update ① v17 → v18       :crit, g5, after s1, 13s
+    update ② v18 → v19       :crit, g7, after g5, 14s
+    weight sync              :done, g6, after g7, 6s
+    section Ext. Scoring
+    ​                        :done, s0, 0, 15s
+    scoring J = 53 s         :active, crit, s1, after s0, 53s</code></pre>
+</div>
+<p>Measured utilization (rounded Grafana 30 s samples aggregated by stage):</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th style="text-align: right;">Duration</th>
+<th style="text-align: right;">GPU Util</th>
+<th style="text-align: right;">SM Activity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rollout generation</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">44%</td>
+<td style="text-align: right;">24%</td>
+</tr>
+<tr>
+<td>Two forward passes</td>
+<td style="text-align: right;">18 s</td>
+<td style="text-align: right;">58%</td>
+<td style="text-align: right;">39%</td>
+</tr>
+<tr>
+<td>Waiting on scoring</td>
+<td style="text-align: right;">30 s</td>
+<td style="text-align: right;">11%</td>
+<td style="text-align: right;">6%</td>
+</tr>
+<tr>
+<td>Update</td>
+<td style="text-align: right;">27 s</td>
+<td style="text-align: right;">81%</td>
+<td style="text-align: right;">52%</td>
+</tr>
+<tr>
+<td>Weight sync</td>
+<td style="text-align: right;">6 s</td>
+<td style="text-align: right;">52%</td>
+<td style="text-align: right;">26%</td>
+</tr>
+<tr>
+<td><strong>Step avg</strong></td>
+<td style="text-align: right;">101 s</td>
+<td style="text-align: right;"><strong>47%</strong></td>
+<td style="text-align: right;"><strong>29%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Memory-bound rollout keeps SM activity low, and all 16 GPUs sit nearly idle while waiting on scoring (residual readings come from 30 s windows straddling stage boundaries). Because only ~1/4 of an RL step runs peak-compute update, raising utilization requires cutting wait time.</p>
+<p><img src="../assets/13-rl-sync-async/fig-05.png" alt="Per-stage GPU utilization within a single synchronous step" width="640" /></p>
+<p><strong>[Two Sync Optimizations: Overlap &amp; GPU Scaling]</strong></p>
+<ul>
+<li><strong>Overlap</strong>: hide scoring behind both forwards with budget <span class="arithmatex">\(H = 18\text{ s (two forwards)} + 5\text{ s (streaming head start)} = 23\text{ s}\)</span>, and push checkpoint saving and validation to the background. Savings are capped at <span class="arithmatex">\(H\)</span>; anything beyond <span class="arithmatex">\(H\)</span> remains exposed.</li>
+<li><strong>Scaling GPUs (8 vs. 16 GPUs)</strong>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">GPUs</th>
+<th style="text-align: right;">Rollout</th>
+<th style="text-align: right;">Actor Fwd</th>
+<th style="text-align: right;">Ref Fwd</th>
+<th style="text-align: right;">Update</th>
+<th style="text-align: right;">Weight Sync</th>
+<th style="text-align: right;">Scoring Wait</th>
+<th style="text-align: right;">Step</th>
+<th style="text-align: right;">GPU-Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">22 s</td>
+<td style="text-align: right;">16 s</td>
+<td style="text-align: right;">16 s</td>
+<td style="text-align: right;">53 s</td>
+<td style="text-align: right;">6 s</td>
+<td style="text-align: right;">19 s</td>
+<td style="text-align: right;">135 s</td>
+<td style="text-align: right;">1,080 GPU·s</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">9 s</td>
+<td style="text-align: right;">9 s</td>
+<td style="text-align: right;">27 s</td>
+<td style="text-align: right;">6 s</td>
+<td style="text-align: right;">30 s</td>
+<td style="text-align: right;">102 s</td>
+<td style="text-align: right;">1,632 GPU·s</td>
+</tr>
+</tbody>
+</table>
+<div class="gantt-wide">
+<pre class="mermaid"><code>%%{init: {'theme': 'base', 'themeCSS': '.task{stroke-width:1.2px}.activeCrit0,.activeCrit1,.activeCrit2,.activeCrit3{fill:#FAEEC6;stroke:#B58A26}.taskText.critText0,.taskText.critText1,.taskText.critText2,.taskText.critText3{fill:#FFFFFF !important}.taskText.activeText0,.taskText.activeText1,.taskText.activeText2,.taskText.activeText3{fill:#12416F !important}.taskText.activeCritText0,.taskText.activeCritText1,.taskText.activeCritText2,.taskText.activeCritText3{fill:#6F4E08 !important}.grid .tick line{stroke:#E6E4DE !important}.grid .tick text{font-size:12px !important}[id$=a6-text],[id$=b6-text]{font-size:9px}[id$=b2-text],[id$=b3-text]{font-size:12px}[id$=am],[id$=bm],[id$=a0],[id$=b0]{fill:none !important;stroke:none !important}.taskText[id$=am-text],.taskText[id$=bm-text],.taskText[id$=a0-text],.taskText[id$=b0-text]{fill:#5F5E5A !important}', 'gantt': {'displayMode': 'compact', 'fontSize': 14, 'sectionFontSize': 14, 'useWidth': 1050, 'leftPadding': 100, 'rightPadding': 20, 'topPadding': 40}, 'themeVariables': {'fontFamily': 'Roboto, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif', 'textColor': '#2C2C2A', 'titleColor': '#2C2C2A', 'gridColor': '#E6E4DE', 'sectionBkgColor': '#FFFFFF', 'sectionBkgColor2': '#FFFFFF', 'altSectionBkgColor': '#FFFFFF', 'taskBkgColor': '#CDD0F2', 'taskBorderColor': '#747AD6', 'activeTaskBkgColor': '#D3E3F4', 'activeTaskBorderColor': '#3B7DBF', 'critBkgColor': '#747AD6', 'critBorderColor': '#534FBC', 'doneTaskBkgColor': '#EDEBE4', 'doneTaskBorderColor': '#A5A49D', 'taskTextColor': '#2B2D73', 'taskTextDarkColor': '#2C2C2A', 'taskTextLightColor': '#2C2C2A', 'taskTextOutsideColor': '#2C2C2A', 'vertLineColor': '#75746E'}}}%%
+gantt
+    title Sync GPU Scaling — 8 GPUs (135 s) vs. 16 GPUs (102 s)
+    dateFormat X
+    axisFormat %s
+    section Colocated 8
+    rollout gen              :active, a1, 0, 22s
+    actor fwd                :a2, after a1, 16s
+    ref fwd                  :a3, after a2, 16s
+    scoring wait 19 s        :done, am, after a3, 19s
+    update ①                 :crit, a5, after as, 26s
+    update ②                 :crit, a7, after a5, 27s
+    weight sync              :done, a6, after a7, 6s
+    ​                        :done, a0, 0, 15s
+    scoring 58 s             :active, crit, as, after a0, 58s
+    section Colocated 16
+    rollout gen              :active, b1, 0, 20s
+    actor fwd                :b2, after b1, 9s
+    ref fwd                  :b3, after b2, 9s
+    scoring wait 30 s        :done, bm, after b3, 30s
+    update ①                 :crit, b5, after bs, 13s
+    update ②                 :crit, b7, after b5, 14s
+    weight sync              :done, b6, after b7, 6s
+    ​                        :done, b0, 0, 15s
+    scoring 53 s             :active, crit, bs, after b0, 53s</code></pre>
+</div>
+<ul>
+<li><strong>Rollout barely changes</strong> (22 → 20 s), while <strong>training halves</strong> (two forwards 32 → 18 s, update 53 → 27 s).</li>
+<li><strong>Scoring wait grows</strong> (19 → 30 s): scoring latency stays flat while the overlap budget shrinks from 39 s to 23 s.</li>
+<li><strong>Bottom line</strong>: step time drops by 33 s (135 → 102 s, a 1.32× speedup, with update accounting for 26 s), while GPU-time rises 51%. Overlap hits the budget cap, and adding GPUs shrinks that budget; eliminating idle wait requires separate pools and staggered versions (§4).</li>
+</ul>
+<h3 id="33-side-note-long-cot-tail-latency">3.3 Side Note: Long-CoT Tail Latency</h3>
+<p>Tail latency does not appear with short responses, but in long-CoT jobs it is the primary source of idle time. If 90% of responses finish within 4K tokens while the longest hits 16K, the last three-quarters of rollout run at 10% concurrency. Unlike online serving with continuous batching, sync RL has no incoming prompts to backfill idle slots—and colocated scoring stalls behind the tail too.</p>
+<p>Within sync, workarounds can only operate inside the current batch (properly filling slots requires async to admit the next batch early):</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Mechanism</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Over-sampling</td>
+<td>Launch 160 groups; stop once 128 finish</td>
+<td>Wastes compute on extra prompts; biases toward shorter responses</td>
+</tr>
+<tr>
+<td>Truncation / length bucketing</td>
+<td>Cap max length; bucket prompts by expected response length</td>
+<td>Incomplete rewards; response length is hard to predict</td>
+</tr>
+<tr>
+<td>DAPO dynamic sampling</td>
+<td>Drop all-correct / all-wrong groups and resample</td>
+<td>Resampling triggers another long tail</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/13-rl-sync-async/fig-06.png" alt="Long-tail rollout latency and idle slots under synchronous long-CoT training" width="600" /></p>
+<h2 id="4-asynchronous-separate-pools-staggered-versions">4. Asynchronous: Separate Pools, Staggered Versions</h2>
+<h3 id="41-theory">4.1 Theory</h3>
+<p>Async = separate GPU pools + staggered policy versions (see the §3.1 cycle chart). Rollout and training stay on dedicated pools with no switching, overlapping batch <span class="arithmatex">\(k+1\)</span>'s rollout with batch <span class="arithmatex">\(k\)</span>'s training. Weights sync across pools every <span class="arithmatex">\(N\)</span> updates, and rollout runs on stale weights in between.</p>
+<p><strong>[Off-Policy Staleness]</strong></p>
+<p>Two parameters govern staleness (same notation as Note 04): lead depth <span class="arithmatex">\(L\)</span> sets the starting <span class="arithmatex">\(\Delta v\)</span>, and sync interval <span class="arithmatex">\(N\)</span> increments <span class="arithmatex">\(\Delta v\)</span> by 1 per update before resetting:</p>
+<div class="arithmatex">\[
+\overline{\Delta v} = L + \frac{N - 1}{2}
+\]</div>
+<ul>
+<li>Case study: <span class="arithmatex">\(L=1, N=2 \rightarrow \Delta v\)</span> alternates between 1 and 2 (mean 1.5); sync corresponds to <span class="arithmatex">\(L=0\)</span> (2 mini-batch updates → 0, 1; mean 0.5).</li>
+</ul>
+<p><strong>[Step Time]</strong></p>
+<div class="arithmatex">\[
+T_{\text{async}} = T_{\text{old}} + T_{\text{ref}} + \max(T_{\text{gen}} + J - H_a,\ 0) + T_{\text{update}} + T_{\text{sync\_w}} / N
+\]</div>
+<div class="arithmatex">\[
+H_a = L \cdot T_{\text{async}} + T_{\text{old}} + T_{\text{ref}}
+\]</div>
+<ul>
+<li><strong><span class="arithmatex">\(T_{\text{sync\_w}} / N\)</span></strong>: cross-pool weight sync amortized over <span class="arithmatex">\(N\)</span> steps; the <strong>floor</strong> is two forwards + update, set by training GPU count.</li>
+<li><strong><span class="arithmatex">\(H_a\)</span></strong>: overlap budget—since each batch launches <span class="arithmatex">\(L\)</span> steps ahead and scores are not needed until after this step's two forwards finish, <span class="arithmatex">\(H_a = L \cdot T_{\text{async}} + T_{\text{old}} + T_{\text{ref}}\)</span> (adding one full step per extra batch of lead depth <span class="arithmatex">\(L\)</span>); <span class="arithmatex">\(\max(T_{\text{gen}} + J - H_a, 0)\)</span> is the exposed data wait (use combined measured duration when streaming scoring overlaps generation).</li>
+<li><strong><span class="arithmatex">\(T_{\text{gen}}\)</span></strong> depends on rollout GPUs, response length, and tail latency; <strong><span class="arithmatex">\(J\)</span></strong> depends on judge placement, GPUs, output cap, and retries.</li>
+</ul>
+<p>Three ways to place scoring:</p>
+<table>
+<thead>
+<tr>
+<th>Placement</th>
+<th>Scoring GPUs</th>
+<th>Characteristics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>External service</td>
+<td>Service's own GPUs</td>
+<td>Consumes no training GPUs; becomes a bottleneck if under-provisioned</td>
+</tr>
+<tr>
+<td>Internal dedicated pool</td>
+<td>Allocated judge GPUs</td>
+<td>Scales within the job; runs concurrently with rollout</td>
+</tr>
+<tr>
+<td>Internal, colocated with rollout</td>
+<td>Rollout GPU pool</td>
+<td>Generates first, then scores; reuses idle rollout cycles</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Trade-offs]</strong>: data is <span class="arithmatex">\(L\)</span> batches staler than under sync; pays one cross-pool weight sync every <span class="arithmatex">\(N\)</span> steps (§2.4); at <span class="arithmatex">\(L=1\)</span>, generation and judge GPUs sit largely idle.</p>
+<h3 id="42-case-study">4.2 Case Study</h3>
+<p><strong>[Configuration]</strong></p>
+<p>Same job as §3.2 converted to async:
+- <strong>GPUs &amp; batching</strong>: 2 gen (vLLM) + 6 judge (1 SGLang BF16 instance per GPU) + 8 train = 16 GPUs; 512 trajectories/step, reported per 2 steps (1,024 trajectories) to align with sync.
+- <strong>Staggering &amp; in-job judge</strong>: <span class="arithmatex">\(L=1, N=2\)</span> (<span class="arithmatex">\(\Delta v \in \{1, 2\}\)</span>). Because 8 generation GPUs were underutilized, 6 were reassigned to an internal judge—switched from FP8 to BF16 to cut format errors.</p>
+<p><strong>[One Window &amp; Utilization]</strong></p>
+<div class="gantt-wide">
+<pre class="mermaid"><code>%%{init: {'theme': 'base', 'themeCSS': '.task{stroke-width:1.2px}.activeCrit0,.activeCrit1,.activeCrit2,.activeCrit3{fill:#FAEEC6;stroke:#B58A26}.taskText.critText0,.taskText.critText1,.taskText.critText2,.taskText.critText3{fill:#FFFFFF !important}.taskText.activeText0,.taskText.activeText1,.taskText.activeText2,.taskText.activeText3{fill:#12416F !important}.taskText.activeCritText0,.taskText.activeCritText1,.taskText.activeCritText2,.taskText.activeCritText3{fill:#6F4E08 !important}.grid .tick line{stroke:#E6E4DE !important}.grid .tick text{font-size:12px !important}[id$=tm1],[id$=tm2]{fill:none !important;stroke:none !important}.taskText[id$=tm1-text],.taskText[id$=tm2-text]{fill:#5F5E5A !important}', 'gantt': {'displayMode': 'compact', 'fontSize': 14, 'sectionFontSize': 14, 'useWidth': 1050, 'leftPadding': 100, 'rightPadding': 20, 'topPadding': 40}, 'themeVariables': {'fontFamily': 'Roboto, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif', 'textColor': '#2C2C2A', 'titleColor': '#2C2C2A', 'gridColor': '#E6E4DE', 'sectionBkgColor': '#FFFFFF', 'sectionBkgColor2': '#FFFFFF', 'altSectionBkgColor': '#FFFFFF', 'taskBkgColor': '#CDD0F2', 'taskBorderColor': '#747AD6', 'activeTaskBkgColor': '#D3E3F4', 'activeTaskBorderColor': '#3B7DBF', 'critBkgColor': '#747AD6', 'critBorderColor': '#534FBC', 'doneTaskBkgColor': '#EDEBE4', 'doneTaskBorderColor': '#A5A49D', 'taskTextColor': '#2B2D73', 'taskTextDarkColor': '#2C2C2A', 'taskTextLightColor': '#2C2C2A', 'taskTextOutsideColor': '#2C2C2A', 'vertLineColor': '#75746E'}}}%%
+gantt
+    title Async 16 GPUs (2 Gen + 6 Judge + 8 Train) — 2 steps (1,024 traj), 92 s
+    dateFormat X
+    axisFormat %s
+    section Train 8 GPUs
+    fwd batch k              :t1, 0, 16s
+    ​                        :done, tm1, after t1, 2s
+    update batch k           :crit, t2, after tm1, 25s
+    fwd batch k+1            :t3, after t2, 16s
+    ​                        :done, tm2, after t3, 2s
+    update batch k+1         :crit, t4, after tm2, 25s
+    weight sync              :done, t5, after t4, 6s
+    section Gen 2 GPUs
+    gen batch k+1            :active, g1, 0, 18s
+    gen batch k+2            :active, g2, after t2, 18s
+    section Judge 6 GPUs
+    score k (started prev.)  :active, crit, j0, 0, 18s
+    score batch k+1          :active, crit, j1, 0, 61s
+    score batch k+2          :active, crit, j2, after t2, 41s</code></pre>
+</div>
+<p>Training GPUs rarely stall (92 s in chart, 93 s measured). Scoring is nearly hidden (the remaining 2 s comes from occasional max-length judge responses or retries), while <span class="arithmatex">\(L=1\)</span> leaves gen and judge GPUs half-idle.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th style="text-align: right;">GPUs</th>
+<th style="text-align: right;">Busy per 46 s Step</th>
+<th style="text-align: right;">GPU Util</th>
+<th style="text-align: right;">SM Activity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">41 s (89%)</td>
+<td style="text-align: right;">79%</td>
+<td style="text-align: right;">55%</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">17 s (37%)</td>
+<td style="text-align: right;">27% (with judge)</td>
+<td style="text-align: right;">21% (with judge)</td>
+</tr>
+<tr>
+<td>Judge</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">16 s (34%)</td>
+<td style="text-align: right;">Same as above</td>
+<td style="text-align: right;">Same as above</td>
+</tr>
+<tr>
+<td>All</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">53%</td>
+<td style="text-align: right;">38%</td>
+</tr>
+</tbody>
+</table>
+<p>Training-GPU SM activity rises from 29% to 55%; cluster-wide GPU utilization rises from 47% to 53% (pulled down by the 8 gen/judge GPUs).</p>
+<p><strong>[Comparison with Sync (Measured, Normalized to 1,024 Trajectories)]</strong></p>
+<table>
+<thead>
+<tr>
+<th>Config</th>
+<th style="text-align: right;">GPUs</th>
+<th>Scoring</th>
+<th style="text-align: right;">Time / 1,024 Traj</th>
+<th style="text-align: right;">Traj / s</th>
+<th style="text-align: right;">Scoring Wait</th>
+<th style="text-align: right;">GPU-Time</th>
+<th style="text-align: right;">Mean <span class="arithmatex">\(\Delta v\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8-GPU sync</td>
+<td style="text-align: right;">8</td>
+<td>External 10×H100</td>
+<td style="text-align: right;">135 s</td>
+<td style="text-align: right;">7.6</td>
+<td style="text-align: right;">19 s</td>
+<td style="text-align: right;">1,080 GPU·s</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr>
+<td>16-GPU sync</td>
+<td style="text-align: right;">16</td>
+<td>External 10×H100</td>
+<td style="text-align: right;">102 s</td>
+<td style="text-align: right;">10.1</td>
+<td style="text-align: right;">30 s</td>
+<td style="text-align: right;">1,632 GPU·s</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr>
+<td>16-GPU async (2+6+8)</td>
+<td style="text-align: right;">16</td>
+<td>Internal 6 GPUs (incl.)</td>
+<td style="text-align: right;">93 s</td>
+<td style="text-align: right;">11.0</td>
+<td style="text-align: right;">3 s</td>
+<td style="text-align: right;">1,488 GPU·s</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+</tbody>
+</table>
+<p>Wall-clock time improves by only ~10%, but async eliminates the 10 external H100s. Moving the judge onto 6 of the 16 GPUs cut training from 16 GPUs to 8, raising two forwards + update from 45 s to 83 s and offsetting nearly all 27 s saved on scoring wait. Because training GPUs set the floor, the next step is adding them back.</p>
+<p><strong>[Scaling Up: 24 GPUs (Training 8 → 16, Rest Fixed)]</strong></p>
+<div class="gantt-wide">
+<pre class="mermaid"><code>%%{init: {'theme': 'base', 'themeCSS': '.task{stroke-width:1.2px}.activeCrit0,.activeCrit1,.activeCrit2,.activeCrit3{fill:#FAEEC6;stroke:#B58A26}.taskText.critText0,.taskText.critText1,.taskText.critText2,.taskText.critText3{fill:#FFFFFF !important}.taskText.activeText0,.taskText.activeText1,.taskText.activeText2,.taskText.activeText3{fill:#12416F !important}.taskText.activeCritText0,.taskText.activeCritText1,.taskText.activeCritText2,.taskText.activeCritText3{fill:#6F4E08 !important}.grid .tick line{stroke:#E6E4DE !important}.grid .tick text{font-size:12px !important}[id$=tm1],[id$=tm2]{fill:none !important;stroke:none !important}.taskText[id$=tm1-text],.taskText[id$=tm2-text]{fill:#5F5E5A !important}', 'gantt': {'displayMode': 'compact', 'fontSize': 14, 'sectionFontSize': 14, 'useWidth': 1050, 'leftPadding': 100, 'rightPadding': 20, 'topPadding': 40}, 'themeVariables': {'fontFamily': 'Roboto, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif', 'textColor': '#2C2C2A', 'titleColor': '#2C2C2A', 'gridColor': '#E6E4DE', 'sectionBkgColor': '#FFFFFF', 'sectionBkgColor2': '#FFFFFF', 'altSectionBkgColor': '#FFFFFF', 'taskBkgColor': '#CDD0F2', 'taskBorderColor': '#747AD6', 'activeTaskBkgColor': '#D3E3F4', 'activeTaskBorderColor': '#3B7DBF', 'critBkgColor': '#747AD6', 'critBorderColor': '#534FBC', 'doneTaskBkgColor': '#EDEBE4', 'doneTaskBorderColor': '#A5A49D', 'taskTextColor': '#2B2D73', 'taskTextDarkColor': '#2C2C2A', 'taskTextLightColor': '#2C2C2A', 'taskTextOutsideColor': '#2C2C2A', 'vertLineColor': '#75746E'}}}%%
+gantt
+    title Async 24 GPUs (2+6+16, Before Judge Tuning) — 2 steps (1,024 traj), 76 s
+    dateFormat X
+    axisFormat %s
+    section Train 16 GPUs
+    fwd batch k              :t1, 0, 10s
+    scoring wait 10 s        :done, tm1, after t1, 10s
+    update batch k           :crit, t2, after tm1, 15s
+    fwd batch k+1            :t3, after t2, 10s
+    scoring wait 10 s        :done, tm2, after t3, 10s
+    update batch k+1         :crit, t4, after tm2, 15s
+    weight sync              :done, t5, after t4, 6s
+    section Gen 2 GPUs
+    gen batch k+1            :active, g1, 0, 15s
+    gen batch k+2            :active, g2, after t2, 15s
+    section Judge 6 GPUs
+    score k (started prev.)  :active, crit, j0, 0, 20s
+    score batch k+1          :active, crit, j1, 0, 55s
+    score batch k+2          :active, crit, j2, after t2, 43s</code></pre>
+</div>
+<p>The 2-step training floor drops from 83 s to 48 s, which also shrinks the per-step overlap budget from 62 s to 48 s. That re-exposes 60–90 s scoring stragglers, pushing wait time from 3 s back up to 21 s and cutting 1,024-trajectory time only from 93 s to 76 s. Two options: (1) speed up the judge, or (2) increase <span class="arithmatex">\(L\)</span> at the cost of higher off-policy staleness.</p>
+<blockquote>
+<p>Follow-up tuning chose option (1): cutting scoring wait to 7 s brought 2 steps (1,024 trajectories) down to <strong>62 s</strong>.</p>
+</blockquote>
+<h3 id="43-beyond-the-case-study-further-relaxation">4.3 Beyond the Case Study: Further Relaxation</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Weights Within a Training Batch</th>
+<th>Weights Within One Response</th>
+<th>When New Weights Arrive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Case study (batch async)</td>
+<td>Single version</td>
+<td>Single version</td>
+<td>Rollout GPUs are idle; swap directly</td>
+</tr>
+<tr>
+<td>Streaming queue</td>
+<td>Mixed versions</td>
+<td>Single version</td>
+<td>In-flight requests finish; new requests use new weights</td>
+</tr>
+<tr>
+<td>Fully asynchronous</td>
+<td>Mixed versions</td>
+<td>Mixed versions</td>
+<td>In-flight requests switch mid-generation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Streaming Queue]</strong></p>
+<p><img src="../assets/13-rl-sync-async/fig-07.png" alt="Streaming queue: continuous rollout, on-the-fly batching after scoring, and weight pushes every N updates" width="720" /></p>
+<ul>
+<li><strong>Mechanism</strong>: rollout runs continuously (pausing only when hitting the staleness cap); scored trajectories form batches on the fly for update, and freed slots immediately take new prompts.</li>
+<li><strong>Trade-off</strong>: training no longer waits on long tails, but off-policy staleness increases and a single batch mixes multiple <span class="arithmatex">\(\Delta v\)</span> values.</li>
+</ul>
+<p><strong>[Fully Asynchronous]</strong></p>
+<p>The dividing line is whether tokens inside one response come from different weight versions:</p>
+<div class="gantt-wide">
+<pre class="mermaid"><code>%%{init: {'theme': 'base', 'themeCSS': '.task{stroke-width:1.2px}.activeCrit0,.activeCrit1,.activeCrit2,.activeCrit3{fill:#FAEEC6;stroke:#B58A26}.taskText.critText0,.taskText.critText1,.taskText.critText2,.taskText.critText3{fill:#FFFFFF !important}.taskText.activeText0,.taskText.activeText1,.taskText.activeText2,.taskText.activeText3{fill:#12416F !important}.taskText.activeCritText0,.taskText.activeCritText1,.taskText.activeCritText2,.taskText.activeCritText3{fill:#6F4E08 !important}.grid .tick line{stroke:#E6E4DE !important}.grid .tick text{font-size:12px !important}.grid .tick text{display:none}[id$=c1],[id$=i1]{fill:#E9EDF4;stroke:#6F8FB8}[id$=i3]{fill:#B5C7DF;stroke:#6F8FB8}[id$=i5]{fill:#195FA5;stroke:#195FA5}.taskText[id$=c1-text],.taskText[id$=i1-text],.taskText[id$=i3-text]{fill:#2C2C2A !important}', 'gantt': {'displayMode': 'compact', 'fontSize': 14, 'sectionFontSize': 14, 'useWidth': 1050, 'leftPadding': 130, 'rightPadding': 20, 'topPadding': 40}, 'themeVariables': {'fontFamily': 'Roboto, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif', 'textColor': '#2C2C2A', 'titleColor': '#2C2C2A', 'gridColor': '#E6E4DE', 'sectionBkgColor': '#FFFFFF', 'sectionBkgColor2': '#FFFFFF', 'altSectionBkgColor': '#FFFFFF', 'taskBkgColor': '#CDD0F2', 'taskBorderColor': '#747AD6', 'activeTaskBkgColor': '#D3E3F4', 'activeTaskBorderColor': '#3B7DBF', 'critBkgColor': '#747AD6', 'critBorderColor': '#534FBC', 'doneTaskBkgColor': '#EDEBE4', 'doneTaskBorderColor': '#A5A49D', 'taskTextColor': '#2B2D73', 'taskTextDarkColor': '#2C2C2A', 'taskTextLightColor': '#2C2C2A', 'taskTextOutsideColor': '#2C2C2A', 'vertLineColor': '#75746E'}}}%%
+gantt
+    title Weight version generating each token of a long response (x-axis — token position)
+    dateFormat X
+    axisFormat %s
+    section Case Study
+    All tokens from v17 (swap after completion) :active, c1, 0, 100s
+    section Interruptible
+    v17                       :active, i1, 0, 35s
+    v18 (switch on arrival)   :i3, after i1, 35s
+    v19                       :crit, i5, after i3, 30s</code></pre>
+</div>
+<ul>
+<li><strong>Interruptible generation</strong> (<a href="https://arxiv.org/abs/2505.24298">AReaL</a>): pause in-flight responses when new weights arrive, re-prefill the prefix, and resume with the new weights.</li>
+<li><strong>Per-round token quota</strong> (<a href="https://arxiv.org/abs/2501.12599">Kimi K1.5</a> partial rollout): add a per-round token budget (e.g., 8K) alongside the global max length; unfinished responses pause at the quota and resume next round, capping round latency.</li>
+<li><strong>Cost</strong>: policy versions must be tracked per token segment (see Note 04).</li>
+</ul>
+<h2 id="5-code-minimal-ray-scheduler">5. Code: Minimal Ray Scheduler</h2>
+<p>A toy implementation of §1's three-tier control; see <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/13_sync_async_ray.ipynb">ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/13_sync_async_ray.ipynb">Colab</a> for runnable code. Two simplifications: each GPU pool collapses into a single actor (omitting intra-group sharding/gathering), and each stage simulates latency with <code>sleep</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Responsibility</th>
+<th>In Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Driver</td>
+<td>Main process orchestrating stages and dataflow</td>
+<td><code>sync_step</code>, <code>run_async</code> loops</td>
+</tr>
+<tr>
+<td>GPU pool</td>
+<td>Long-lived process hosting an engine (Ray actor)</td>
+<td><code>@ray.remote class Worker</code>, <code>Worker.remote()</code></td>
+</tr>
+<tr>
+<td>Dispatch</td>
+<td>Non-blocking RPC returning a future immediately</td>
+<td><code>w.rollout.remote(x)</code></td>
+</tr>
+<tr>
+<td>Collect</td>
+<td>Blocking wait for result</td>
+<td><code>ray.get(ref)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Worker: One GPU Pool]</strong> (rollout, logprob forwards, mini-batch update, and weight sync; scoring runs on Judge)</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nd">@ray</span><span class="o">.</span><span class="n">remote</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">Worker</span><span class="p">:</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">rollout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompts</span><span class="p">):</span> <span class="o">...</span>           <span class="c1"># rollout: generate a batch and record weight version bv</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">logp</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span> <span class="o">...</span>                <span class="c1"># two forwards: old_logp and ref_logp (no scores needed)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">,</span> <span class="n">scores</span><span class="p">):</span> <span class="o">...</span>      <span class="c1"># fwd + bwd for one mini-batch; bumps weight version by 1</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">load_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">version</span><span class="p">):</span> <span class="o">...</span>      <span class="c1"># weight sync: training engine -&gt; inference engine</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nd">@ray</span><span class="o">.</span><span class="n">remote</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">Judge</span><span class="p">:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span> <span class="o">...</span>               <span class="c1"># score a batch: external service or internal judge GPUs</span>
+</code></pre></div>
+<p><strong>[Sync: Single Driver Loop]</strong> (one <code>Worker</code> alternates inference/training; driver dispatches scoring early to overlap with both forwards)</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">sync_step</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">judge</span><span class="p">,</span> <span class="n">prompts</span><span class="p">,</span> <span class="n">n_mb</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">batch</span> <span class="o">=</span> <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">rollout</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">prompts</span><span class="p">))</span>              <span class="c1"># rollout (inference mode)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">score_ref</span> <span class="o">=</span> <span class="n">judge</span><span class="o">.</span><span class="n">score</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>                   <span class="c1"># launch scoring; returns future immediately</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">logp</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">batch</span><span class="p">))</span>                           <span class="c1"># two forwards, overlapping with scoring</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">scores</span> <span class="o">=</span> <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">score_ref</span><span class="p">)</span>                             <span class="c1"># update needs scores: wait for scoring</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_mb</span><span class="p">):</span>                                   <span class="c1"># update across mini-batches</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">update</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">scores</span><span class="p">))</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">load_weights</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">get_version</span><span class="o">.</span><span class="n">remote</span><span class="p">())))</span>   <span class="c1"># weight sync (local handoff)</span>
+</code></pre></div>
+<p><strong>[Async: Two Driver Loops]</strong> (dedicated actors for each role; <code>inflight</code> maintains lead depth <span class="arithmatex">\(L\)</span>, syncing weights every <span class="arithmatex">\(N\)</span> updates)</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_async</span><span class="p">(</span><span class="n">gen</span><span class="p">,</span> <span class="n">judge</span><span class="p">,</span> <span class="n">train</span><span class="p">,</span> <span class="n">n_steps</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">inflight</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">deque</span><span class="p">()</span>                          <span class="c1"># in-flight batches, capped at L</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">dispatch</span><span class="p">():</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="n">b</span> <span class="o">=</span> <span class="n">gen</span><span class="o">.</span><span class="n">rollout</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">next_prompts</span><span class="p">())</span>              <span class="c1"># generate a batch using current rollout weights</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="n">inflight</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">b</span><span class="p">,</span> <span class="n">judge</span><span class="o">.</span><span class="n">score</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">b</span><span class="p">)))</span>         <span class="c1"># hand directly to judge without blocking driver</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">L</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">dispatch</span><span class="p">()</span>                                          <span class="c1"># pre-fill lead depth L</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_steps</span><span class="p">):</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">b_ref</span><span class="p">,</span> <span class="n">s_ref</span> <span class="o">=</span> <span class="n">inflight</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>                   <span class="c1"># trainer pops the oldest batch</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">dispatch</span><span class="p">()</span>                                          <span class="c1"># generation immediately refills to maintain lead L</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">batch</span> <span class="o">=</span> <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">b_ref</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">logp</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">batch</span><span class="p">))</span>                   <span class="c1"># two forwards</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">scores</span> <span class="o">=</span> <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">s_ref</span><span class="p">)</span>                             <span class="c1"># wait for scoring (usually already done)</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="n">up</span> <span class="o">=</span> <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">update</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">scores</span><span class="p">))</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="k">if</span> <span class="p">(</span><span class="n">step</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>                             <span class="c1"># cross-pool weight sync every N updates</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>            <span class="n">ray</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">gen</span><span class="o">.</span><span class="n">load_weights</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">up</span><span class="p">[</span><span class="s1">'version'</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+</code></pre></div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/heading-font.js"></script>
+      
+        <script src="../../javascripts/lang-switch.js"></script>
+      
+        <script src="../../javascripts/katex.js"></script>
+      
+        <script src="../../javascripts/mmv.js"></script>
+      
+        <script src="../../katex/katex.min.js"></script>
+      
+        <script src="../../katex/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>

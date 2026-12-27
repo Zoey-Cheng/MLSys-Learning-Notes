@@ -1,0 +1,2428 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MLSys self-study notes with runnable code">
+      
+      
+      
+        <link rel="canonical" href="https://zoey-cheng.github.io/MLSys-Learning-Notes/en/01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html">
+      
+      
+        <link rel="prev" href="01_04_Diffusion%E5%9F%BA%E7%A1%80.html">
+      
+      
+        <link rel="next" href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">
+      
+      
+        
+          <link rel="alternate" href="../../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html" hreflang="zh">
+        
+          <link rel="alternate" href="01_05_Diffusion%E8%BF%9B%E9%98%B6.html" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX - MLSys Self-Study Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../katex/katex.min.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#05-diffusion-part-2-from-latent-diffusion-to-dit-flux" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-header__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLSys Self-Study Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="01_05_Diffusion%E8%BF%9B%E9%98%B6.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-nav__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLSys Self-Study Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="01_01_Transformer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Transformer Architecture: LLaMA Walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="01_02_MoE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-MoE Architecture: From Basics to DeepSeek & Qwen3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="01_03_VLM.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-VLM: From ViT/CLIP to Qwen2-VL & DeepSeek-OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="01_04_Diffusion%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04-Diffusion (Part 1): From VAE to DDPM & DDIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="01_05_Diffusion%E8%BF%9B%E9%98%B6.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-foundational-backbone-u-net" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Foundational Backbone: U-Net
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Foundational Backbone: U-Net">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-original-u-net" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Original U-Net
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-adapting-u-net-for-stable-diffusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Adapting U-Net for Stable Diffusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-sd-u-net-architecture-in-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 SD U-Net Architecture in Detail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Limitations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-latent-diffusion-stable-diffusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Latent Diffusion / Stable Diffusion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Latent Diffusion / Stable Diffusion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-moving-into-vae-latent-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Moving into VAE Latent Space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-text-conditioning-cross-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Text Conditioning: Cross-Attention
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-classifier-free-guidance-cfg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Classifier-Free Guidance (CFG)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-overall-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Overall Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-minimal-code-minisd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Minimal Code: MiniSD
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-advanced-backbones-the-transformer-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Advanced Backbones: The Transformer Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Advanced Backbones: The Transformer Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-dit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 DiT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-mmdit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 MMDiT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-flow-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Flow Matching
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Flow Matching">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-straight-line-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Straight-Line Paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-minimal-code-miniflux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Minimal Code: MiniFLUX
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-generational-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Generational Comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-summary-both-parts-combined" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Summary (Both Parts Combined)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Implementation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Parallelism
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Parallelism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Distributed Training Fundamentals: Collectives & Single-GPU Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_01_Pretrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Pre-training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Supervised Fine-Tuning (SFT)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_RL/04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-RL Training Fundamentals: Loop & RLHF-PPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_RL/04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Algorithm Evolution: DPO / GRPO / DAPO / OPD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_RL/04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-Train-Infer Coordination: Sync vs. Async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_RL/04_05_diffusionRL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion RL vs. LLM RL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference Optimization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference Optimization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Inference Fundamentals: Prefill/Decode, Metrics & KV Cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernels & Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Kernels & Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E7%AE%97%E5%AD%90/05_01_CUDA%E5%85%A5%E9%97%A8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-CUDA Kernel Basics (From-Scratch Ops)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ♪ Coding Quick Ref
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ♪ Coding Quick Ref
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_01_%E6%A8%A1%E5%9E%8B.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_02_%E6%8E%A8%E7%90%86.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_03_%E7%AE%97%E5%AD%90CUDA.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-CUDA Kernels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-foundational-backbone-u-net" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Foundational Backbone: U-Net
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Foundational Backbone: U-Net">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-original-u-net" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Original U-Net
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-adapting-u-net-for-stable-diffusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Adapting U-Net for Stable Diffusion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-sd-u-net-architecture-in-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 SD U-Net Architecture in Detail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Limitations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-latent-diffusion-stable-diffusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Latent Diffusion / Stable Diffusion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Latent Diffusion / Stable Diffusion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-moving-into-vae-latent-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Moving into VAE Latent Space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-text-conditioning-cross-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Text Conditioning: Cross-Attention
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-classifier-free-guidance-cfg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Classifier-Free Guidance (CFG)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-overall-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Overall Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-minimal-code-minisd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Minimal Code: MiniSD
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-advanced-backbones-the-transformer-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Advanced Backbones: The Transformer Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Advanced Backbones: The Transformer Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-dit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 DiT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-mmdit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 MMDiT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-flow-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Flow Matching
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Flow Matching">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-straight-line-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Straight-Line Paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-minimal-code-miniflux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Minimal Code: MiniFLUX
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-generational-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Generational Comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-summary-both-parts-combined" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Summary (Both Parts Combined)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Implementation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="05-diffusion-part-2-from-latent-diffusion-to-dit-flux">05-Diffusion (Part 2): From Latent Diffusion to DiT &amp; FLUX</h1>
+<div class="admonition note">
+<p class="admonition-title">English Edition</p>
+<p>Originally written in <a href="../../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html">Chinese</a> to keep learning velocity high, and translated into English with AI assistance (still being polished).</p>
+</div>
+<blockquote>
+<p><strong>TL;DR</strong>: Fill in the diffusion noise-prediction backbone and trace two generations of text-to-image models: the <strong>U-Net era</strong> (LDM / SD1.x / SDXL = U-Net + latent space + cross-attention + CFG) → the <strong>Transformer era</strong> (DiT → MMDiT, where SD3 / FLUX also switch the training target from <span class="arithmatex">\(\epsilon\)</span> to <span class="arithmatex">\(v\)</span>).</p>
+</blockquote>
+<ul>
+<li><strong>[Quick Ref — From-scratch code]</strong>: MiniSD (§2.5) + MiniFLUX (§4.2) | <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/10_mini_sd_flux.ipynb">ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/10_mini_sd_flux.ipynb">colab</a><ul>
+<li>MiniSD = <code>BasicDDIM</code> + three framework diffs (U-Net called directly, internals omitted); MiniFLUX = <span class="arithmatex">\(v\)</span>-prediction + from-scratch DiT / MMDiT blocks</li>
+</ul>
+</li>
+<li><strong>[Interview focus]</strong>: Evolution of text conditioning (cross-attention → concatenation), DiT &amp; MMDiT architectures, Flow Matching straight-line paths</li>
+<li><strong>Prerequisites</strong>: DDPM / DDIM (<a href="01_04_Diffusion%E5%9F%BA%E7%A1%80.html">04-Diffusion (Part 1)</a>) | Transformer / LLaMA (<a href="01_01_Transformer.html">01-Transformer</a>) | ViT / LLaVA (<a href="01_03_VLM.html">03-VLM</a>)</li>
+</ul>
+<h2 id="overview">Overview</h2>
+<p>A diffusion implementation splits into two layers. Part 1 (<a href="01_04_Diffusion%E5%9F%BA%E7%A1%80.html">04-Diffusion (Part 1)</a>) built only the minimal framework core (<strong>BasicDDIM</strong>), treating the noise network <span class="arithmatex">\(\epsilon_\theta\)</span> as a black box. This note evolves both layers together across two generations of models:</p>
+<ul>
+<li><strong>U-Net era (SD1.x / SDXL)</strong>: §1 U-Net backbone + §2 three LDM framework additions (latent space + cross-attention + CFG)</li>
+<li><strong>Transformer era (SD3 / FLUX)</strong>: §3 DiT → MMDiT backbone + §4 Flow Matching objective (<span class="arithmatex">\(\epsilon \to v\)</span>)</li>
+</ul>
+<p>Regardless of backbone, the network keeps the same three-input signature <span class="arithmatex">\(\epsilon_\theta(z_t, t, c)\)</span>: noisy image <span class="arithmatex">\(z_t\)</span> (a spatial tensor in U-Net, or conv-patchified tokens in a Transformer), scalar timestep <span class="arithmatex">\(t\)</span>, and text condition <span class="arithmatex">\(c\)</span> (introduced in §2.2).</p>
+<p><strong>Notation</strong>: <span class="arithmatex">\(x\)</span> is a pixel-space image; <span class="arithmatex">\(z = \text{VAE.encode}(x)\)</span> is a VAE latent (§2.1); subscripts denote timestep (<span class="arithmatex">\(z_0\)</span> is clean, max <span class="arithmatex">\(t\)</span> is pure noise).</p>
+<h2 id="1-foundational-backbone-u-net">1. Foundational Backbone: U-Net</h2>
+<p>SD1.x and SDXL adopt <strong>U-Net</strong> (Ronneberger et al., 2015), originally a biomedical image segmentation architecture, as the noise-prediction network <span class="arithmatex">\(\epsilon_\theta\)</span>.</p>
+<blockquote>
+<p>If you only care about the FLUX / SD3 lineage, you can skip the SD U-Net internals in §1.2–§1.3.</p>
+</blockquote>
+<h3 id="11-original-u-net">1.1 Original U-Net</h3>
+<p>The original U-Net is a pure-CNN, U-shaped symmetric encoder–decoder with same-level skip connections. It has <strong>no attention, no normalization layers (BN/GN), and no conditioning</strong>:</p>
+<p><img src="../assets/10-diffusion-2/fig-01.png" alt="Original U-Net symmetric encoder-decoder architecture" style="width: 621px; max-width: 100%;" /></p>
+<ul>
+<li><strong>Two ops per level</strong>: two <code>Conv 3×3 + ReLU</code> layers (valid padding shrinks spatial size by <code>2</code> per conv: <code>572→570→568</code>); the encoder downsamples with <code>Max Pool 2×2</code> (<code>÷2</code>), and the decoder upsamples with <code>Up-Conv 2×2</code> (<code>×2</code>).</li>
+<li><strong>Skip connections (copy &amp; crop)</strong>: center-crop level-<span class="arithmatex">\(i\)</span> encoder feature maps and concatenate them channel-wise with decoder level <span class="arithmatex">\(i\)</span>, routing high-resolution details past the bottleneck to fuse with global semantics. Valid padding makes encoder maps larger than decoder maps (<code>568×568</code> vs. <code>392×392</code>), requiring cropping; SD switches to same padding for direct concatenation.</li>
+<li><strong>Channel schedule</strong>: channels double per encoder stage (<code>64→128→256→512→1024</code>) and halve per decoder stage, trading spatial resolution for semantic depth.</li>
+</ul>
+<p><img src="../assets/10-diffusion-2/fig-02.png" alt="Max Pool 2×2 downsampling and Up-Conv 2×2 upsampling in U-Net" style="width: 626px; max-width: 100%;" /></p>
+<h3 id="12-adapting-u-net-for-stable-diffusion">1.2 Adapting U-Net for Stable Diffusion</h3>
+<p>Stable Diffusion keeps the U-shaped encoder–decoder and skip skeleton intact, upgrading only the per-level block from two plain convolutions to a CNN/Transformer hybrid (<strong>ResNet + Transformer + dual conditioning</strong>).</p>
+<p><img src="../assets/10-diffusion-2/fig-03.png" alt="Modifications from original U-Net to Stable Diffusion U-Net" style="width: 920px; max-width: 100%;" /></p>
+<h3 id="13-sd-u-net-architecture-in-detail">1.3 SD U-Net Architecture in Detail</h3>
+<p>The network retains its three-input, one-output signature. The three inputs follow separate injection paths so every level integrates both noise scale (<span class="arithmatex">\(t\)</span>) and text semantics (<span class="arithmatex">\(c\)</span>):</p>
+<p><img src="../assets/10-diffusion-2/fig-04.png" alt="SD U-Net function signature with three inputs (z_t, t, c) and one output" style="width: 318px; max-width: 100%;" /></p>
+<ul>
+<li><strong>Main data stream <span class="arithmatex">\(z_t\)</span></strong>: image features running through the entire network</li>
+<li><strong>Timestep <span class="arithmatex">\(t\)</span></strong>: injected into every <strong>ResNet Block</strong></li>
+<li><strong>Text <span class="arithmatex">\(c\)</span></strong>: injected into every <strong>Transformer Block</strong></li>
+</ul>
+<p><img src="../assets/10-diffusion-2/fig-05.png" alt="SD U-Net internal block structure and conditioning injection points" style="width: 742px; max-width: 100%;" /></p>
+<p><strong>[① ResNet Block: Injecting Timestep <span class="arithmatex">\(t\)</span>]</strong></p>
+<p><img src="../assets/10-diffusion-2/fig-06.png" alt="SD ResNet block timestep injection: shared MLP vs. per-block projection" style="width: 713px; max-width: 100%;" /></p>
+<p>Scalar <span class="arithmatex">\(t\)</span> (shape <code>[B]</code>) is injected into the first conv output <code>[C, H, W]</code> in four steps:</p>
+<ol>
+<li><strong>Sinusoidal positional encoding</strong>: scalar <span class="arithmatex">\(t \to\)</span> <code>[320]</code></li>
+<li><strong>Network-wide shared MLP</strong>: <code>Linear → SiLU → Linear</code> <span class="arithmatex">\(\to\)</span> <code>[1280]</code> (widths mirror backbone channels, not a hard constraint)</li>
+<li><strong>Per-block linear projection</strong>: <code>[1280] → [C]</code>, matching the block's channel count</li>
+<li><strong>Broadcast addition</strong>: reshape to <code>[C, 1, 1]</code> and add to <code>[C, H, W]</code></li>
+</ol>
+<p>Because noise level is a global property, every spatial position in a given channel receives the same scalar offset. The shared PE + MLP extracts a general time representation, while each block's own projection adapts denoising granularity (coarse structure at large <span class="arithmatex">\(t\)</span>, fine texture at small <span class="arithmatex">\(t\)</span>).</p>
+<p><strong>[② Transformer Block (Spatial Transformer): Self-Attention + Cross-Attention]</strong></p>
+<p>To run attention on 2D feature maps, SD uses a "flatten → attention → unflatten" pattern (the same idea as DiT's patchify in §3.1). It flattens <code>[C, H, W]</code> to <code>[H·W, C]</code> (e.g., <code>32×32 → 1024</code> tokens), applies attention, and reshapes back to <code>[C, H, W]</code> to rejoin the CNN.</p>
+<p><img src="../assets/10-diffusion-2/fig-07.png" alt="Spatial Transformer flatten, attention, and reshape workflow" style="width: 655px; max-width: 100%;" /></p>
+<p>The two internal attention layers differ only in <strong>where Q, K, and V come from</strong>:</p>
+<ul>
+<li><strong>Self-Attention</strong>: Q, K, and V all come from image tokens</li>
+<li><strong>Cross-Attention</strong>: Q comes from image tokens; <strong>K and V come from CLIP text condition <span class="arithmatex">\(c\)</span></strong> (<code>[77, 768]</code>)</li>
+</ul>
+<p><img src="../assets/10-diffusion-2/fig-08.png" alt="Self-Attention vs. Cross-Attention Q/K/V sources in SD U-Net" style="width: 725px; max-width: 100%;" /></p>
+<p><strong>[SD 1.5 Per-Level Configuration]</strong></p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Spatial Resolution</th>
+<th>Channels</th>
+<th>Down Block</th>
+<th>Up Block</th>
+<th>Has Transformer?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Level 1</td>
+<td>64×64</td>
+<td>320</td>
+<td>ResNet×2 + Trans×2</td>
+<td>ResNet×3 + Trans×3</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Level 2</td>
+<td>32×32</td>
+<td>640</td>
+<td>ResNet×2 + Trans×2</td>
+<td>ResNet×3 + Trans×3</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Level 3</td>
+<td>16×16</td>
+<td>1280</td>
+<td>ResNet×2 + Trans×2</td>
+<td>ResNet×3 + Trans×3</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Level 4</td>
+<td>8×8</td>
+<td>1280</td>
+<td>ResNet×2</td>
+<td>ResNet×3</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>Mid</td>
+<td>8×8</td>
+<td>1280</td>
+<td>—</td>
+<td>—</td>
+<td>✓ (ResNet + Trans + ResNet)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Up Blocks have one more ResNet than Down Blocks (3 vs. 2)</strong>: needed to fuse the doubled channels after skip concatenation.</li>
+<li><strong>Level 4 has no Transformer</strong>: text cross-attention is omitted at the lowest <code>8×8</code> resolution.</li>
+</ul>
+<h3 id="14-limitations">1.4 Limitations</h3>
+<p>Starting in 2023, standard Transformers (DiT, §3.1) replaced U-Net for three reasons:</p>
+<ul>
+<li><strong>Weak CNN inductive-bias returns on latents</strong>: locality and translation equivariance target raw pixels, whereas latents are already compressed representations.</li>
+<li><strong>Irregular structure</strong>: per-level ResNet/Transformer counts and cross-attention placement are heuristic, lacking clean Transformer-style scaling laws.</li>
+<li><strong>Poor scalability</strong>: scaling a multi-resolution pyramid is costly (SDXL at ~2.6B already hits the practical ceiling), unlike stacking uniform Transformer blocks.</li>
+</ul>
+<h2 id="2-latent-diffusion-stable-diffusion">2. Latent Diffusion / Stable Diffusion</h2>
+<blockquote>
+<p>Canonical U-Net-era lineage; the open-source release of Latent Diffusion (Rombach et al., Dec 2021) is <strong>Stable Diffusion</strong>.</p>
+</blockquote>
+<p>Running <span class="arithmatex">\(T\)</span>-step diffusion directly on <code>512×512×3</code> pixels is too expensive. Building on <code>BasicDDIM</code> (<a href="01_04_Diffusion%E5%9F%BA%E7%A1%80.html">01_04</a>) + U-Net, production text-to-image requires three additions:</p>
+<table>
+<thead>
+<tr>
+<th>Missing Piece</th>
+<th>Addition</th>
+<th>Core Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compute</strong></td>
+<td>§2.1 Move into VAE latent space</td>
+<td>Shrinks dimensionality to ~1/48 for consumer GPUs</td>
+</tr>
+<tr>
+<td><strong>Text</strong></td>
+<td>§2.2 Text conditioning</td>
+<td>CLIP encodes prompt → injected via cross-attention</td>
+</tr>
+<tr>
+<td><strong>Adherence</strong></td>
+<td>§2.3 CFG</td>
+<td>Extrapolates the cond–uncond difference to boost adherence</td>
+</tr>
+</tbody>
+</table>
+<h3 id="21-moving-into-vae-latent-space">2.1 Moving into VAE Latent Space</h3>
+<p>Reuses the VAE from Part 1 §2.3, but <strong>only as a pixel ↔ latent codec; diffusion handles generation</strong>:</p>
+<p><img src="../assets/10-diffusion-2/fig-09.png" alt="Latent Diffusion pipeline with frozen VAE encoder and decoder" style="width: 703px; max-width: 100%;" /></p>
+<ul>
+<li><strong>~1/48 dimensionality reduction</strong>: moving from <code>512×512×3</code> pixels to <code>64×64×4</code> latents cuts compute sharply, enabling SD on consumer GPUs.</li>
+<li><strong>Separation of concerns</strong>: the frozen pre-trained VAE handles high-frequency pixel reconstruction; diffusion models only the latent distribution.</li>
+<li><strong>Upgraded VAE</strong>: a modified loss preserves sharp high-frequency textures; the encoder uses <code>ResNet + 3× stride-2 Conv + bottleneck attention</code>.</li>
+</ul>
+<blockquote>
+<p>Same "compute in a low-dimensional space" principle: LDM compresses spatial dimensions, while LoRA compresses weight updates via low-rank <code>nn.Linear</code> products <span class="arithmatex">\(A\cdot B\)</span>.</p>
+</blockquote>
+<h3 id="22-text-conditioning-cross-attention">2.2 Text Conditioning: Cross-Attention</h3>
+<p><strong>[Two-Step Wiring]</strong></p>
+<ul>
+<li><strong>Text → <span class="arithmatex">\(c\)</span></strong>: pass the prompt through a <strong>CLIP text encoder</strong> to get <code>[T, 768]</code> embeddings. Because CLIP is pre-trained via vision-language contrastive learning (<a href="01_03_VLM.html">01_03</a> §1.3), text embeddings already align with visual semantics, so diffusion avoids learning grounding from scratch. SD1.x uses CLIP ViT-L/14, SD2.x switches to OpenCLIP, and SDXL concatenates two encoders.</li>
+<li><strong><span class="arithmatex">\(c\)</span> → network</strong>: injected via U-Net cross-attention (§1.3 ②; Q from image latents, K/V from <span class="arithmatex">\(c\)</span>). The signature becomes <span class="arithmatex">\(\epsilon_\theta(z_t, t, c)\)</span> with unchanged training and sampling loops.</li>
+</ul>
+<p><strong>[Why Cross-Attention]</strong></p>
+<p>Cross-attention is the original 2017 Transformer encoder–decoder attention layer (absent in decoder-only LLMs). Mainstream VLMs and SD fuse vision and text differently:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Mainstream VLM (<a href="01_03_VLM.html">01_03</a> LLaVA Paradigm C)</th>
+<th>SD (LDM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backbone</td>
+<td>Decoder-only LLM (token sequence)</td>
+<td>SD U-Net (2D spatial latent; image is the main stream)</td>
+</tr>
+<tr>
+<td>Cross-modal fusion</td>
+<td>Vision → MLP → <strong>concatenated into text sequence</strong> (self-attn)</td>
+<td>Explicit <strong>cross-attention layers</strong> inside U-Net</td>
+</tr>
+<tr>
+<td>Rationale</td>
+<td>Lossless, stable, data-efficient sequence concatenation</td>
+<td>2D feature maps have no token sequence to concatenate into</td>
+</tr>
+</tbody>
+</table>
+<p>Early VLMs (Flamingo, Qwen-VL v1; see <a href="01_03_VLM.html">03-VLM</a> §1.4 Paradigm A) tried cross-attention and later dropped it. <strong>SD1.x and SDXL stick to cross-attention only because U-Net's 2D feature maps cannot use sequence concatenation</strong>—once §3 switches the backbone to a Transformer, sequence concatenation becomes viable again.</p>
+<h3 id="23-classifier-free-guidance-cfg">2.3 Classifier-Free Guidance (CFG)</h3>
+<p>Conditioning on <span class="arithmatex">\(c\)</span> alone often produces weak prompt adherence. CFG (Ho &amp; Salimans, 2021) runs both conditional <span class="arithmatex">\(\epsilon(c)\)</span> and unconditional <span class="arithmatex">\(\epsilon(\varnothing)\)</span> predictions at every step, then extrapolates along their difference (the text direction) by scale <span class="arithmatex">\(w\)</span>:</p>
+<div class="arithmatex">\[
+d = \epsilon_\theta(x_t,t,c) - \epsilon_\theta(x_t,t,\varnothing)
+\]</div>
+<div class="arithmatex">\[
+\tilde\epsilon = \epsilon_\theta(x_t,t,\varnothing) + w\cdot d
+\]</div>
+<p>Setting <span class="arithmatex">\(w=1\)</span> recovers standard conditional prediction; <span class="arithmatex">\(w&gt;1\)</span> extrapolates past it (SD defaults to <code>w ≈ 7.5</code>; overly high values cause oversaturation and lower diversity).</p>
+<ul>
+<li><strong>Training</strong>: drop <span class="arithmatex">\(c \to \varnothing\)</span> with ~10% probability so one network learns both modes.</li>
+<li><strong>Sampling &amp; cost</strong>: two forward passes per step → <strong>2× inference cost</strong>.</li>
+<li><strong>Negative prompt</strong>: same formula with <span class="arithmatex">\(\varnothing\)</span> replaced by <span class="arithmatex">\(c_{\text{neg}}\)</span> (e.g., <code>"blurry, low quality, extra fingers"</code>), steering <span class="arithmatex">\(d\)</span> away from <span class="arithmatex">\(c_{\text{neg}}\)</span> and toward <span class="arithmatex">\(c\)</span>.</li>
+</ul>
+<h3 id="24-overall-architecture">2.4 Overall Architecture</h3>
+<p>Combining the U-Net (§1) with the three additions (§2.1–§2.3) yields SD1.x, where <strong>only the U-Net is trained from scratch</strong>:</p>
+<p><img src="../assets/10-diffusion-2/fig-10.png" alt="Full Stable Diffusion 1.x architecture combining CLIP, U-Net, and VAE" style="width: 878px; max-width: 100%;" /></p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Parameters</th>
+<th>Responsibility</th>
+<th>Training Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLIP Text Encoder</td>
+<td>≈123M</td>
+<td>Text → semantic vectors <span class="arithmatex">\(c\)</span> (§2.2)</td>
+<td>Pre-trained, frozen</td>
+</tr>
+<tr>
+<td>U-Net</td>
+<td>≈860M</td>
+<td>Dual-conditioned (<span class="arithmatex">\(t, c\)</span>) denoising in latent space (§1)</td>
+<td><strong>Trained from scratch</strong></td>
+</tr>
+<tr>
+<td>VAE</td>
+<td>≈84M</td>
+<td>Pixel ↔ latent (§2.1); inference uses decoder only</td>
+<td>Pre-trained, frozen</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25-minimal-code-minisd">2.5 Minimal Code: MiniSD</h3>
+<p>Relative to Part 1 §7 <code>BasicDDIM</code>: three framework diffs (§2.1–§2.3), with the SD U-Net called directly (internals omitted). Throughout this note, <code># ←</code> marks new lines over the baseline:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># ---- Training step (vs. Part 1 §4.1) ----</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">train_step_sd</span><span class="p">(</span><span class="n">x0_pixel</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">vae</span><span class="p">,</span> <span class="n">text_enc</span><span class="p">):</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">z0</span> <span class="o">=</span> <span class="n">vae</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">x0_pixel</span><span class="p">)</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>          <span class="c1"># ← latent: pixel -&gt; latent (VAE frozen, §2.1)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">c</span>  <span class="o">=</span> <span class="n">text_enc</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>                       <span class="c1"># ← cond: text -&gt; conditioning vectors (§2.2)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">B</span> <span class="o">=</span> <span class="n">z0</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">drop</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="n">B</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># ← CFG: 10% condition dropout (§2.3)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">c</span>    <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">drop</span><span class="p">,</span> <span class="n">null_c</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>         <span class="c1">#        replace with null condition</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">t</span>   <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="p">(</span><span class="n">B</span><span class="p">,))</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">eps</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">z0</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">a</span>   <span class="o">=</span> <span class="n">abar</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">zt</span>  <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span> <span class="o">*</span> <span class="n">z0</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span> <span class="o">*</span> <span class="n">eps</span>  <span class="c1"># Identical to Part 1 §4.1 noising formula, just x -&gt; z</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">eps_pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">zt</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>                  <span class="c1"># ← cond: eps_theta now also takes c</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="k">return</span> <span class="n">F</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="n">eps_pred</span><span class="p">,</span> <span class="n">eps</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># ---- Sampling step (vs. Part 1 §5.2 DDIM; written in DDPM form for brevity) ----</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample_sd</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">vae</span><span class="p">,</span> <span class="n">text_enc</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="mf">7.5</span><span class="p">):</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">c</span> <span class="o">=</span> <span class="n">text_enc</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>                         <span class="c1"># ← cond: text -&gt; conditioning vectors</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>                       <span class="c1"># Same as Part 1, starting in latent space</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">T</span><span class="p">)):</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">t_batch</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],),</span> <span class="n">t</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="n">eps_c</span>  <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">t_batch</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>            <span class="c1"># ← cond: conditional prediction (with c)</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">eps_un</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">t_batch</span><span class="p">,</span> <span class="n">null_c</span><span class="p">)</span>       <span class="c1"># ← CFG: unconditional prediction (extra forward pass)</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="n">eps</span>    <span class="o">=</span> <span class="n">eps_un</span> <span class="o">+</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">eps_c</span> <span class="o">-</span> <span class="n">eps_un</span><span class="p">)</span>   <span class="c1"># ← CFG: extrapolation (§2.3 formula)</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="c1"># Mean and variance terms below match Part 1 §4.2 verbatim</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="n">mean</span> <span class="o">=</span> <span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alphas</span><span class="p">[</span><span class="n">t</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">abar</span><span class="p">[</span><span class="n">t</span><span class="p">])</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span> <span class="o">*</span> <span class="n">eps</span><span class="p">)</span> <span class="o">/</span> <span class="n">alphas</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="n">z</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">+</span> <span class="p">(</span><span class="n">betas</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">z</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="k">return</span> <span class="n">vae</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>                          <span class="c1"># ← latent: latent -&gt; pixel</span>
+</code></pre></div>
+<p>Three diffs over <code>BasicDDIM</code>:</p>
+<ul>
+<li><strong>Latent space</strong>: <code>(B, 3, 512, 512) → (B, 4, 64, 64)</code>, cutting compute without altering diffusion equations.</li>
+<li><strong>Text conditioning</strong>: <span class="arithmatex">\(\epsilon_\theta(z_t, t, c)\)</span>, inserting CLIP cross-attention into U-Net blocks (<a href="01_03_VLM.html">01_03</a>).</li>
+<li><strong>CFG</strong>: 10% training dropout + two sampling passes extrapolated by <span class="arithmatex">\(w\)</span>, trading <strong>2× inference cost</strong> for prompt adherence.</li>
+</ul>
+<p>Because the training/sampling loop is decoupled from <code>model</code>, switching to a Transformer in §3 swaps only <code>model</code>.</p>
+<h2 id="3-advanced-backbones-the-transformer-family">3. Advanced Backbones: The Transformer Family</h2>
+<p>To overcome U-Net's limitations (§1.4), diffusion backbones moved to Transformers in two steps starting in 2023:</p>
+<ul>
+<li><strong>§3.1 DiT</strong>: U-Net → standard Transformer (conv patchify + adaLN-Zero)</li>
+<li><strong>§3.2 MMDiT</strong>: text cross-attention → sequence concatenation + joint self-attention (converging with mainstream VLMs)</li>
+</ul>
+<h3 id="31-dit">3.1 DiT</h3>
+<p>DiT (Peebles &amp; Xie, 2023) replaces <span class="arithmatex">\(\epsilon_\theta\)</span> entirely with a standard Transformer. This aligns the generative modeling stack with LLMs and ViTs, so the building blocks from <a href="01_01_Transformer.html">01-Transformer</a> and <a href="01_03_VLM.html">03-VLM</a> carry over directly.</p>
+<p>DiT still operates in the latent space from §2 with the same <span class="arithmatex">\(\epsilon_\theta(z_t, t, c)\)</span> signature, except <strong>the original paper targets ImageNet 1,000-class generation</strong> (<span class="arithmatex">\(c\)</span> is a class label with no text encoder; see §3.2 for text-to-image):</p>
+<ul>
+<li><strong><span class="arithmatex">\(z_t\)</span></strong>: VAE latent (e.g., <code>32×32×4</code>) converted to tokens via conv patchify + 2D sin-cos PE (same as ViT; note that the VAE only compresses spatially—it neither tokenizes nor adds PE).</li>
+<li><strong><span class="arithmatex">\(t\)</span> and <span class="arithmatex">\(c\)</span></strong>: <span class="arithmatex">\(t\)</span> reuses §1.3 sinusoidal PE + MLP; <span class="arithmatex">\(c\)</span> maps to a single class embedding via lookup; their sum forms one conditioning vector injected via adaLN-Zero.</li>
+</ul>
+<p><img src="../assets/10-diffusion-2/fig-11.png" alt="Architectural comparison of ViT, DiT, and LLaMA blocks" style="width: 750px; max-width: 100%;" /></p>
+<p>Comparing LLaMA, ViT, and DiT (all map inputs to <code>[B, T, d]</code> through <span class="arithmatex">\(N\)</span> Transformer blocks):</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>LLaMA (<a href="01_01_Transformer.html">01_01</a>)</th>
+<th>ViT (<a href="01_03_VLM.html">01_03</a>)</th>
+<th>DiT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Input</strong></td>
+<td>Tokenizer → ID embedding lookup</td>
+<td>Pixel conv patchify</td>
+<td><strong>VAE latent</strong> conv patchify + 2D sin-cos PE</td>
+</tr>
+<tr>
+<td><strong>Backbone</strong></td>
+<td><span class="arithmatex">\(N\)</span> causal blocks</td>
+<td><span class="arithmatex">\(N\)</span> bidirectional blocks</td>
+<td><span class="arithmatex">\(N\)</span> bidirectional blocks + <strong>adaLN-Zero</strong></td>
+</tr>
+<tr>
+<td><strong>Output</strong></td>
+<td>LM head → per-token logits</td>
+<td><code>[CLS]</code> → classification head</td>
+<td>Final Layer → per-patch latent (<span class="arithmatex">\(\hat\epsilon\)</span> / <span class="arithmatex">\(\hat v\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/10-diffusion-2/fig-12.png" alt="End-to-end DiT architecture with patchify, DiT blocks, and unpatchify" style="width: 832px; max-width: 100%;" /></p>
+<p><strong>[adaLN-Zero]</strong></p>
+<p>Where U-Net injected <span class="arithmatex">\(t\)</span> via broadcast addition and <span class="arithmatex">\(c\)</span> via cross-attention, DiT injects the merged conditioning vector into every block using <strong>adaLN-Zero</strong> (adaptive LayerNorm with zero initialization):</p>
+<ol>
+<li>Regress 6 modulation vectors (<code>shift / scale / gate</code> × 2) from conditioning vector <span class="arithmatex">\(c\)</span>.</li>
+<li>Apply <code>shift / scale</code> affine modulation after parameter-free LayerNorm.</li>
+<li>Multiply attention / FFN outputs by <code>gate</code> before adding to the residual stream.</li>
+</ol>
+<p><strong>Zero</strong> means zero-initializing the final adaLN linear layer so training starts at <code>gate = 0</code> (identity blocks), stabilizing deep-network optimization.</p>
+<p><img src="../assets/10-diffusion-2/fig-13.png" alt="adaLN-Zero affine modulation and residual gating inside DiTBlock" style="width: 334px; max-width: 100%;" /></p>
+<p>Line-by-line diff over a standard ViT block (<code># ←</code> marks additions):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">modulate</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">scale</span><span class="p">):</span>                       <span class="c1"># ← new: adaLN affine modulation applied after LN</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">scale</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="o">+</span> <span class="n">shift</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">DiTBlock</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">mlp_ratio</span><span class="o">=</span><span class="mf">4.0</span><span class="p">):</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">norm1</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">elementwise_affine</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>  <span class="c1"># ← disable built-in affine; delegate to adaLN</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span>  <span class="o">=</span> <span class="n">SelfAttention</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">)</span>        <span class="c1"># Standard Multi-Head Attention (MHA); see 01_01_Transformer.md</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">norm2</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">elementwise_affine</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>  <span class="c1"># ← same as above</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span>   <span class="o">=</span> <span class="n">MLP</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">d</span> <span class="o">*</span> <span class="n">mlp_ratio</span><span class="p">))</span>       <span class="c1"># Standard FFN</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">adaLN</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">SiLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span>  <span class="c1"># ← new: regress 6 modulation vectors from c</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adaLN</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>         <span class="c1"># ← new (Zero): zero initialization</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adaLN</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">bias</span><span class="p">)</span>           <span class="c1">#   initial gate=0 -&gt; block starts as identity</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>                          <span class="c1"># x: [B, T, d] image tokens; ← extra condition c: [B, d]</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="n">shift1</span><span class="p">,</span> <span class="n">scale1</span><span class="p">,</span> <span class="n">gate1</span><span class="p">,</span> <span class="n">shift2</span><span class="p">,</span> <span class="n">scale2</span><span class="p">,</span> <span class="n">gate2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adaLN</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">chunk</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># ← new</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">gate1</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">(</span><span class="n">modulate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">norm1</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">shift1</span><span class="p">,</span> <span class="n">scale1</span><span class="p">))</span>  <span class="c1"># ← modulation + gating</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">gate2</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span> <span class="p">(</span><span class="n">modulate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">norm2</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">shift2</span><span class="p">,</span> <span class="n">scale2</span><span class="p">))</span>  <span class="c1"># ← same as above</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="k">return</span> <span class="n">x</span>
+</code></pre></div>
+<h3 id="32-mmdit">3.2 MMDiT</h3>
+<p>Injecting text prompts into DiT evolved through two designs:</p>
+<p><strong>[Transition: PixArt-α (Oct 2023)]</strong></p>
+<p>Because adaLN takes only a single global vector, pooling text tokens loses detail. PixArt splits conditioning into two paths: <span class="arithmatex">\(t\)</span> stays on adaLN, while per-token text features re-enter every block via cross-attention (§2.2). The cross-attention limitation remains: text tokens are only <strong>queried one-way</strong> by image tokens, never attending to each other or to the image.</p>
+<p><strong>[MMDiT (SD3 / FLUX, 2024): Two Independent Weight Sets, Concatenated Only at Attention]</strong></p>
+<p><img src="../assets/10-diffusion-2/fig-14.png" alt="Comparison of cross-attention DiT and dual-stream MMDiT" style="width: 801px; max-width: 100%;" /></p>
+<ul>
+<li><strong>Entry</strong>: text passes through CLIP / T5 (T5 encoder only), and images pass through VAE + patchify, forming two token sequences.</li>
+<li><strong>Inside each block</strong>: each stream runs its own adaLN (<span class="arithmatex">\(t\)</span> + pooled text embedding) and QKV projections → Q, K, and V are concatenated along the sequence dimension for one joint <code>softmax(QKᵀ)V</code> (bidirectional cross-modal attention) → outputs are split back into separate output projections and FFNs.</li>
+<li><strong>Split vs. merge rule</strong>: parameterized ops stay modality-specific (adaLN, QKV, output projection, FFN); only <strong>parameter-free</strong> attention mixes the two streams.</li>
+</ul>
+<p><strong>[Comparison with Mainstream VLMs: Dual-Stream vs. Single-Stream]</strong></p>
+<p>This parallels <a href="01_03_VLM.html">03-VLM</a> §1.4 LLaVA Paradigm C, differing in weight sharing (matching FLUX's <code>DoubleStreamBlock</code> / <code>SingleStreamBlock</code> classes):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Mainstream VLM (LLaVA Paradigm C)</th>
+<th>MMDiT (SD3 / FLUX)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformer stacks</td>
+<td>1 set; shared weights (<strong>single-stream</strong>)</td>
+<td>2 independent sets; per-modality weights (<strong>dual-stream</strong>)</td>
+</tr>
+<tr>
+<td>Concatenation point</td>
+<td>Once at input; one sequence throughout</td>
+<td>At attention inside every block; split back afterward</td>
+</tr>
+<tr>
+<td>Image entry</td>
+<td>Vision encoder → MLP → concatenated into LLM sequence</td>
+<td>VAE + patchify → dedicated image stream</td>
+</tr>
+</tbody>
+</table>
+<p>At this point, image generation and VLMs converge on the same sequence-concatenation paradigm.</p>
+<h2 id="4-flow-matching">4. Flow Matching</h2>
+<blockquote>
+<p>Switches the integration path from a curve to a straight line (constant derivative).</p>
+</blockquote>
+<p>Beyond MMDiT, SD3 / FLUX (2024) replace DDPM's noise target <span class="arithmatex">\(\epsilon\)</span> with a velocity field <span class="arithmatex">\(v\)</span> (<span class="arithmatex">\(\epsilon \to v\)</span>).</p>
+<h3 id="41-straight-line-paths">4.1 Straight-Line Paths</h3>
+<p><strong>[Problem: DDPM Paths Are Curved]</strong></p>
+<p>In Part 1 (<a href="01_04_Diffusion%E5%9F%BA%E7%A1%80.html">01_04</a> §3.1), <span class="arithmatex">\(z_t=\sqrt{\bar\alpha_t}\,z_0+\sqrt{1-\bar\alpha_t}\,\epsilon\)</span> uses nonlinear coefficients, tracing a curved path. Because the tangent direction shifts with <span class="arithmatex">\(t\)</span>, large sampling steps drift off the curve, forcing many small steps.</p>
+<p><img src="../assets/10-diffusion-2/fig-15.png" alt="Curved DDPM trajectory vs. straight-line Flow Matching trajectory" style="width: 507px; max-width: 100%;" /></p>
+<p><strong>[Linear Interpolation + Velocity Target <span class="arithmatex">\(v\)</span>]</strong></p>
+<p>Over continuous time <span class="arithmatex">\(t\in[0,1]\)</span> (<span class="arithmatex">\(t=0\)</span> clean latent <span class="arithmatex">\(z_0\)</span>, <span class="arithmatex">\(t=1\)</span> pure noise <span class="arithmatex">\(\epsilon\)</span>), linear interpolation replaces curved noising:</p>
+<div class="arithmatex">\[
+z_t = (1-t)\,z_0 + t\,\epsilon
+\]</div>
+<p>The constant velocity along this straight line is simply <span class="arithmatex">\(\text{end} - \text{start}\)</span>:</p>
+<div class="arithmatex">\[
+v = \frac{dz_t}{dt} = \epsilon - z_0,\qquad L = \mathbb E\;\big\|\,v_\theta(z_t,t) - (\epsilon - z_0)\,\big\|^2
+\]</div>
+<p>Training stays plain MSE; <span class="arithmatex">\(z_0\)</span>, <span class="arithmatex">\(\epsilon\)</span>, and <span class="arithmatex">\(v\)</span> are linearly interchangeable via the forward equation (equivalent parameterizations).</p>
+<p><strong>[Euler ODE Sampling]</strong></p>
+<ul>
+<li><strong>ODE (Ordinary Differential Equation)</strong>: takes the form <span class="arithmatex">\(\frac{dz}{dt}=v(z,t)\)</span>. The trained <span class="arithmatex">\(v_\theta\)</span> supplies the derivative at every <span class="arithmatex">\(t\)</span>, so <strong>sampling is solving an ODE</strong>.</li>
+<li><strong>Euler's method</strong>: steps along the current derivative (Part 1 §5 DDIM step-skipping also solves an ODE). Starting from pure noise at <span class="arithmatex">\(t=1\)</span>, each step updates <span class="arithmatex">\(z \leftarrow z - v_\theta(z,t)\,\Delta t\)</span>.</li>
+</ul>
+<p>Straight paths tolerate large steps without drift: 20 steps approach 50-step DDIM quality and distill cleanly to 1–4 steps.</p>
+<p><img src="../assets/10-diffusion-2/fig-16.png" alt="Few-step Euler ODE sampling: curved-path drift vs. straight-line accuracy" style="width: 570px; max-width: 100%;" /></p>
+<ul>
+<li><strong>Logit-normal <span class="arithmatex">\(t\)</span> sampling (SD3)</strong>: passes standard Gaussian draws through a sigmoid into <span class="arithmatex">\((0,1)\)</span> to sample mid-timesteps densely. Both <span class="arithmatex">\(\epsilon\)</span>- and <span class="arithmatex">\(v\)</span>-prediction reduce to estimating <span class="arithmatex">\(\mathbb E[z_0|z_t]\)</span>: near <span class="arithmatex">\(t\approx0\)</span> the answer is already visible, near <span class="arithmatex">\(t\approx1\)</span> it collapses to the dataset mean, and mid-timesteps (comparable signal and noise) are hardest—so training focuses there.</li>
+<li><strong>Naming</strong>: the straight-line formulation was originally published as <strong>Rectified Flow</strong> (the name SD3 adopts); <strong>flow matching</strong> is the broader framework, used uniformly here.</li>
+</ul>
+<h3 id="42-minimal-code-miniflux">4.2 Minimal Code: MiniFLUX</h3>
+<p>Relative to <code>MiniSD</code> (§2.5): switches the target to <span class="arithmatex">\(v\)</span> and the sampler to Euler ODE, and replaces <code>model</code> with a from-scratch dual-stream MMDiT (two §3.1 <code>DiTBlock</code> parameter sets + joint attention per layer; full code in §7).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># ---- Training step (vs. §2.5 MiniSD: only t sampling and target change) ----</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">train_step_fm</span><span class="p">(</span><span class="n">x0_pixel</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">vae</span><span class="p">,</span> <span class="n">text_enc</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">z0</span> <span class="o">=</span> <span class="n">vae</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">x0_pixel</span><span class="p">)</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">c</span>  <span class="o">=</span> <span class="n">text_enc</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">B</span>  <span class="o">=</span> <span class="n">z0</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">drop</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="n">B</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">c</span>    <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">drop</span><span class="p">,</span> <span class="n">null_c</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="c1"># ← FM: sample continuous t in (0, 1) (SD3 uses logit-normal to focus on mid-timesteps)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">t</span>   <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">B</span><span class="p">))</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">t_bc</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">eps</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">z0</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">zt</span>  <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">t_bc</span><span class="p">)</span> <span class="o">*</span> <span class="n">z0</span> <span class="o">+</span> <span class="n">t_bc</span> <span class="o">*</span> <span class="n">eps</span>           <span class="c1"># ← FM: linear interpolation replaces DDPM noising</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">v_gt</span>   <span class="o">=</span> <span class="n">eps</span> <span class="o">-</span> <span class="n">z0</span>                             <span class="c1"># ← FM: target switches from eps to velocity v</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">v_pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">zt</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>                      <span class="c1"># ← backbone is now a Transformer (§3); call signature unchanged</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">return</span> <span class="n">F</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="n">v_pred</span><span class="p">,</span> <span class="n">v_gt</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># ---- Sampling (vs. §2.5 sample_sd / DDIM back-solving: Euler ODE solver) ----</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample_fm</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">vae</span><span class="p">,</span> <span class="n">text_enc</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="mf">7.5</span><span class="p">):</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">c</span>  <span class="o">=</span> <span class="n">text_enc</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">z</span>  <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>                       <span class="c1"># Start from t=1 (pure noise)</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">dt</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">steps</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>                        <span class="c1"># ← FM: 20 steps suffice</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>        <span class="n">t</span>       <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">i</span> <span class="o">*</span> <span class="n">dt</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>        <span class="n">t_batch</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],),</span> <span class="n">t</span><span class="p">)</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>        <span class="n">v_c</span>     <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">t_batch</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>        <span class="n">v_un</span>    <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">t_batch</span><span class="p">,</span> <span class="n">null_c</span><span class="p">)</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        <span class="n">v</span>     <span class="o">=</span> <span class="n">v_un</span> <span class="o">+</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">v_c</span> <span class="o">-</span> <span class="n">v_un</span><span class="p">)</span>           <span class="c1"># CFG equation identical to §2.3</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>        <span class="n">z</span>     <span class="o">=</span> <span class="n">z</span> <span class="o">-</span> <span class="n">v</span> <span class="o">*</span> <span class="n">dt</span>                        <span class="c1"># ← FM: first-order Euler ODE step, dz/dt = v</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>    <span class="k">return</span> <span class="n">vae</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+</code></pre></div>
+<p>Four changes over <code>MiniSD</code>:</p>
+<ul>
+<li><strong>Target <span class="arithmatex">\(\epsilon \to v\)</span></strong>: same MSE loss with <span class="arithmatex">\(v = \epsilon - z_0\)</span>.</li>
+<li><strong>Continuous <span class="arithmatex">\(t\)</span> + logit-normal</strong>: dense sampling in the middle, sparse at the endpoints.</li>
+<li><strong>Euler ODE solver</strong>: constant <span class="arithmatex">\(dz/dt = v\)</span> along straight paths; 20 steps approach 50-step DDIM quality and distill well to 1–4 steps.</li>
+<li><strong>From-scratch Transformer backbone</strong>: <code>DiTBlock</code> in §3.1; full dual-stream MMDiT + patchify/unpatchify in §7.</li>
+</ul>
+<h2 id="5-generational-comparison">5. Generational Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Release</th>
+<th>Backbone</th>
+<th>Training Target</th>
+<th>Key Diff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SD 1.4 / 1.5</strong></td>
+<td>2022.08</td>
+<td>U-Net</td>
+<td><span class="arithmatex">\(\epsilon\)</span> (DDPM)</td>
+<td>Open-source LDM (~0.9B)</td>
+</tr>
+<tr>
+<td><strong>SD 2.x</strong></td>
+<td>2022.11</td>
+<td>U-Net</td>
+<td><span class="arithmatex">\(\epsilon\)</span></td>
+<td>Switched to open-source OpenCLIP; same scale</td>
+</tr>
+<tr>
+<td><strong>SDXL</strong></td>
+<td>2023.07</td>
+<td>Scaled-up U-Net + refiner</td>
+<td><span class="arithmatex">\(\epsilon\)</span></td>
+<td>~2.6B; practical ceiling of U-Net lineage</td>
+</tr>
+<tr>
+<td><strong>SD3</strong></td>
+<td>2024.03</td>
+<td><strong>MMDiT</strong> (dual-stream)</td>
+<td><strong>flow matching (<span class="arithmatex">\(v\)</span>)</strong></td>
+<td>New backbone + new target (0.8B–8B)</td>
+</tr>
+<tr>
+<td><strong>FLUX.1</strong></td>
+<td>2024.08</td>
+<td><strong>MMDiT + trailing single-stream blocks</strong></td>
+<td>flow matching (<span class="arithmatex">\(v\)</span>)</td>
+<td>Scaled-up SD3 lineage (~12B)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Refiner</strong> (SDXL): optional second U-Net that runs low-noise refinement on the base model's output latents.</p>
+</blockquote>
+<ul>
+<li><strong>Shared framework</strong>: all five generations reuse the §2 skeleton (MSE regression + iterative sampling + latent space + text conditioning + CFG).</li>
+<li><strong>Backbone evolution</strong>: U-Net (§1) → scaled U-Net → dual-stream MMDiT → MMDiT + trailing single-stream blocks (§3).</li>
+<li><strong>Objective evolution</strong>: <span class="arithmatex">\(\epsilon\)</span> (DDPM) → <span class="arithmatex">\(v\)</span> (flow matching, from SD3 onward, §4).</li>
+<li><strong>Naming</strong>: SD is Stability AI's line (SD1→SD3); FLUX comes from Black Forest Labs (including original LDM authors), sharing the same generation and architectural lineage as SD3.</li>
+</ul>
+<h2 id="6-summary-both-parts-combined">6. Summary (Both Parts Combined)</h2>
+<ul>
+<li><strong>Minimal framework core (Part 1)</strong>: one-step VAEs produce blurry outputs → DDPM breaks generation into <span class="arithmatex">\(T\)</span> denoising steps, DDIM compresses paths; black-box network = <code>BasicDDIM</code>.</li>
+<li><strong>Framework additions (Part 2, §2 &amp; §4)</strong>: VAE latent space (compute) + text conditioning + CFG (adherence); SD3 / FLUX switch target <span class="arithmatex">\(\epsilon \to v\)</span>.</li>
+<li><strong>Backbone evolution (Part 2, §1 &amp; §3)</strong>: U-Net → Transformer (DiT, MMDiT).</li>
+<li><strong>Model mapping (Part 2, §5)</strong>: SD1.x / SD2.x / SDXL = U-Net + <span class="arithmatex">\(\epsilon\)</span>; SD3 / FLUX = MMDiT + <span class="arithmatex">\(v\)</span>.</li>
+</ul>
+<h2 id="7-implementation">7. Implementation</h2>
+<p>Runs end-to-end on MNIST: <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/10_mini_sd_flux.ipynb">10_mini_sd_flux.ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/10_mini_sd_flux.ipynb">colab</a> (~7 min on a single T4 GPU):</p>
+<ul>
+<li><strong>MiniSD (§2)</strong>: <code>BasicDDIM</code> + tiny AE latent + class-label conditioning + CFG (U-Net called directly, internals omitted).</li>
+<li><strong>MiniFLUX (§3 + §4)</strong>: <span class="arithmatex">\(v\)</span>-prediction + from-scratch dual-stream MMDiT (patchify + adaLN-Zero + joint attention).</li>
+</ul>
+<p><strong>Results</strong>:</p>
+<ul>
+<li><strong>MiniSD</strong> (1.14M, 2 min training): 50-step DDIM with CFG <code>w=3</code>; ~80% of digits are legible.</li>
+</ul>
+<p><img src="../assets/10-diffusion-2/fig-17.png" alt="MiniSD MNIST generation results at 50 DDIM steps" style="zoom:50%;" /></p>
+<ul>
+<li><strong>MiniFLUX</strong> (2.45M, 3 min training): 20 Euler steps produce sharp, label-aligned digits, and dropping to 8 steps barely degrades quality (reproducing the few-step advantage of straight paths); overall quality beats MiniSD, though parameter counts are unmatched (2.45M vs. 1.14M), so treat the cross-model comparison as directional only.</li>
+</ul>
+<p><img src="../assets/10-diffusion-2/fig-18.png" alt="MiniFLUX MNIST generation results at 20 Euler steps" style="zoom:50%;" /></p>
+<p><img src="../assets/10-diffusion-2/fig-19.png" alt="MiniFLUX MNIST generation results at 8 Euler steps" style="zoom:60%;" /></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/heading-font.js"></script>
+      
+        <script src="../../javascripts/lang-switch.js"></script>
+      
+        <script src="../../javascripts/katex.js"></script>
+      
+        <script src="../../javascripts/mmv.js"></script>
+      
+        <script src="../../katex/katex.min.js"></script>
+      
+        <script src="../../katex/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>

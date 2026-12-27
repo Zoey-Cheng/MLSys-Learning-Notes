@@ -1,0 +1,3077 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MLSys self-study notes with runnable code">
+      
+      
+      
+        <link rel="canonical" href="https://zoey-cheng.github.io/MLSys-Learning-Notes/en/04_RL/04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html">
+      
+      
+        <link rel="prev" href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">
+      
+      
+        <link rel="next" href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">
+      
+      
+        
+          <link rel="alternate" href="../../04_RL/04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" hreflang="zh">
+        
+          <link rel="alternate" href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>02-Algorithm Evolution: DPO / GRPO / DAPO / OPD - MLSys Self-Study Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../katex/katex.min.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#02-algorithm-evolution-dpo-grpo-dapo-opd" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-header__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLSys Self-Study Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              02-Algorithm Evolution: DPO / GRPO / DAPO / OPD
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../04_RL/04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-nav__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLSys Self-Study Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Transformer Architecture: LLaMA Walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_02_MoE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-MoE Architecture: From Basics to DeepSeek & Qwen3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_03_VLM.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-VLM: From ViT/CLIP to Qwen2-VL & DeepSeek-OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_04_Diffusion%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04-Diffusion (Part 1): From VAE to DDPM & DDIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Parallelism
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Parallelism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Distributed Training Fundamentals: Collectives & Single-GPU Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_01_Pretrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Pre-training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Supervised Fine-Tuning (SFT)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-RL Training Fundamentals: Loop & RLHF-PPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Algorithm Evolution: DPO / GRPO / DAPO / OPD
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Algorithm Evolution: DPO / GRPO / DAPO / OPD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-core-logic-two-axes-for-cutting-overhead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Core Logic: Two Axes for Cutting Overhead
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Core Logic: Two Axes for Cutting Overhead">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-axis-1-change-the-workload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Axis 1: Change the Workload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-axis-2-swap-or-drop-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Axis 2: Swap or Drop Models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-classic-algorithms-as-combinations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Classic Algorithms as Combinations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-dpo-drop-rollout-along-with-rm-and-critic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. DPO: Drop Rollout (Along with RM and Critic)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. DPO: Drop Rollout (Along with RM and Critic)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-design-idea-and-final-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Design Idea and Final Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-shared-starting-point-from-j_0-to-j_textkl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Shared Starting Point: From \(J_0\) to \(J_{\text{KL}}\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-dpo-branch-from-optimal-policy-to-preference-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 DPO Branch: From Optimal Policy to Preference Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-from-scratch-dpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 From-Scratch DPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-trade-offs-and-variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Trade-offs and Variants
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-grpo-rlvr-replace-the-critic-and-rm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. GRPO (+RLVR): Replace the Critic (and RM)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. GRPO (+RLVR): Replace the Critic (and RM)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-starting-from-ppos-four-models-two-replacements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Starting from PPO's Four Models: Two Replacements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-rlvr-optional-rm-verifiable-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 RLVR (Optional): RM → Verifiable Rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-grpo-critic-gae-group-relative-advantage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 GRPO: Critic + GAE → Group-Relative Advantage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-from-scratch-grpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 From-Scratch GRPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-r1-rlvr-grpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 R1: RLVR + GRPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-dapo-long-response-improvements-over-grpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 DAPO: Long-Response Improvements over GRPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-opd-mopd-on-policy-distillation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. OPD / MOPD: On-Policy Distillation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. OPD / MOPD: On-Policy Distillation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-standard-distillation-vs-opd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Standard Distillation vs. OPD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-token-level-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Token-Level Feedback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-two-token-level-losses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Two Token-Level Losses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-mopd-route-teachers-by-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 MOPD: Route Teachers by Prompt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-from-scratch-opd-mopd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 From-Scratch OPD / MOPD
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-code-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Code Implementation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-Train-Infer Coordination: Sync vs. Async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_05_diffusionRL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion RL vs. LLM RL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference Optimization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference Optimization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Inference Fundamentals: Prefill/Decode, Metrics & KV Cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernels & Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Kernels & Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E7%AE%97%E5%AD%90/05_01_CUDA%E5%85%A5%E9%97%A8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-CUDA Kernel Basics (From-Scratch Ops)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ♪ Coding Quick Ref
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ♪ Coding Quick Ref
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_01_%E6%A8%A1%E5%9E%8B.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_02_%E6%8E%A8%E7%90%86.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_03_%E7%AE%97%E5%AD%90CUDA.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-CUDA Kernels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-core-logic-two-axes-for-cutting-overhead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Core Logic: Two Axes for Cutting Overhead
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Core Logic: Two Axes for Cutting Overhead">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-axis-1-change-the-workload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Axis 1: Change the Workload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-axis-2-swap-or-drop-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Axis 2: Swap or Drop Models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-classic-algorithms-as-combinations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Classic Algorithms as Combinations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-dpo-drop-rollout-along-with-rm-and-critic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. DPO: Drop Rollout (Along with RM and Critic)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. DPO: Drop Rollout (Along with RM and Critic)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-design-idea-and-final-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Design Idea and Final Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-shared-starting-point-from-j_0-to-j_textkl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Shared Starting Point: From \(J_0\) to \(J_{\text{KL}}\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-dpo-branch-from-optimal-policy-to-preference-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 DPO Branch: From Optimal Policy to Preference Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-from-scratch-dpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 From-Scratch DPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-trade-offs-and-variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Trade-offs and Variants
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-grpo-rlvr-replace-the-critic-and-rm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. GRPO (+RLVR): Replace the Critic (and RM)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. GRPO (+RLVR): Replace the Critic (and RM)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-starting-from-ppos-four-models-two-replacements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Starting from PPO's Four Models: Two Replacements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-rlvr-optional-rm-verifiable-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 RLVR (Optional): RM → Verifiable Rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-grpo-critic-gae-group-relative-advantage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 GRPO: Critic + GAE → Group-Relative Advantage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-from-scratch-grpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 From-Scratch GRPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-r1-rlvr-grpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 R1: RLVR + GRPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-dapo-long-response-improvements-over-grpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 DAPO: Long-Response Improvements over GRPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-opd-mopd-on-policy-distillation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. OPD / MOPD: On-Policy Distillation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. OPD / MOPD: On-Policy Distillation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-standard-distillation-vs-opd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Standard Distillation vs. OPD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-token-level-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Token-Level Feedback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-two-token-level-losses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Two Token-Level Losses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-mopd-route-teachers-by-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 MOPD: Route Teachers by Prompt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-from-scratch-opd-mopd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 From-Scratch OPD / MOPD
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-code-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Code Implementation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="02-algorithm-evolution-dpo-grpo-dapo-opd">02-Algorithm Evolution: DPO / GRPO / DAPO / OPD</h1>
+<div class="admonition note">
+<p class="admonition-title">English Edition</p>
+<p>Originally written in <a href="../../04_RL/04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html">Chinese</a> to keep learning velocity high, and translated into English with AI assistance (still being polished).</p>
+</div>
+<blockquote>
+<p><strong>TL;DR</strong>: Using PPO as the baseline, subsequent RL algorithms cut overhead along two axes—workload and active models:</p>
+<ul>
+<li><strong>DPO</strong>: drops rollout, RM, and critic, reducing training to offline preference alignment.</li>
+<li><strong>GRPO</strong>: replaces the critic with group-relative statistics, and optionally replaces the RM with RLVR (rules); <strong>DAPO</strong> further drops the ref KL penalty and improves long-response training.</li>
+<li><strong>OPD / MOPD</strong>: on-policy distillation where a frozen teacher replaces the RM, critic, and ref model.</li>
+</ul>
+</blockquote>
+<ul>
+<li><strong>[Quick Ref — From-Scratch Code]</strong>: DPO (§2.4) + GRPO (§3.4; DAPO delta in §3.6) + OPD (§4.5) | <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/12_dpo_grpo_opd.ipynb">ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/12_dpo_grpo_opd.ipynb">Colab</a></li>
+<li><strong>[Interview Focus]</strong>: GRPO + OPD</li>
+</ul>
+<h2 id="overview">Overview</h2>
+<p><a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">Part 01</a> established the RLHF-PPO baseline with its four stages (rollout / reward / advantage / update) and four active models. This note shows how subsequent algorithms trim that overhead:</p>
+<ul>
+<li><strong>§1 Two Axes for Cutting Overhead</strong>: changing the workload (online/offline, on/off-policy) and swapping models (RM / critic / ref)</li>
+<li><strong>§2 DPO</strong>: drops rollout, RM, and critic to train the actor offline on preference pairs</li>
+<li><strong>§3 GRPO (+RLVR / DAPO)</strong>: keeps rollout, replaces the critic with group statistics, and optionally replaces the RM with verifiable rules</li>
+<li><strong>§4 OPD / MOPD</strong>: keeps rollout and uses a frozen teacher for token-level feedback</li>
+<li><strong>§5 Code Verification</strong>: unified toy-scale verification of DPO / GRPO / DAPO / OPD</li>
+</ul>
+<h2 id="1-core-logic-two-axes-for-cutting-overhead">1. Core Logic: Two Axes for Cutting Overhead</h2>
+<p>Relative to an RLHF-PPO step in <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">Part 01</a>, infrastructure cost comes from just two components:</p>
+<ul>
+<li><strong>Workload</strong>: rollout inference plus training forward/backward passes; the training and inference engines share actor weights, requiring weight sync every step.</li>
+<li><strong>Active models</strong>: actor and critic run in training mode (forward/backward), while RM and ref stay frozen (forward only).</li>
+</ul>
+<p><img src="../assets/12-rl-algorithms/fig-11.png" alt="The four-stage PPO workflow and four active models" width="700" /></p>
+<p>Cutting overhead therefore follows two axes: <strong>changing the workload (§1.1)</strong> and <strong>swapping models (§1.2)</strong>. Each algorithm is a point in this 2D space (§1.3).</p>
+<h3 id="11-axis-1-change-the-workload">1.1 Axis 1: Change the Workload</h3>
+<p>The central question is whether to keep rollout, and if so, how stale the data can be.</p>
+<ul>
+<li><strong>Online vs. offline</strong>: whether new data is sampled during training—online includes rollout, while offline uses a fixed pre-collected dataset.</li>
+<li><strong>On-policy vs. off-policy</strong>: which policy produced the data—on-policy uses the current actor, while off-policy uses an older checkpoint or another model.</li>
+<li><strong>Relationship</strong>: offline is always off-policy; online is on-policy by default, though staleness is a continuous knob—<code>ppo-epochs</code> reuse (mild) → async RL (large; see <a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">Part 03</a> §4) → offline (extreme).</li>
+</ul>
+<p>The training goal dictates which regime to choose:</p>
+<table>
+<thead>
+<tr>
+<th>Training Goal</th>
+<th>Target Capability</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alignment</td>
+<td>Matching human style and preferences, without new capabilities</td>
+<td>Offline suffices</td>
+</tr>
+<tr>
+<td>Reasoning</td>
+<td>Learning harder solutions (math / code) that the model must sample itself to reinforce</td>
+<td>Must be online (Part 01 §1.2)</td>
+</tr>
+<tr>
+<td>Capability transfer / merging</td>
+<td>Distilling a strong model into a smaller one, or merging specialists</td>
+<td>Online (§1.2)</td>
+</tr>
+</tbody>
+</table>
+<p>Trade-off: online requires separate training and inference engines; offline eliminates rollout inference but introduces distribution shift (§2.5).</p>
+<p>Offline does not collapse to SFT: preference pairs carry negative feedback to suppress bad responses (SFT has only positive examples), and the loss still derives from the RL objective (§2).</p>
+<h3 id="12-axis-2-swap-or-drop-models">1.2 Axis 2: Swap or Drop Models</h3>
+<p>Checking each of the four model slots from Part 01:</p>
+<ul>
+<li><strong>actor</strong>: the model being trained; cannot be removed.</li>
+<li><strong>ref</strong>: optional KL constraint—kept for alignment, often dropped for reasoning (e.g., DAPO).</li>
+<li><strong>RM / critic</strong>: the only two learned evaluators, and the primary replacement targets:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Replacement</th>
+<th>Definition of "Good"</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RM (human preference)</td>
+<td>Verifiable rules (<strong>RLVR</strong>)</td>
+<td>Passes verification</td>
+<td>Limited to verifiable tasks</td>
+</tr>
+<tr>
+<td>critic</td>
+<td>Group-relative statistics (<strong>GRPO</strong>, etc.)</td>
+<td>Unchanged; swaps baseline only</td>
+<td>Uniform credit/blame across a response</td>
+</tr>
+<tr>
+<td>RM + critic + ref</td>
+<td>Divergence from a teacher (<strong>OPD / MOPD</strong>, On-Policy Distillation)</td>
+<td>Close to the teacher</td>
+<td>Student must cover the teacher's high-probability region</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-classic-algorithms-as-combinations">1.3 Classic Algorithms as Combinations</h3>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Axis 1: Workload</th>
+<th>Axis 2: Model Changes</th>
+<th>Core Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RLHF-PPO (Part 01)</td>
+<td>Online</td>
+<td>Keep all four models</td>
+<td>Full four-model baseline</td>
+</tr>
+<tr>
+<td><strong>DPO</strong> (§2)</td>
+<td>Offline</td>
+<td>Drop RM and critic</td>
+<td>Closed-form optimal policy; train actor directly on preference pairs</td>
+</tr>
+<tr>
+<td><strong>GRPO + model reward</strong> (§3)</td>
+<td>Online</td>
+<td>Keep RM (can be external); critic → group statistics</td>
+<td>Model scoring with group statistics replacing value estimation</td>
+</tr>
+<tr>
+<td><strong>GRPO + RLVR</strong> (§3)</td>
+<td>Online</td>
+<td>RM → verifiable rules; critic → group statistics</td>
+<td>Rule-based scoring + group-relative advantage</td>
+</tr>
+<tr>
+<td>↳ <strong>DAPO</strong> (§3.6)</td>
+<td>Online</td>
+<td>Builds on GRPO; also drops ref (no KL)</td>
+<td>Allow drift from initial policy; improve long-response training</td>
+</tr>
+<tr>
+<td><strong>OPD / MOPD</strong> (§4)</td>
+<td>Online</td>
+<td>RM / ref → teacher; drop critic</td>
+<td>Match the teacher directly on student rollout prefixes</td>
+</tr>
+</tbody>
+</table>
+<p>GRPO itself only replaces the critic; keeping or dropping the RM depends on the reward source. DAPO further drops ref KL, leaving only the actor under rule-based rewards.</p>
+<p>Quick lineage: <strong>preference / reward optimization</strong> (DPO 2023, RLVR + GRPO 2025); <strong>knowledge distillation</strong> (GKD / MiniLLM 2023, post-training OPD 2025, MOPD 2026).</p>
+<p><img src="../assets/12-rl-algorithms/fig-02.png" alt="How DPO, GRPO, and OPD modify PPO" width="800" /></p>
+<h2 id="2-dpo-drop-rollout-along-with-rm-and-critic">2. DPO: Drop Rollout (Along with RM and Critic)</h2>
+<p>If you only need the design and code, skip straight from §2.1 to §2.4; §2.2–2.3 walk through the derivation.</p>
+<h3 id="21-design-idea-and-final-loss">2.1 Design Idea and Final Loss</h3>
+<p>Compared to RLHF-PPO in Part 01, <strong>DPO</strong> (Direct Preference Optimization, 2023) skips training a separate RM and optimizes the actor directly on preference pairs.</p>
+<p><img src="../assets/12-rl-algorithms/fig-03.png" alt="Preference training pipelines for RLHF-PPO vs. DPO" width="760" /></p>
+<p>Writing <span class="arithmatex">\((x, y) = (\text{prompt}, \text{response})\)</span>, here is how the three training setups compare:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SFT</th>
+<th>RLHF-PPO (Part 01)</th>
+<th>DPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data source</td>
+<td>Fixed <span class="arithmatex">\((x,y)\)</span> demos</td>
+<td>Actor samples <span class="arithmatex">\(y\)</span> on <span class="arithmatex">\(x\)</span></td>
+<td>Fixed <span class="arithmatex">\((x,y_{\text{chosen}},y_{\text{rejected}})\)</span> pairs</td>
+</tr>
+<tr>
+<td>§1.1 regime</td>
+<td>Supervised learning</td>
+<td>Online, on-policy</td>
+<td>Offline, off-policy</td>
+</tr>
+<tr>
+<td>Model input</td>
+<td>prompt + response</td>
+<td>prompt (self-sampled response)</td>
+<td>prompt + chosen / rejected</td>
+</tr>
+<tr>
+<td>Response outputs</td>
+<td>Target token logprobs</td>
+<td>logprobs, <span class="arithmatex">\(V\)</span>, RM score</td>
+<td>Summed actor / ref logprobs over the sequence</td>
+</tr>
+<tr>
+<td>Supervision signal</td>
+<td>Token-level GT, positives only</td>
+<td>Sequence scalar reward</td>
+<td>Pair-level GT: chosen wins (<span class="arithmatex">\(z=1\)</span>)</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>Per-token CE</td>
+<td><span class="arithmatex">\(A_t\)</span>-weighted ratio + clip</td>
+<td><span class="arithmatex">\(-\log\sigma(\hat r_{\text{chosen}}-\hat r_{\text{rejected}})\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>DPO shares SFT's forward structure: teacher-forcing on static data, computing loss only on the response segment. The difference is the loss—SFT applies per-token CE, while DPO uses pair-level "chosen wins" supervision derived from the RLHF objective. Dropping rollout eliminates inference, the RM, and the critic—at the cost of exploration, which confines DPO to alignment.</p>
+<p><strong>[Final Loss Formula]</strong></p>
+<p>For a preference pair <span class="arithmatex">\((x,y_{\text{chosen}},y_{\text{rejected}})\)</span>, the actor and frozen ref each run forward passes on both responses, summing natural log-probabilities over the observed response tokens to get four sequence logprobs: <span class="arithmatex">\(\log\pi_\theta(y_{\text{chosen}}\mid x)\)</span>, <span class="arithmatex">\(\log\pi_\theta(y_{\text{rejected}}\mid x)\)</span>, <span class="arithmatex">\(\log\pi_{\text{ref}}(y_{\text{chosen}}\mid x)\)</span>, and <span class="arithmatex">\(\log\pi_{\text{ref}}(y_{\text{rejected}}\mid x)\)</span>.</p>
+<p>Subtracting the rejected actor-vs-ref logprob shift from the chosen one yields the implicit reward margin <span class="arithmatex">\(d\)</span>:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+d
+&amp;=\hat r_{\text{chosen}}-\hat r_{\text{rejected}} \\
+&amp;=\beta\left[
+\left(\log\pi_\theta(y_{\text{chosen}}\mid x)-\log\pi_{\text{ref}}(y_{\text{chosen}}\mid x)\right)
+-
+\left(\log\pi_\theta(y_{\text{rejected}}\mid x)-\log\pi_{\text{ref}}(y_{\text{rejected}}\mid x)\right)
+\right]
+\end{aligned}
+\]</div>
+<p>The <strong>Bradley–Terry (BT) preference model</strong> maps this margin to a win probability via sigmoid: <span class="arithmatex">\(P_\theta(\text{chosen wins})=\sigma(d)=\frac{1}{1+e^{-d}}\)</span>. With pair-level target <span class="arithmatex">\(z=1\)</span>, binary cross-entropy (CE) drops the <span class="arithmatex">\((1-z)\)</span> term:</p>
+<div class="arithmatex">\[
+\mathcal L_{\text{DPO}}
+\;=\;-\left[z\log P_\theta+(1-z)\log(1-P_\theta)\right]
+\xrightarrow{\,z=1\,}
+\boxed{
+\mathcal L_{\text{DPO}}=-\log\sigma(d)
+}
+\]</div>
+<p>Minimizing the loss monotonically pushes <span class="arithmatex">\(d\)</span> upward (<span class="arithmatex">\(\frac{\partial\mathcal L_{\text{DPO}}}{\partial d}=\sigma(d)-1&lt;0\)</span>). Gradients backpropagate through response token logprobs into the shared actor weights while ref stays frozen; the batch loss is the mean across pairs.</p>
+<p><img src="../assets/12-rl-algorithms/fig-12.png" alt="How a preference pair produces the DPO loss" width="860" /></p>
+<h3 id="22-shared-starting-point-from-j_0-to-j_textkl">2.2 Shared Starting Point: From <span class="arithmatex">\(J_0\)</span> to <span class="arithmatex">\(J_{\text{KL}}\)</span></h3>
+<p>Reusing the sequence-level objective from Part 01 §3.1—maximize expected RM score with a KL penalty against the frozen ref model:</p>
+<div class="arithmatex">\[
+\max_\theta J_0(\theta),\qquad
+J_0(\theta)
+=\mathbb E_{x,\,y\sim\pi_\theta}
+\big[r_{\text{RM}}(x,y)\big]
+\]</div>
+<div class="arithmatex">\[
+\max_\theta J_{\text{KL}}(\theta),\qquad
+J_{\text{KL}}(\theta)
+=J_0(\theta)
+-\beta\,\mathbb E_x
+D_{\mathrm{KL}}\!\left(
+\pi_\theta(\cdot\mid x)
+\|
+\pi_{\text{ref}}(\cdot\mid x)
+\right)
+\]</div>
+<p>PPO and DPO diverge here: PPO uses rollouts for Monte Carlo estimation of <span class="arithmatex">\(\nabla_\theta J_{\text{KL}}\)</span>, plus critic + GAE for <span class="arithmatex">\(A_t\)</span>. DPO solves the maximization condition of <span class="arithmatex">\(J_{\text{KL}}\)</span> directly in closed form (§2.3), dropping rollout, RM, and critic to leave only the trainable actor and frozen ref.</p>
+<h3 id="23-dpo-branch-from-optimal-policy-to-preference-loss">2.3 DPO Branch: From Optimal Policy to Preference Loss</h3>
+<p>Write the abstract sequence reward as <span class="arithmatex">\(r(x,y)\)</span>. The derivation takes three steps: <strong>optimal policy <span class="arithmatex">\(\rightarrow\)</span> invert for reward and cancel <span class="arithmatex">\(Z(x)\)</span> <span class="arithmatex">\(\rightarrow\)</span> plug into BT loss</strong>.</p>
+<p><strong>[Step 1: Closed-form optimal policy]</strong></p>
+<p>Maximizing <span class="arithmatex">\(J_{\text{KL}}\)</span> from §2.2 over the policy distribution yields the optimal policy <span class="arithmatex">\(\pi^*\)</span>:</p>
+<div class="arithmatex">\[
+\underbrace{\pi^*(y\mid x)}_{\text{optimal prob}}
+=
+\underbrace{\pi_{\text{ref}}(y\mid x)}_{\text{ref base prob}}
+\times
+\underbrace{e^{r(x,y)/\beta}}_{\text{reward adjustment}}
+\times
+\underbrace{\frac{1}{Z(x)}}_{\text{depends only on }x}
+\]</div>
+<p>Intuitively, <span class="arithmatex">\(\pi^*\)</span> starts from the ref distribution and reweights each response by <span class="arithmatex">\(e^{r(x,y)/\beta}\)</span> (larger <span class="arithmatex">\(\beta\)</span> yields weaker adjustment). The partition term <span class="arithmatex">\(1/Z(x)\)</span> depends only on prompt <span class="arithmatex">\(x\)</span> and cancels out in the next step, so it never needs to be computed.</p>
+<details>
+<summary><strong>Full derivation: where does this closed form come from?</strong></summary>
+<p>Fix prompt <span class="arithmatex">\(x\)</span> and enumerate all complete responses <span class="arithmatex">\(y_i\)</span>. Let <span class="arithmatex">\(p_i=\pi(y_i\mid x)\)</span> be the policy distribution to optimize, with fixed reference probabilities <span class="arithmatex">\(q_i=\pi_{\text{ref}}(y_i\mid x)\)</span>, fixed rewards <span class="arithmatex">\(r_i=r(x,y_i)\)</span>, and optimal distribution <span class="arithmatex">\(p_i^*\)</span>. The single-prompt objective is:</p>
+<div class="arithmatex">\[
+J_x(p)
+=\sum_i p_i r_i
+-\beta\sum_i p_i\log\frac{p_i}{q_i},
+\qquad
+\sum_i p_i=1
+\]</div>
+<p>Pick any two responses and shift a small probability mass <span class="arithmatex">\(\epsilon\)</span> from <span class="arithmatex">\(y_j\)</span> to <span class="arithmatex">\(y_i\)</span> (<span class="arithmatex">\(p_i'=p_i+\epsilon,\; p_j'=p_j-\epsilon\)</span>), preserving total probability 1. Define the partial derivative:</p>
+<div class="arithmatex">\[
+g_i
+=\frac{\partial J_x}{\partial p_i}
+=r_i-\beta\left(\log\frac{p_i}{q_i}+1\right)
+\]</div>
+<p>The net gain from this shift is <span class="arithmatex">\(\Delta J_x\approx\epsilon(g_i-g_j)\)</span>. At the optimum <span class="arithmatex">\(p^*\)</span>, no shift can increase <span class="arithmatex">\(J_x\)</span>, so for all <span class="arithmatex">\(i,j\)</span>:</p>
+<div class="arithmatex">\[
+\underbrace{g_i(p^*)-g_j(p^*)}_{\text{derivative along shift}}
+=0
+\quad\Longrightarrow\quad
+g_1(p^*)=g_2(p^*)=\cdots=C(x)
+\]</div>
+<p>Here <span class="arithmatex">\(C(x)\)</span> depends only on <span class="arithmatex">\(x\)</span>. Substituting <span class="arithmatex">\(g_i\)</span> back and solving for <span class="arithmatex">\(p_i^*\)</span>:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+r_i-\beta\left(\log\frac{p_i^*}{q_i}+1\right)=C(x)
+&amp;\iff
+\log\frac{p_i^*}{q_i}
+=\frac{r_i}{\beta}-\frac{C(x)}{\beta}-1 \\
+&amp;\iff
+p_i^*
+=q_i e^{r_i/\beta}e^{-C(x)/\beta-1}
+\end{aligned}
+\]</div>
+<p>Applying <span class="arithmatex">\(\sum_i p_i^*=1\)</span> gives the normalization constant <span class="arithmatex">\(Z(x)\)</span>:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+1
+&amp;=e^{-C(x)/\beta-1}\sum_i q_i e^{r_i/\beta} \\
+Z(x)
+&amp;\equiv \sum_i q_i e^{r_i/\beta}
+=e^{C(x)/\beta+1} \\
+e^{-C(x)/\beta-1}
+&amp;=\frac{1}{Z(x)}
+\end{aligned}
+\]</div>
+<p>Substituting back into <span class="arithmatex">\(p_i^*\)</span> and restoring the original notation gives:</p>
+<div class="arithmatex">\[
+\pi^*(y\mid x)
+=\frac{1}{Z(x)}
+\pi_{\text{ref}}(y\mid x)e^{r(x,y)/\beta}
+\]</div>
+</details>
+<p><strong>[Step 2: Invert for reward and cancel <span class="arithmatex">\(Z(x)\)</span>]</strong></p>
+<p>Taking the log of Step 1 and rearranging:</p>
+<div class="arithmatex">\[
+r(x,y)=\beta\log\frac{\pi^*(y\mid x)}
+{\pi_{\text{ref}}(y\mid x)}+\beta\log Z(x)
+\]</div>
+<p>Both responses in <span class="arithmatex">\((x,y_{\text{chosen}},y_{\text{rejected}})\)</span> share the same prompt <span class="arithmatex">\(x\)</span>, so subtracting cancels <span class="arithmatex">\(\beta\log Z(x)\)</span>:</p>
+<div class="arithmatex">\[
+\boxed{
+r_{\text{chosen}}-r_{\text{rejected}}
+=\beta\left[
+\log\frac{\pi^*(y_{\text{chosen}}\mid x)}
+{\pi_{\text{ref}}(y_{\text{chosen}}\mid x)}
+-\log\frac{\pi^*(y_{\text{rejected}}\mid x)}
+{\pi_{\text{ref}}(y_{\text{rejected}}\mid x)}
+\right]
+}
+\]</div>
+<p>During training, replace <span class="arithmatex">\(\pi^*\)</span> with <span class="arithmatex">\(\pi_\theta\)</span> and define the <strong>implicit reward</strong> <span class="arithmatex">\(\hat r_\theta(x,y)=\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}\)</span>. Optimization acts directly on the difference:</p>
+<div class="arithmatex">\[
+\hat r_{\text{chosen}}-\hat r_{\text{rejected}}
+=\beta\left[
+\underbrace{\log\pi_\theta(y_{\text{chosen}}\mid x)-\log\pi_\theta(y_{\text{rejected}}\mid x)}
+_{\text{actor relative preference on the pair}}
+-
+\underbrace{\left(
+\log\pi_{\text{ref}}(y_{\text{chosen}}\mid x)-\log\pi_{\text{ref}}(y_{\text{rejected}}\mid x)
+\right)}_{\text{ref relative preference on the pair}}
+\right]
+\]</div>
+<p><strong>[Step 3: Plug into the BT preference loss]</strong></p>
+<p>Minimizing <span class="arithmatex">\(-d\)</span> directly fails: its constant gradient of <span class="arithmatex">\(-1\)</span> drives the margin to infinity and has no probabilistic interpretation. Just as in Part 01 §4.1 RM training, the <strong>BT preference model</strong> replaces the explicit margin <span class="arithmatex">\(r_w-r_l\)</span> with the implicit margin <span class="arithmatex">\(d=\hat r_{\text{chosen}}-\hat r_{\text{rejected}}\)</span> and plugs it into binary CE to obtain the single-pair DPO loss:</p>
+<div class="arithmatex">\[
+\mathcal{L}_{\text{DPO}}
+=-\log P_\theta(\text{chosen wins}\mid x,y_{\text{chosen}},y_{\text{rejected}})
+=-\log\sigma\!\left(
+\underbrace{\beta\log\frac{\pi_\theta(y_{\text{chosen}}\mid x)}
+{\pi_{\text{ref}}(y_{\text{chosen}}\mid x)}}_{\hat r_{\text{chosen}}}
+-
+\underbrace{\beta\log\frac{\pi_\theta(y_{\text{rejected}}\mid x)}
+{\pi_{\text{ref}}(y_{\text{rejected}}\mid x)}}_{\hat r_{\text{rejected}}}
+\right)
+\]</div>
+<p>The outer <span class="arithmatex">\(-\log\)</span> is pair-level binary CE; training averages this loss over each batch.</p>
+<h3 id="24-from-scratch-dpo">2.4 From-Scratch DPO</h3>
+<p>Compared to Part 01 §4.3, only the trainable actor and frozen ref remain; the code reuses the <code>Actor</code> class and <code>sft_logprob</code> from Part 01. <code>dpo_loss</code> is frequently asked in coding interviews; for <code>dpo_step</code>, understanding the overall flow is enough.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">dpo_loss</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">logp_chosen</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">logp_rejected</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">ref_logp_chosen</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">ref_logp_rejected</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">):</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="sd">    DPO loss (§2.3): RM BT loss + implicit reward r̂ = β·log(π/ref)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    - logp_chosen / logp_rejected: actor sequence logprobs for both responses, shape (B,)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    - ref_logp_chosen / ref_logp_rejected: ref sequence logprobs, shape (B,)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    - beta: implicit reward temperature (same β as the KL penalty in Part 01 §3.2)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="sd">    - scalar loss; mean margin = r̂_chosen − r̂_rejected (monitoring metric)</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="sd">    """</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">r_chosen</span> <span class="o">=</span> <span class="n">beta</span> <span class="o">*</span> <span class="p">(</span><span class="n">logp_chosen</span> <span class="o">-</span> <span class="n">ref_logp_chosen</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">r_rejected</span> <span class="o">=</span> <span class="n">beta</span> <span class="o">*</span> <span class="p">(</span><span class="n">logp_rejected</span> <span class="o">-</span> <span class="n">ref_logp_rejected</span><span class="p">)</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">margin</span> <span class="o">=</span> <span class="n">r_chosen</span> <span class="o">-</span> <span class="n">r_rejected</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">F</span><span class="o">.</span><span class="n">logsigmoid</span><span class="p">(</span><span class="n">margin</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>             <span class="c1"># -log σ(r̂_chosen - r̂_rejected)</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="k">return</span> <span class="n">loss</span><span class="p">,</span> <span class="n">margin</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">seq_logprob</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">mask</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""Sequence logprob: sum Part 01 sft_logprob over valid response tokens."""</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">sft_logprob</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>       <span class="c1"># (B,)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">dpo_step</span><span class="p">(</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">ids_chosen</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">mask_chosen</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">ids_rejected</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">mask_rejected</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">p_len</span><span class="p">,</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">):</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="sd">    One DPO step: 4 teacher-forcing forwards + 1 backward; no generation or sampling.</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="sd">    Args:</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="sd">    - ids_chosen / ids_rejected: prompt + response token IDs, shape (B, T)</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="sd">    - mask_chosen / mask_rejected: valid response token mask, shape (B, T_resp)</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="sd">    - p_len: prompt length</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="sd">    """</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">logp_chosen</span> <span class="o">=</span> <span class="n">seq_logprob</span><span class="p">(</span><span class="n">actor</span><span class="p">,</span> <span class="n">ids_chosen</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">mask_chosen</span><span class="p">)</span>  <span class="c1"># requires grad</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">logp_rejected</span> <span class="o">=</span> <span class="n">seq_logprob</span><span class="p">(</span><span class="n">actor</span><span class="p">,</span> <span class="n">ids_rejected</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">mask_rejected</span><span class="p">)</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>                                         <span class="c1"># ref frozen, forward only</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="n">ref_chosen</span> <span class="o">=</span> <span class="n">seq_logprob</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">ids_chosen</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">mask_chosen</span><span class="p">)</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="n">ref_rejected</span> <span class="o">=</span> <span class="n">seq_logprob</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">ids_rejected</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">mask_rejected</span><span class="p">)</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="n">loss</span><span class="p">,</span> <span class="n">margin</span> <span class="o">=</span> <span class="n">dpo_loss</span><span class="p">(</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="n">logp_chosen</span><span class="p">,</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="n">logp_rejected</span><span class="p">,</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        <span class="n">ref_chosen</span><span class="p">,</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        <span class="n">ref_rejected</span><span class="p">,</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="p">)</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    <span class="k">return</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">margin</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>                             <span class="c1"># margin should rise during training</span>
+</code></pre></div>
+<p>Compared to <code>ppo_step</code> in Part 01:
+- No rollout stage, no four-model no-grad forward, and no experience buffer—training reads the static dataset directly.
+- Memory drops to one trainable model + one frozen model (~126 GB at 7B vs. ~250 GB in Part 01 §5.1), with no inference engine or weight sync.
+- <span class="arithmatex">\(\beta\)</span> plays two roles at once: the KL coefficient in the derivation equals the implicit reward temperature in the loss.</p>
+<h3 id="25-trade-offs-and-variants">2.5 Trade-offs and Variants</h3>
+<p>Two main limitations:
+- <strong>Distribution shift</strong>: preference pairs stay fixed while the actor updates without resampling, leaving out-of-dataset generations unsupervised.
+- <strong>Unconstrained absolute probabilities</strong>: BT loss only widens the margin, so both chosen and rejected logprobs can drop together as long as rejected drops faster.</p>
+<p>DPO therefore fits style/safety alignment, whereas reasoning exploration still requires on-policy RL. Common variants each modify one piece:</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>What Changes</th>
+<th>Primary Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IPO</td>
+<td>BT loss → squared regression to a fixed margin</td>
+<td>Prevent unbounded margin growth</td>
+</tr>
+<tr>
+<td>KTO</td>
+<td>Pairs → single-response good/bad labels</td>
+<td>Lower annotation cost</td>
+</tr>
+<tr>
+<td>SimPO</td>
+<td>Drop ref; use length-normalized actor logprob + fixed margin</td>
+<td>Eliminate the frozen ref model</td>
+</tr>
+<tr>
+<td>ORPO</td>
+<td>Fold preference loss into SFT</td>
+<td>Drop ref and the separate alignment stage</td>
+</tr>
+<tr>
+<td>Online / Iterative DPO</td>
+<td>Resample and relabel with the current actor</td>
+<td>Mitigate distribution shift (reintroduces generation)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-grpo-rlvr-replace-the-critic-and-rm">3. GRPO (+RLVR): Replace the Critic (and RM)</h2>
+<p>Keeping online exploration requires keeping rollout, which points to Axis 2 (§1.2): <strong>keep rollout, cut active models</strong>. <strong>GRPO</strong> (Group Relative Policy Optimization) replaces the critic with group-relative statistics, optional <strong>RLVR</strong> replaces the RM with rules, and <strong>DAPO</strong> further drops the ref KL penalty (§3.6).</p>
+<blockquote>
+<p>DeepSeek-R1 pairs GRPO with RLVR, so both are covered together; GRPO itself remains compatible with an RM. If you only need the formula and code, skip from §3.1 to §3.4.</p>
+</blockquote>
+<h3 id="31-starting-from-ppos-four-models-two-replacements">3.1 Starting from PPO's Four Models: Two Replacements</h3>
+<p>Comparing against the four-model table in Part 01 §4.2:</p>
+<table>
+<thead>
+<tr>
+<th>PPO Component</th>
+<th>Original Role</th>
+<th>Change</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>actor</strong></td>
+<td>Rollout, policy update</td>
+<td>Sample <span class="arithmatex">\(G\)</span> responses per prompt</td>
+<td>✅ Trainable</td>
+</tr>
+<tr>
+<td><strong>RM</strong></td>
+<td>Score responses</td>
+<td>Optional RLVR → verifiable rules</td>
+<td>Kept by default; dropped with RLVR</td>
+</tr>
+<tr>
+<td><strong>critic</strong></td>
+<td>Estimate <span class="arithmatex">\(V(s_t)\)</span> for GAE</td>
+<td>GRPO → group statistics</td>
+<td>❌ Dropped</td>
+</tr>
+<tr>
+<td><strong>ref</strong></td>
+<td>KL anchor</td>
+<td>Kept in vanilla GRPO; dropped in DAPO (§3.6)</td>
+<td>❄️ Frozen (vanilla)</td>
+</tr>
+</tbody>
+</table>
+<p>A step still has four stages:
+- <strong>rollout (kept)</strong>: actor samples <span class="arithmatex">\(G\)</span> responses <span class="arithmatex">\(y_i\)</span> per prompt <span class="arithmatex">\(x\)</span> (single → group sampling).
+- <strong>reward (optional swap)</strong>: RM (or a verifier under RLVR, §3.2) scores <span class="arithmatex">\(R_i=R(x,y_i)\)</span>.
+- <strong>advantage (swapped)</strong>: group standardization yields sequence-level <span class="arithmatex">\(A_i\)</span>, replacing token-level <span class="arithmatex">\(A_t\)</span> from critic + GAE (§3.3).
+- <strong>update (kept)</strong>: <span class="arithmatex">\(A_i\)</span> enters ratio + clip to update the actor; KL moves into the loss directly (§3.4).</p>
+<p>The objective stays <span class="arithmatex">\(J_{\text{KL}}=J_0-\beta\,\text{KL}\)</span> (Part 01 §3.1), split cleanly in two: the <span class="arithmatex">\(J_0\)</span> half flows through <span class="arithmatex">\(R_i \to A_i \to \text{ratio + clip}\)</span>, while the KL half stays out of advantage and enters the loss separately.</p>
+<h3 id="32-rlvr-optional-rm-verifiable-rules">3.2 RLVR (Optional): RM → Verifiable Rules</h3>
+<p><strong>RLVR</strong> (Reinforcement Learning with Verifiable Rewards) replaces the RM with a programmatic <strong>verifier</strong> on checkable tasks such as math and code:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Verifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Math</td>
+<td>Extract final answer and compare against ground truth</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>Run unit tests and check pass/fail</td>
+</tr>
+</tbody>
+</table>
+<p>For math, each response receives a sequence-level scalar reward (same interface as <span class="arithmatex">\(r_{\text{RM}}\)</span> in Part 01, without KL):</p>
+<div class="arithmatex">\[
+R_i=R_{\text{accuracy}}(x,y_i)+\alpha R_{\text{format}}(y_i)
+\]</div>
+<ul>
+<li><strong>accuracy</strong>: 1 if correct, 0 otherwise; <strong>format</strong>: optional format check (<span class="arithmatex">\(\alpha=0\)</span> when unused).</li>
+</ul>
+<p><strong>RLVR defines the reward source, while GRPO defines the update rule</strong>, so the two decouple cleanly. General tasks without programmatic checks still use an RM (e.g., R1's all-scenario stage in §3.5).</p>
+<h3 id="33-grpo-critic-gae-group-relative-advantage">3.3 GRPO: Critic + GAE → Group-Relative Advantage</h3>
+<blockquote>
+<p>Skip to §3.4 if you do not need the derivation details.</p>
+</blockquote>
+<p>Reusing the Part 01 §3.1 objective <span class="arithmatex">\(J_{\text{KL}}=\mathbb E_{x,\,y\sim\pi_\theta}[R_{\text{KL}}]\)</span> and its policy-gradient expansion:</p>
+<div class="arithmatex">\[
+R_{\text{KL}}(x,y)
+=\underbrace{r_{\text{RM}}(x,y)}_{\text{score of }J_0}
+\underbrace{-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}}_{\text{KL sample term}}
+\]</div>
+<div class="arithmatex">\[
+\nabla_\theta J_{\text{KL}}
+=\mathbb E\left[
+R_{\text{KL}}\,
+\underbrace{\nabla_\theta\log\pi_\theta(y\mid x)}_{\text{seq logprob grad}}
+\right]
+=\mathbb E\left[
+R_{\text{KL}}\,
+\underbrace{\sum_t\nabla_\theta\log\pi_\theta(y_t\mid x,y_{&lt;t})}_{\text{sum of token logprob grads}}
+\right]
+\]</div>
+<p>The logprob expands to tokens, while the weight <span class="arithmatex">\(R_{\text{KL}}\)</span> stays sequence-level. PPO adds a critic to estimate <span class="arithmatex">\(V(s_t)\)</span> and uses GAE to produce token-level <span class="arithmatex">\(A_t\)</span> (Part 01 §3.2–3.4). GRPO keeps one shared weight per response, drops the critic, and builds sequence-level <span class="arithmatex">\(A_i\)</span> from group statistics:</p>
+<p><strong>[Group-standardized advantage]</strong></p>
+<p>Sample <span class="arithmatex">\(G\)</span> responses for the same prompt to get rewards <span class="arithmatex">\(R_i\)</span>, subtract the group mean <span class="arithmatex">\(\bar R\)</span>, and divide by the group standard deviation <span class="arithmatex">\(\sigma_R\)</span> (<span class="arithmatex">\(\varepsilon\)</span> prevents division by zero):</p>
+<div class="arithmatex">\[
+A_i=\frac{R_i-\bar R}{\sigma_R+\varepsilon},
+\qquad
+\bar R=\frac1G\sum_{j=1}^{G}R_j,
+\quad
+\sigma_R=\sqrt{\frac1G\sum_{j=1}^{G}(R_j-\bar R)^2}
+\]</div>
+<ul>
+<li>Above-average responses get <span class="arithmatex">\(A_i&gt;0\)</span> and below-average get <span class="arithmatex">\(A_i&lt;0\)</span>; <span class="arithmatex">\(\sigma_R\)</span> normalizes scale within the group, and every token in response <span class="arithmatex">\(i\)</span> shares <span class="arithmatex">\(A_i\)</span>.</li>
+</ul>
+<p><img src="../assets/12-rl-algorithms/fig-06.png" alt="PPO estimates per-token advantage vs. GRPO compares responses within a group" width="800" /></p>
+<p><strong>[Ratio + clip and k3 KL penalty]</strong></p>
+<ul>
+<li><strong>Ratio + clip</strong> (from Part 01 §3.5): when reusing a rollout batch across updates, define <span class="arithmatex">\(\rho_{i,t}=\frac{\pi_\theta(y_{i,t}\mid x_i,y_{i,&lt;t})}{\pi_{\text{old}}(y_{i,t}\mid x_i,y_{i,&lt;t})}=\exp(\text{new\_logp}_{i,t}-\text{old\_logp}_{i,t})\)</span>. Swap PPO's token-level <span class="arithmatex">\(A_{i,t}\)</span> for sequence-level <span class="arithmatex">\(A_i\)</span> in <span class="arithmatex">\(\min(\rho_{i,t}A_i,\,\operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)A_i)\)</span>, capping the update incentive at the upper bound for <span class="arithmatex">\(A_i&gt;0\)</span> and lower bound for <span class="arithmatex">\(A_i&lt;0\)</span> (not a hard probability clamp).</li>
+<li><strong>Separate KL term (k1 → k3)</strong>: because <span class="arithmatex">\(A_i\)</span> excludes KL, GRPO adds a per-token KL penalty directly to the loss. Instead of Part 01 PPO's <span class="arithmatex">\(\text{k1}_{i,t}=\log\pi_{\theta,i,t}-\log\pi_{\text{ref},i,t}\)</span>, GRPO uses <strong>k3</strong> with <span class="arithmatex">\(r_{i,t}=\pi_{\text{ref},i,t}/\pi_{\theta,i,t}\)</span>:</li>
+</ul>
+<div class="arithmatex">\[
+\mathbb D^{\text{KL}}_{i,t}
+=\underbrace{-\log r_{i,t}}_{\text{k1}}
++\underbrace{(r_{i,t}-1)}_{\text{correction}}
+=r_{i,t}-1-\log r_{i,t}
+\ge 0
+\]</div>
+<p>Adding <span class="arithmatex">\(r_{i,t}-1\)</span> (notation from Schulman's <em>Approximating KL Divergence</em>) guarantees <strong>unbiased expectation</strong> under current-actor samples since the correction has zero mean, ensures <strong>per-sample non-negativity</strong> for safe use as a loss penalty, and <strong>typically lowers variance near ref</strong> by canceling k1's first-order fluctuation.</p>
+<h3 id="34-from-scratch-grpo">3.4 From-Scratch GRPO</h3>
+<p>Combining §3.2–3.3 gives the full GRPO loss:</p>
+<div class="arithmatex">\[
+\mathcal{L}_{\text{GRPO}}
+=-\frac1G\sum_{i=1}^{G}\frac1{|y_i|}
+\sum_{t=1}^{|y_i|}
+\left[
+\min\left(
+\rho_{i,t}A_i,\,
+\operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)A_i
+\right)
+-\beta\mathbb D^{\text{KL}}_{i,t}
+\right]
+\]</div>
+<p><img src="../assets/12-rl-algorithms/fig-05.png" alt="Combining sequence-level advantage with token-level ratio and KL" width="860" /></p>
+<p>Implementation details:
+- <strong>Policy term</strong>: sequence-level <span class="arithmatex">\(A_i\)</span> broadcasts across all tokens in response <span class="arithmatex">\(i\)</span> and multiplies token-level <span class="arithmatex">\(\rho_{i,t}\)</span> (<span class="arithmatex">\(\pi_{\text{old}}\)</span> stays constant during batch reuse).
+- <strong>KL term</strong>: per-token k3 penalty <span class="arithmatex">\(\mathbb D^{\text{KL}}_{i,t}=e^{u_{i,t}}-u_{i,t}-1\)</span>, where <span class="arithmatex">\(u_{i,t}=\log\pi_{\text{ref}}-\log\pi_\theta\)</span>.
+- <strong>Two-level averaging</strong>: dividing by <span class="arithmatex">\(|y_i|\)</span> then <span class="arithmatex">\(G\)</span> weights responses equally rather than tokens (diluting long responses; fixed in §3.6).
+- <strong>Hyperparameters</strong>: <span class="arithmatex">\(\epsilon\)</span> is the clip radius, <span class="arithmatex">\(\beta\)</span> is the KL weight, and <span class="arithmatex">\(\varepsilon\)</span> only prevents division by zero.</p>
+<p><strong>[Three pure functions]</strong></p>
+<p>Tensors keep the group dimension explicit (<span class="arithmatex">\(B\)</span> = prompt batch size, <span class="arithmatex">\(G\)</span> = rollouts per prompt): <code>grpo_advantage</code> computes <span class="arithmatex">\(A_i\)</span>, <code>grpo_kl</code> computes <span class="arithmatex">\(\mathbb D^{\text{KL}}_{i,t}\)</span>, and <code>grpo_loss</code> assembles the objective.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">grpo_advantage</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">std_eps</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="sd">    Group standardization for sequence-level advantage (§3.3).</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="sd">    Args:</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="sd">    - R: rewards for G responses per prompt, shape (B, G)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="sd">    - std_eps: small constant for numerical stability (ε in §3.4, not clip ϵ)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="sd">    - A: one advantage per response, shape (B, G)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="sd">    """</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">mean</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>                    <span class="c1"># (B, 1) group mean as baseline</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">std</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">unbiased</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>      <span class="c1"># (B, 1) group std</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">std</span> <span class="o">+</span> <span class="n">std_eps</span><span class="p">)</span>                   <span class="c1"># normalize independently per prompt</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">grpo_kl</span><span class="p">(</span><span class="n">logp</span><span class="p">,</span> <span class="n">ref_logp</span><span class="p">):</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="sd">    k3 KL estimator (§3.3): always &gt;= 0 per token, usable directly as a loss penalty.</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="sd">    Args:</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="sd">    - logp: current actor token logprobs, shape (B, G, T_resp)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="sd">    - ref_logp: ref token logprobs, shape (B, G, T_resp)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="sd">    - per-token D^KL, shape (B, G, T_resp)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="sd">    """</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">u</span> <span class="o">=</span> <span class="n">ref_logp</span> <span class="o">-</span> <span class="n">logp</span>        <span class="c1"># u = -k1; ref first so exp(u) = π_ref / π_θ</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="k">return</span> <span class="n">u</span><span class="o">.</span><span class="n">exp</span><span class="p">()</span> <span class="o">-</span> <span class="n">u</span> <span class="o">-</span> <span class="mi">1</span>     <span class="c1"># k3 = k1 + (e^u - 1); zero-mean correction preserves expectation</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">grpo_loss</span><span class="p">(</span><span class="n">new_logp</span><span class="p">,</span> <span class="n">old_logp</span><span class="p">,</span> <span class="n">ref_logp</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.04</span><span class="p">):</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="sd">    GRPO actor loss (§3.4).</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="sd">    Args:</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="sd">    - new_logp: current actor token logprobs (only tensor with grad), shape (B, G, T_resp)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="sd">    - old_logp: rollout policy token logprobs (constant), shape (B, G, T_resp)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="sd">    - ref_logp: ref token logprobs (constant), shape (B, G, T_resp)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="sd">    - A: output of grpo_advantage, shape (B, G)</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="sd">    - mask: 1 = valid token, 0 = pad, shape (B, G, T_resp)</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="sd">    - eps: clip radius ϵ; beta: KL coefficient β</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="sd">    - scalar actor loss</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="sd">    """</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">ratio</span> <span class="o">=</span> <span class="p">(</span><span class="n">new_logp</span> <span class="o">-</span> <span class="n">old_logp</span><span class="p">)</span><span class="o">.</span><span class="n">exp</span><span class="p">()</span>             <span class="c1"># ρ_{i,t} from logprob diff</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="n">A</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>                             <span class="c1"># (B,G) -&gt; (B,G,1), broadcast along seq</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="n">surr1</span> <span class="o">=</span> <span class="n">ratio</span> <span class="o">*</span> <span class="n">A</span>                               <span class="c1"># unclipped</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="n">surr2</span> <span class="o">=</span> <span class="n">ratio</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">eps</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">eps</span><span class="p">)</span> <span class="o">*</span> <span class="n">A</span>       <span class="c1"># clipped to [1-ϵ, 1+ϵ]</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="n">surrogate</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">surr1</span><span class="p">,</span> <span class="n">surr2</span><span class="p">)</span>             <span class="c1"># cap upper bound if A&gt;0, lower if A&lt;0</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="n">kl</span> <span class="o">=</span> <span class="n">grpo_kl</span><span class="p">(</span><span class="n">new_logp</span><span class="p">,</span> <span class="n">ref_logp</span><span class="p">)</span>                <span class="c1"># k3, &gt;= 0 per token</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="n">token_loss</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">surrogate</span> <span class="o">-</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">kl</span><span class="p">)</span>           <span class="c1"># negate to turn max objective into min loss</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="n">lengths</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>             <span class="c1"># (B, G) valid length |y_i| per sequence</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    <span class="n">per_seq</span> <span class="o">=</span> <span class="p">(</span><span class="n">token_loss</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">lengths</span> <span class="c1"># average by 1/|y_i| first, ignoring pad</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="k">return</span> <span class="n">per_seq</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>                           <span class="c1"># then average across G and B</span>
+</code></pre></div>
+<p><strong>[Full training step]</strong></p>
+<p>Compared to <code>ppo_step</code> in Part 01: each prompt samples <span class="arithmatex">\(G\)</span> responses, and <code>grpo_advantage</code> replaces critic + GAE. <code>reward_fn</code> accepts an RM, external service, or rule verifier (shown with rules below; swapping in an RM leaves advantage and loss untouched).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">response_mask</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">):</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""EOS mask extracted from Part 01 §4.3 ppo_step: 1 up to first EOS (inclusive), 0 after."""</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">eos</span> <span class="o">=</span> <span class="p">(</span><span class="n">ids</span><span class="p">[:,</span> <span class="n">p_len</span><span class="p">:]</span> <span class="o">==</span> <span class="n">EOS</span><span class="p">)</span><span class="o">.</span><span class="n">long</span><span class="p">()</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">eos</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">eos</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>                            <span class="c1"># (B, T_resp)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">grpo_step</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">reward_fn</span><span class="p">,</span> <span class="n">G</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">n_new</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">update_epochs</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.04</span><span class="p">):</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="sd">    One GRPO step (§3.4): sample G per prompt -&gt; score -&gt; group normalize -&gt; ratio + clip.</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="sd">    Args:</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="sd">    - prompt: batch of prompts, shape (B, p_len)</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="sd">    - reward_fn: scorer taking (ids, p_len, mask) and returning one scalar per response</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="sd">    - G: responses sampled per prompt; update_epochs: reuse count per rollout batch</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="sd">    - scalar loss; mean reward for this step (monitoring metric)</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="sd">    """</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    <span class="n">B</span><span class="p">,</span> <span class="n">p_len</span> <span class="o">=</span> <span class="n">prompt</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    <span class="c1"># 1) rollout: repeat each prompt G times and sample independently (inference workload)</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    <span class="n">flat</span> <span class="o">=</span> <span class="n">prompt</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span> <span class="o">*</span> <span class="n">G</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>        <span class="n">ids</span> <span class="o">=</span> <span class="n">actor</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span> <span class="n">n_new</span><span class="p">)</span>                                <span class="c1"># (B*G, p_len+n_new)</span>
+<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>        <span class="n">mask</span> <span class="o">=</span> <span class="n">response_mask</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>                                 <span class="c1"># (B*G, n_new)</span>
+<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>        <span class="n">R</span> <span class="o">=</span> <span class="n">reward_fn</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">G</span><span class="p">)</span>                    <span class="c1"># 2) score: RM / external / rule verifier</span>
+<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>        <span class="n">A</span> <span class="o">=</span> <span class="n">grpo_advantage</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>                                            <span class="c1"># 3) group stats replace critic+GAE</span>
+<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>        <span class="n">old_logp</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">actor</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">n_new</span><span class="p">)</span>   <span class="c1"># denominator of ρ</span>
+<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>        <span class="n">ref_logp</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">n_new</span><span class="p">)</span>     <span class="c1"># k3 reference</span>
+<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>    <span class="n">mask</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">n_new</span><span class="p">)</span>
+<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>    <span class="c1"># 4) update: reuse rollout batch for update_epochs steps (training workload)</span>
+<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">update_epochs</span><span class="p">):</span>
+<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>        <span class="n">new_logp</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">actor</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">n_new</span><span class="p">)</span>   <span class="c1"># only forward with grad</span>
+<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">grpo_loss</span><span class="p">(</span><span class="n">new_logp</span><span class="p">,</span> <span class="n">old_logp</span><span class="p">,</span> <span class="n">ref_logp</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="n">beta</span><span class="p">)</span>
+<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>        <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>    <span class="k">return</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">R</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>                                  <span class="c1"># mean R should rise during training</span>
+</code></pre></div>
+<h3 id="35-r1-rlvr-grpo">3.5 R1: RLVR + GRPO</h3>
+<p>GRPO was introduced in DeepSeekMath (2024), and DeepSeek-R1 (2025) paired GRPO with RLVR for reasoning training, releasing two models:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Recipe</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R1-Zero</strong></td>
+<td>Base model skips SFT, trained directly with RLVR + GRPO</td>
+<td>Longer outputs and self-reflection emerge; poor readability and language mixing</td>
+</tr>
+<tr>
+<td><strong>R1</strong></td>
+<td>Small long-CoT (chain-of-thought) cold-start SFT → RLVR + GRPO</td>
+<td>Fixes readability, followed by two general-capability stages</td>
+</tr>
+</tbody>
+</table>
+<p>R1-Zero demonstrates that reasoning emerges from pure RL without SFT. R1's full four-stage pipeline is:</p>
+<div class="arithmatex">\[
+\text{cold-start SFT}
+\rightarrow
+\text{reasoning RL}
+\rightarrow
+\text{rejection sampling + SFT}
+\rightarrow
+\text{all-scenario RL}
+\]</div>
+<ul>
+<li><strong>rejection sampling + SFT</strong>: sample multiple responses per prompt and filter with a verifier or RM to build SFT data.</li>
+<li><strong>all-scenario RL</strong>: covers general alignment where programmatic verification does not apply, so an RM is still required.</li>
+</ul>
+<h3 id="36-dapo-long-response-improvements-over-grpo">3.6 DAPO: Long-Response Improvements over GRPO</h3>
+<p><strong>DAPO</strong> (2025, <a href="https://arxiv.org/abs/2503.14476">paper</a>) keeps GRPO's group advantage and makes two sets of changes relative to accuracy-reward GRPO:</p>
+<ul>
+<li><strong>Drop ref KL</strong> (<a href="https://arxiv.org/html/2503.14476v1#S2.SS3">paper §2.3</a>): long-CoT training must diverge significantly from the initial policy, so DAPO sets <span class="arithmatex">\(\beta=0\)</span>, skipping <code>ref_logp</code> and dropping the ref model.</li>
+<li><strong>Four long-response improvements</strong>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>GRPO</th>
+<th>DAPO</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>rollout</strong></td>
+<td>All-correct / all-wrong groups yield <span class="arithmatex">\(A_i=0\)</span> and are not resampled</td>
+<td>Filter zero-variance groups and resample (<strong>Dynamic Sampling</strong>)</td>
+<td>Keep effective group count stable</td>
+</tr>
+<tr>
+<td><strong>reward</strong></td>
+<td>Correctness only, no length signal</td>
+<td>Soft penalty inside a buffer before the length limit (<strong>Overlong Reward Shaping</strong>)</td>
+<td>Reduce truncation of long outputs</td>
+</tr>
+<tr>
+<td><strong>clip</strong></td>
+<td>Clips <span class="arithmatex">\(\rho&gt;1.2\)</span> when <span class="arithmatex">\(A_i&gt;0\)</span></td>
+<td>Raise upper bound <span class="arithmatex">\(1.2\to1.28\)</span>, keep lower bound (<strong>Clip-Higher</strong>)</td>
+<td>Give low-probability tokens room for exploration</td>
+</tr>
+<tr>
+<td><strong>loss averaging</strong></td>
+<td>Equal weight per response</td>
+<td>Equal weight per valid token (<strong>Token-level loss</strong>)</td>
+<td>Avoid diluting long-response signal (sign still set by <span class="arithmatex">\(A_i\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/12-rl-algorithms/fig-13.png" alt="DAPO raises the upper clip bound and switches to token-level averaging" width="860" /></p>
+<p>The loss changes in three places: no KL, asymmetric clip, and token-level averaging. Dynamic sampling and reward shaping run beforehand, following the <a href="https://verl.readthedocs.io/en/latest/algo/dapo.html">verl recipe</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">dapo_loss</span><span class="p">(</span><span class="n">new_logp</span><span class="p">,</span> <span class="n">old_logp</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">eps_low</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">eps_high</span><span class="o">=</span><span class="mf">0.28</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="sd">"""logprob / mask: (B, G, T_resp); A: (B, G); only new_logp carries gradients."""</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">ratio</span> <span class="o">=</span> <span class="p">(</span><span class="n">new_logp</span> <span class="o">-</span> <span class="n">old_logp</span><span class="p">)</span><span class="o">.</span><span class="n">exp</span><span class="p">()</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">A</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>                         <span class="c1"># still one shared A_i per response</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">surr1</span> <span class="o">=</span> <span class="n">ratio</span> <span class="o">*</span> <span class="n">A</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">surr2</span> <span class="o">=</span> <span class="n">ratio</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">eps_low</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">eps_high</span><span class="p">)</span> <span class="o">*</span> <span class="n">A</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">surrogate</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">surr1</span><span class="p">,</span> <span class="n">surr2</span><span class="p">)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="k">return</span> <span class="o">-</span><span class="p">(</span><span class="n">surrogate</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="4-opd-mopd-on-policy-distillation">4. OPD / MOPD: On-Policy Distillation</h2>
+<p>Distillation transfers capability from an existing strong model into another model.</p>
+<h3 id="41-standard-distillation-vs-opd">4.1 Standard Distillation vs. OPD</h3>
+<p>Both train a student to match a teacher; the key difference is <strong>which model generates the responses</strong>:</p>
+<ul>
+<li><strong>Standard distillation (off-policy SFT)</strong>: the teacher generates fixed responses ahead of time, and the student treats them as ground truth via teacher-forcing + CE.</li>
+<li><strong>OPD (on-policy RL)</strong>: the current student rolls out responses, the teacher returns token-level feedback on those prefixes, and the student updates before the next rollout.</li>
+</ul>
+<p><img src="../assets/12-rl-algorithms/fig-07.png" alt="Teacher generating demonstrations vs. evaluating student rollouts" width="760" /></p>
+<p>OPD maps directly onto the RL loop (<code>actor = student</code>, with the teacher taking over feedback):</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\text{RL:}\quad
+&amp;\text{actor rollout}
+&amp;&amp;\rightarrow \text{RM feedback}
+&amp;&amp;\rightarrow \text{actor update}
+&amp;&amp;\rightarrow \text{new actor rollout}
+\\
+\text{OPD:}\quad
+&amp;\text{student rollout}
+&amp;&amp;\rightarrow \text{teacher feedback}
+&amp;&amp;\rightarrow \text{student update}
+&amp;&amp;\rightarrow \text{new student rollout}
+\end{aligned}
+\]</div>
+<p>Mapping against the four PPO models from Part 01:</p>
+<table>
+<thead>
+<tr>
+<th>PPO Model</th>
+<th>Original Role</th>
+<th>OPD Counterpart</th>
+<th style="text-align: center;">Kept?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>actor</strong></td>
+<td>Rollout + update</td>
+<td>student</td>
+<td style="text-align: center;">✔︎</td>
+<td>Still generates and trains</td>
+</tr>
+<tr>
+<td><strong>RM</strong></td>
+<td>Sequence-level feedback</td>
+<td>teacher feedback</td>
+<td style="text-align: center;">✗</td>
+<td>Teacher provides feedback</td>
+</tr>
+<tr>
+<td><strong>critic</strong></td>
+<td>Token-level credit assignment</td>
+<td>token gap <span class="arithmatex">\(\Delta_t\)</span></td>
+<td style="text-align: center;">✗</td>
+<td>Teacher feedback is already token-level</td>
+</tr>
+<tr>
+<td><strong>ref</strong></td>
+<td>KL anchor</td>
+<td>teacher target</td>
+<td style="text-align: center;">✗</td>
+<td>Aligns directly to the teacher</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-token-level-feedback">4.2 Token-Level Feedback</h3>
+<p>Unlike PPO's RM, which returns a single sequence-level scalar (requiring critic / GAE to assign credit to tokens), OPD's teacher supplies <strong>token-level feedback</strong> directly. The roles flip relative to standard distillation: the student rolls out, and the teacher runs a single SFT-style teacher-forcing forward pass.</p>
+<p>Given the full <code>(prompt, response)</code>, with causal masking, the teacher computes next-token distributions for all prefixes in one parallel pass—no <span class="arithmatex">\(T\)</span> separate forwards and no regeneration:</p>
+<div class="arithmatex">\[
+\underbrace{(x,y_{1:T})}_{\text{full student rollout}}
+\xrightarrow[\text{causal mask}]{\text{single teacher forward}}
+\underbrace{
+\left\{\log\pi_T(\cdot\mid x,y_{&lt;t})\right\}_{t=1}^{T}
+}_{T\text{ positions, }V\text{ logprobs each}}
+\]</div>
+<p><img src="../assets/12-rl-algorithms/fig-14.png" alt="Student rollout becomes the known input to a single teacher forward pass" width="860" /></p>
+<blockquote>
+<p>Rows align with the token to be predicted; "Other" groups remaining vocabulary tokens for display only, while the loss is still computed per token.</p>
+</blockquote>
+<p>With vocabulary size <span class="arithmatex">\(V\)</span>, different recipes read different subsets of the vocabulary:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Selection</th>
+<th style="text-align: right;">Count</th>
+<th>Common KL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>top-<span class="arithmatex">\(k\)</span></strong></td>
+<td>Top-<span class="arithmatex">\(k\)</span> vocabulary entries by teacher probability</td>
+<td style="text-align: right;"><span class="arithmatex">\(k\)</span></td>
+<td>Forward KL (truncated)</td>
+</tr>
+<tr>
+<td><strong>full-vocab</strong></td>
+<td>Entire vocabulary</td>
+<td style="text-align: right;"><span class="arithmatex">\(V\)</span></td>
+<td>Forward KL, or reverse KL</td>
+</tr>
+<tr>
+<td><strong>sampled token</strong></td>
+<td>Token <span class="arithmatex">\(y_t\sim p_S\)</span> sampled by student</td>
+<td style="text-align: right;"><span class="arithmatex">\(1\)</span></td>
+<td>Reverse KL (Monte Carlo)</td>
+</tr>
+</tbody>
+</table>
+<p>Top-<span class="arithmatex">\(k\)</span> and full-vocab sum deterministically at each prefix under <span class="arithmatex">\(p_T\)</span>-weighted forward KL, whereas the sampled-token branch draws one token per position and averages across the batch/rollouts to estimate <span class="arithmatex">\(p_S\)</span>-weighted reverse KL.</p>
+<h3 id="43-two-token-level-losses">4.3 Two Token-Level Losses</h3>
+<p>Consider a concrete example: prompt <span class="arithmatex">\(x\)</span> is <code>"What is 2+3?"</code>, and student response <span class="arithmatex">\(y_{1:T}\)</span> is <code>"Answer"</code> <span class="arithmatex">\(\to\)</span> <code>"is"</code> <span class="arithmatex">\(\to\)</span> <strong><code>"4"</code></strong> <span class="arithmatex">\(\to\)</span> <code>"."</code>. Zooming into position <span class="arithmatex">\(t=3\)</span> (prefix <span class="arithmatex">\(s_3=\)</span> prompt + <code>"Answer is"</code>), the two next-token distributions are:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">.</th>
+<th style="text-align: right;">Other</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>student <span class="arithmatex">\(p_S\)</span></strong></td>
+<td style="text-align: right;"><strong>0.30 (sampled)</strong></td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr>
+<td><strong>teacher <span class="arithmatex">\(p_T\)</span></strong></td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;"><strong>0.50</strong></td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Top-<span class="arithmatex">\(k\)</span> / full-vocab: direct sum]</strong></p>
+<p>Using forward KL over the selected vocabulary subset <span class="arithmatex">\(\mathcal K\)</span> (size <span class="arithmatex">\(k\)</span> or <span class="arithmatex">\(V\)</span>):</p>
+<div class="arithmatex">\[
+\mathcal L_{\mathcal K}
+=
+\sum_{v\in\mathcal K}
+p_T(v)\left[\log p_T(v)-\log p_S(v)\right]
+\]</div>
+<p>Since the teacher is frozen, only <span class="arithmatex">\(-\sum_{v\in\mathcal K}p_T(v)\log p_S(v)\)</span> carries gradients into the student. Because <span class="arithmatex">\(\log p_S(v)\)</span> is computed via a full-vocabulary log-softmax, gradients propagate to every vocabulary logit.</p>
+<p><strong>[Sampled token: Monte Carlo estimate]</strong></p>
+<p>The sampled-token branch reads only the single drawn token <span class="arithmatex">\(y\sim p_S\)</span>, matching the expectation form of reverse KL:</p>
+<div class="arithmatex">\[
+\underbrace{
+\sum_{v=1}^{V}p_S(v)
+\left[\log p_S(v)-\log p_T(v)\right]
+}_{\text{enumerate full vocab, only 1 token observed}}
+=
+\underbrace{
+\mathbb E_{y\sim p_S}
+\left[\log p_S(y)-\log p_T(y)\right]
+}_{\text{sample 1 token, average}}
+\]</div>
+<p>Because <span class="arithmatex">\(y\)</span> is a discrete sample, backpropagating directly through the inner difference fails: <span class="arithmatex">\(p_S(v)\)</span> enters implicitly through the sampling frequency, leaving only <span class="arithmatex">\(\mathbb E[\nabla\log p_S(y)]=0\)</span>. Instead, treat the teacher-student logprob gap as a detached constant weight (<span class="arithmatex">\(\operatorname{sg}\)</span> = stop-gradient). For the sampled token <code>"4"</code>:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\Delta_3
+&amp;=\log p_T(\text{&quot;4&quot;})-\log p_S(\text{&quot;4&quot;})\\
+&amp;=\log 0.20-\log 0.30&lt;0,\\
+\mathcal L_3
+&amp;=-\operatorname{sg}(\Delta_3)\log p_S(\text{&quot;4&quot;})
+\end{aligned}
+\]</div>
+<p>Here <span class="arithmatex">\(\Delta_3&lt;0\)</span> pushes <code>"4"</code> down, while <span class="arithmatex">\(\Delta_3&gt;0\)</span> pushes it up; after detaching <span class="arithmatex">\(\Delta_3\)</span>, gradients flow solely through the <span class="arithmatex">\(\log p_S\)</span> term.</p>
+<p><img src="../assets/12-rl-algorithms/fig-08.png" alt="Multi-token vocabulary sum vs. sampled-token update" width="860" /></p>
+<h3 id="44-mopd-route-teachers-by-prompt">4.4 MOPD: Route Teachers by Prompt</h3>
+<p><strong>MOPD</strong> (Multi-Teacher On-Policy Distillation, <a href="https://arxiv.org/abs/2606.30406">Xiaomi MiMo, 2026</a>) expands the single frozen teacher into multiple domain specialists while still training one student. For example, <span class="arithmatex">\(T_{\text{math}}\)</span>, <span class="arithmatex">\(T_{\text{IF}}\)</span>, and <span class="arithmatex">\(T_{\text{SWE}}\)</span> each specialize in their domain and can be trained with different RL recipes.</p>
+<p>Each prompt carries a domain tag <span class="arithmatex">\(d(x)\)</span> that routes it to exactly one teacher:</p>
+<div class="arithmatex">\[
+(x,d(x))
+\;\longrightarrow\;
+T_{d(x)}
+\quad\Longrightarrow\quad
+\text{student rollout}
+\rightarrow
+T_{d(x)}\text{ teacher-forcing}
+\rightarrow
+\text{token feedback}
+\rightarrow
+\text{student update}
+\]</div>
+<p>Once routed, logprob selection (sampled token or top-<span class="arithmatex">\(k\)</span>), loss, and update stay identical to §4.2–4.3; feedback from every domain updates the same student.</p>
+<p><img src="../assets/12-rl-algorithms/fig-09.png" alt="Each prompt selects one teacher; all feedback updates a single student" width="800" /></p>
+<h3 id="45-from-scratch-opd-mopd">4.5 From-Scratch OPD / MOPD</h3>
+<p>The code below implements the sampled-token branch (top-<span class="arithmatex">\(k\)</span> and full-vocab share the same loop, changing only the teacher readout and loss). It reuses <code>sft_logprob</code> from Part 01 (shape <code>(B, T_resp)</code>); each rollout batch updates once, so no ratio or clip is needed.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">routed_teacher_logp</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">domain_ids</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="sd">    Select teacher and run one teacher-forcing forward (§4.4); domain_ids=None runs single-teacher OPD.</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="sd">    Args:</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="sd">    - ids: student rollout prompt + response, shape (B, T)</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="sd">    - domain_ids: per-prompt domain tag d(x), shape (B,)</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="sd">    - selected teacher's per-token logprobs over the response, shape (B, T_resp)</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="sd">    """</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="k">if</span> <span class="n">domain_ids</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>        <span class="k">return</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">teacher</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>                  <span class="c1"># OPD: single teacher</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">p_len</span><span class="p">,</span>        <span class="c1"># MOPD: preallocate (B, T_resp)</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>                      <span class="n">device</span><span class="o">=</span><span class="n">ids</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">domain_ids</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>                       <span class="c1"># each prompt invokes one teacher</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>        <span class="n">rows</span> <span class="o">=</span> <span class="n">domain_ids</span> <span class="o">==</span> <span class="n">d</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>        <span class="n">out</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">teachers</span><span class="p">[</span><span class="n">d</span><span class="p">],</span> <span class="n">ids</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">p_len</span><span class="p">)</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>    <span class="k">return</span> <span class="n">out</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="k">def</span><span class="w"> </span><span class="nf">opd_step</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">domain_ids</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_new</span><span class="o">=</span><span class="mi">16</span><span class="p">):</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="sd">    One OPD / MOPD step (§4.5): student rollout -&gt; teacher token feedback -&gt; update student.</span>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="sd">    Args:</span>
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="sd">    - prompt: batch of prompts, shape (B, p_len)</span>
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="sd">    - domain_ids: domain tags for MOPD; None runs single-teacher OPD</span>
+<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>
+<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="sd">    - scalar loss; mean |Δ_t| (monitoring metric; should decrease during training)</span>
+<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="sd">    """</span>
+<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>    <span class="n">p_len</span> <span class="o">=</span> <span class="n">prompt</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>        <span class="n">ids</span> <span class="o">=</span> <span class="n">student</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">n_new</span><span class="p">)</span>                        <span class="c1"># 1) current student rollout</span>
+<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>        <span class="n">mask</span> <span class="o">=</span> <span class="n">response_mask</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>                             <span class="c1"># EOS mask from §3.4</span>
+<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>        <span class="n">teacher_logp</span> <span class="o">=</span> <span class="n">routed_teacher_logp</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">,</span> <span class="n">domain_ids</span><span class="p">)</span>   <span class="c1"># 2) route teacher; 3) single forward</span>
+<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>    <span class="n">student_logp</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">student</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>                  <span class="c1"># 4) only forward with grad</span>
+<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>    <span class="n">loss</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="n">sampled_opd_loss</span><span class="p">(</span><span class="n">student_logp</span><span class="p">,</span> <span class="n">teacher_logp</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>
+<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>    <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>    <span class="n">gap</span> <span class="o">=</span> <span class="p">(</span><span class="n">delta</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>       <span class="c1"># monitor: mean |Δ_t|</span>
+<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a>    <span class="k">return</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">gap</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>                                   <span class="c1"># gap should decrease during training</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">sampled_opd_loss</span><span class="p">(</span><span class="n">student_logp</span><span class="p">,</span> <span class="n">teacher_logp</span><span class="p">,</span> <span class="n">mask</span><span class="p">):</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="sd">    Sampled-token OPD loss (§4.3): gap sets sign/weight; grad flows only through student_logp.</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="sd">    Args:</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="sd">    - student_logp: student logprobs on sampled tokens (only tensor with grad), shape (B, T_resp)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="sd">    - teacher_logp: teacher logprobs on the same tokens, shape (B, T_resp)</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="sd">    - mask: 1 = valid token, 0 = pad, shape (B, T_resp)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="sd">    - scalar loss; per-token Δ_t (for monitoring)</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="sd">    """</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="n">delta</span> <span class="o">=</span> <span class="p">(</span><span class="n">teacher_logp</span> <span class="o">-</span> <span class="n">student_logp</span><span class="p">)</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>   <span class="c1"># Δ_t &gt; 0 pushes token up, &lt; 0 pushes down</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="n">token_loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">delta</span> <span class="o">*</span> <span class="n">student_logp</span>               <span class="c1"># detached Δ acts as constant weight</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="n">loss</span> <span class="o">=</span> <span class="p">(</span><span class="n">token_loss</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># token-level mean over valid positions</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="k">return</span> <span class="n">loss</span><span class="p">,</span> <span class="n">delta</span>
+</code></pre></div>
+<p>MOPD only adds domain routing inside <code>routed_teacher_logp</code>; once assembled into <code>teacher_logp</code>, the loss and update match single-teacher OPD.</p>
+<h2 id="5-code-implementation">5. Code Implementation</h2>
+<p>Toy-scale runnable notebook (vocab 32, hidden 32, 1 layer; no model or data downloads): <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/12_dpo_grpo_opd.ipynb">ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/12_dpo_grpo_opd.ipynb">Colab</a>. Core functions map to §2.4 / §3.4 / §3.6 / §4.5 (OPD implements the sampled-token branch, reused by MOPD):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Computation Order</th>
+<th>Functions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DPO</td>
+<td>Four sequence logprobs → preference margin → loss</td>
+<td><code>dpo_loss</code></td>
+</tr>
+<tr>
+<td>GRPO</td>
+<td>reward → <span class="arithmatex">\(A_i\)</span>; actor / ref logprobs → k3; combine with ratio + clip</td>
+<td><code>grpo_advantage</code>, <code>grpo_kl</code>, <code>grpo_loss</code></td>
+</tr>
+<tr>
+<td>DAPO</td>
+<td>Builds on GRPO; drops KL, modifies clip and averaging</td>
+<td><code>dapo_loss</code></td>
+</tr>
+<tr>
+<td>OPD / MOPD</td>
+<td>teacher − student logprob → detach as weight → loss</td>
+<td><code>sampled_opd_loss</code></td>
+</tr>
+</tbody>
+</table>
+<p>Loss, gradient, and frozen-weight checks pass on CPU, with toy training results below:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Result</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DPO</td>
+<td>margin: <span class="arithmatex">\(0.00\to3.81\)</span></td>
+<td>Stronger preference for chosen over rejected</td>
+</tr>
+<tr>
+<td>GRPO</td>
+<td>mean reward: <span class="arithmatex">\(0.52\to5.96\)</span> (cap 6)</td>
+<td>Generates rule-rewarded target tokens more reliably</td>
+</tr>
+<tr>
+<td>OPD</td>
+<td>mean <span class="arithmatex">\(\lvert\Delta_t\rvert\)</span>: <span class="arithmatex">\(0.479\to0.063\)</span></td>
+<td>Student logprobs move closer to teacher on sampled tokens</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>GRPO uses <span class="arithmatex">\(\beta=0\)</span>; DAPO and MOPD are verified structurally without separate training runs. Toy numbers do not rank algorithms.</p>
+</blockquote>
+<p><img src="../assets/12-rl-algorithms/fig-10.png" alt="Training curves for DPO margin, GRPO reward, and OPD logprob gap" width="900" /></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/heading-font.js"></script>
+      
+        <script src="../../javascripts/lang-switch.js"></script>
+      
+        <script src="../../javascripts/katex.js"></script>
+      
+        <script src="../../javascripts/mmv.js"></script>
+      
+        <script src="../../katex/katex.min.js"></script>
+      
+        <script src="../../katex/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>

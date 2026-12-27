@@ -1,0 +1,2725 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MLSys self-study notes with runnable code">
+      
+      
+      
+        <link rel="canonical" href="https://zoey-cheng.github.io/MLSys-Learning-Notes/en/04_RL/04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">
+      
+      
+        <link rel="prev" href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html">
+      
+      
+        <link rel="next" href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html">
+      
+      
+        
+          <link rel="alternate" href="../../04_RL/04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="zh">
+        
+          <link rel="alternate" href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>01-RL Training Fundamentals: Loop & RLHF-PPO - MLSys Self-Study Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../katex/katex.min.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#01-rl-training-fundamentals-loop-rlhf-ppo" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-header__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLSys Self-Study Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              01-RL Training Fundamentals: Loop & RLHF-PPO
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../04_RL/04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-nav__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLSys Self-Study Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Transformer Architecture: LLaMA Walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_02_MoE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-MoE Architecture: From Basics to DeepSeek & Qwen3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_03_VLM.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-VLM: From ViT/CLIP to Qwen2-VL & DeepSeek-OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_04_Diffusion%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04-Diffusion (Part 1): From VAE to DDPM & DDIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Parallelism
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Parallelism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Distributed Training Fundamentals: Collectives & Single-GPU Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_01_Pretrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Pre-training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Supervised Fine-Tuning (SFT)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-RL Training Fundamentals: Loop & RLHF-PPO
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-RL Training Fundamentals: Loop & RLHF-PPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-why-rl-after-sft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Why RL After SFT
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Why RL After SFT">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-from-signal-limitations-to-the-rl-paradigm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 From Signal Limitations to the RL Paradigm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-probabilistic-view-two-kl-directions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Probabilistic View: Two KL Directions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-rl-loop-alternating-training-and-inference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The RL Loop: Alternating Training and Inference
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The RL Loop: Alternating Training and Inference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-mapping-rl-concepts-to-llms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Mapping RL Concepts to LLMs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-the-loop-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 The Loop Body
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-ppo-why-each-component-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. PPO: Why Each Component Exists
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. PPO: Why Each Component Exists">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#30-structural-alignment-with-pre-training-sft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.0 Structural Alignment with Pre-Training / SFT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#31-sequence-level-objective-from-j_0-to-j_textkl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Sequence-Level Objective: From \(J_0\) to \(J_{\text{KL}}\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-token-level-weight-1-r_t-and-g_t" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Token-Level Weight (1): \(r_t\) and \(G_t\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-token-level-weight-2-advantage-and-critic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Token-Level Weight (2): Advantage and Critic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-token-level-weight-3-gae" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Token-Level Weight (3): GAE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-replacing-the-logprob-term-safe-multi-epoch-data-reuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Replacing the Logprob Term: Safe Multi-Epoch Data Reuse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-assembly-full-actor-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Assembly: Full Actor Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-four-model-rlhf-instructgpt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Four-Model RLHF (InstructGPT)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Four-Model RLHF (InstructGPT)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-rm-turning-preferences-into-scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 RM: Turning Preferences into Scores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-four-model-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Four-Model System
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-from-scratch-basicppo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 From-Scratch BasicPPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-resource-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Resource Profile
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Resource Profile">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-memory-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Memory Budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-compute-characteristics-of-both-workloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Compute Characteristics of Both Workloads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-three-takeaways-and-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Three Takeaways and Roadmap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-implementation-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Implementation &amp; Verification
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Algorithm Evolution: DPO / GRPO / DAPO / OPD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-Train-Infer Coordination: Sync vs. Async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_05_diffusionRL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion RL vs. LLM RL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference Optimization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference Optimization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Inference Fundamentals: Prefill/Decode, Metrics & KV Cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernels & Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Kernels & Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E7%AE%97%E5%AD%90/05_01_CUDA%E5%85%A5%E9%97%A8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-CUDA Kernel Basics (From-Scratch Ops)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ♪ Coding Quick Ref
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ♪ Coding Quick Ref
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_01_%E6%A8%A1%E5%9E%8B.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_02_%E6%8E%A8%E7%90%86.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_03_%E7%AE%97%E5%AD%90CUDA.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-CUDA Kernels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-why-rl-after-sft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Why RL After SFT
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Why RL After SFT">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-from-signal-limitations-to-the-rl-paradigm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 From Signal Limitations to the RL Paradigm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-probabilistic-view-two-kl-directions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Probabilistic View: Two KL Directions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-rl-loop-alternating-training-and-inference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The RL Loop: Alternating Training and Inference
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The RL Loop: Alternating Training and Inference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-mapping-rl-concepts-to-llms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Mapping RL Concepts to LLMs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-the-loop-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 The Loop Body
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-ppo-why-each-component-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. PPO: Why Each Component Exists
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. PPO: Why Each Component Exists">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#30-structural-alignment-with-pre-training-sft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.0 Structural Alignment with Pre-Training / SFT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#31-sequence-level-objective-from-j_0-to-j_textkl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Sequence-Level Objective: From \(J_0\) to \(J_{\text{KL}}\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-token-level-weight-1-r_t-and-g_t" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Token-Level Weight (1): \(r_t\) and \(G_t\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-token-level-weight-2-advantage-and-critic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Token-Level Weight (2): Advantage and Critic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-token-level-weight-3-gae" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Token-Level Weight (3): GAE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-replacing-the-logprob-term-safe-multi-epoch-data-reuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Replacing the Logprob Term: Safe Multi-Epoch Data Reuse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-assembly-full-actor-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Assembly: Full Actor Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-four-model-rlhf-instructgpt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Four-Model RLHF (InstructGPT)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Four-Model RLHF (InstructGPT)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-rm-turning-preferences-into-scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 RM: Turning Preferences into Scores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-four-model-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Four-Model System
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-from-scratch-basicppo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 From-Scratch BasicPPO
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-resource-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Resource Profile
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Resource Profile">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-memory-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Memory Budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-compute-characteristics-of-both-workloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Compute Characteristics of Both Workloads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-three-takeaways-and-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Three Takeaways and Roadmap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-implementation-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Implementation &amp; Verification
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="01-rl-training-fundamentals-loop-rlhf-ppo">01-RL Training Fundamentals: Loop &amp; RLHF-PPO</h1>
+<div class="admonition note">
+<p class="admonition-title">English Edition</p>
+<p>Originally written in <a href="../../04_RL/04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">Chinese</a> to keep learning velocity high, and translated into English with AI assistance (still being polished).</p>
+</div>
+<blockquote>
+<p><strong>TL;DR</strong>: SFT lacks negative feedback and preference signals → the RL loop alternates rollout (inference) and update (training) → PPO builds a surrogate objective via <span class="arithmatex">\(r_t\)</span> / GAE / importance ratio + clip → four-model RLHF architecture and from-scratch BasicPPO → 7B resource profile and what drives downstream systems work.</p>
+</blockquote>
+<ul>
+<li><strong>[Quick Ref — From-Scratch Code]</strong>: BasicPPO (§4.3) | <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/11_basic_ppo.ipynb">ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/11_basic_ppo.ipynb">Colab</a><ul>
+<li>Four core pure functions commonly asked in coding interviews: <code>sft_logprob</code> / <code>compute_rewards</code> / <code>compute_gae</code> / <code>ppo_loss</code> (knowing the structure of the model components and loop skeleton suffices; thanks to an RL algorithms teammate for the reference doc)</li>
+</ul>
+</li>
+</ul>
+<p>This is the first note in the RL series (from an infrastructure perspective), followed by 02 Algorithm Evolution (DPO / GRPO / OPD), 03 Train-Infer Coordination (Sync vs. Async), 04 Train-Infer Consistency, and 05 Diffusion RL.</p>
+<h2 id="overview">Overview</h2>
+<p>After <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html">03_02 SFT</a>, the model follows instructions; aligning with human preferences and improving reasoning require reinforcement learning (RL). Assumed background: SFT and inference basics (<code>generate</code> / sampling, see <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">05_01 Inference Fundamentals</a>). We cover algorithms at the design level, building toward the §5 resource profile:</p>
+<ul>
+<li><strong>§1 Why RL After SFT</strong>: signal limitations and forward vs. reverse KL</li>
+<li><strong>§2 The RL Loop</strong>: LLM mapping and alternating inference/training stages</li>
+<li><strong>§3 PPO Components</strong>: aligned against pre-training / SFT, introducing <span class="arithmatex">\(R_{\text{KL}}\)</span>, <span class="arithmatex">\(r_t\)</span>, GAE, and ratio + clip</li>
+<li><strong>§4 Four-Model RLHF</strong>: RM preference training, four-model roles, and from-scratch BasicPPO</li>
+<li><strong>§5 Resource Profile &amp; §6 Verification</strong>: 7B memory budget, dual-workload characteristics, and CPU correctness checks</li>
+</ul>
+<h2 id="1-why-rl-after-sft">1. Why RL After SFT</h2>
+<h3 id="11-from-signal-limitations-to-the-rl-paradigm">1.1 From Signal Limitations to the RL Paradigm</h3>
+<p>In <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html">03_02 SFT</a>, pure supervised demonstrations hit two signal limitations:</p>
+<ul>
+<li><strong>No negative feedback</strong>: training data only provides positive ground-truth (GT) examples, so gradients cannot directly suppress bad outputs.</li>
+<li><strong>No GT for many objectives</strong>: open-ended tasks have no single right answer, so canonical demonstrations are hard to write even when pairwise preferences are fast and consistent. Without GT labels, per-token cross-entropy (CE) no longer applies.</li>
+</ul>
+<p>RL fills both gaps with <strong>evaluative feedback</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Paradigm</th>
+<th>Feedback Signal</th>
+<th>Learning Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Supervised Learning (incl. SFT)</strong></td>
+<td>Instructive: unique GT action at every step</td>
+<td>Imitation (per-token CE)</td>
+</tr>
+<tr>
+<td><strong>RL</strong></td>
+<td>Evaluative: no GT, only a scalar score per trajectory</td>
+<td>Trial and error (reinforce high-scoring actions, suppress low-scoring ones)</td>
+</tr>
+</tbody>
+</table>
+<p>The classic RL loop couples an agent with an environment: observe state <span class="arithmatex">\(s\)</span> → sample action <span class="arithmatex">\(a\)</span> from policy <span class="arithmatex">\(\pi\)</span> → receive reward <span class="arithmatex">\(r\)</span> and next state <span class="arithmatex">\(s'\)</span>, maximizing cumulative reward.</p>
+<pre class="mermaid"><code>flowchart LR
+    AG("Agent&lt;br/&gt;(policy π)") --&gt;|"action a"| ENV("Environment")
+    ENV --&gt;|"reward r + next state s'"| AG</code></pre>
+<p>Graded scores supply negative feedback, and a single trajectory-level score handles objectives without GT. Because feedback arrives only at trajectory end, attributing credit to intermediate steps becomes the central problem (<strong>credit assignment</strong>).</p>
+<h3 id="12-probabilistic-view-two-kl-directions">1.2 Probabilistic View: Two KL Directions</h3>
+<blockquote>
+<p>Recall KL divergence: <span class="arithmatex">\(D_{KL}(q \,\|\, p) = \mathbb{E}_{x \sim q}[\log \frac{q(x)}{p(x)}]\)</span>. Its key property here is <strong>asymmetry</strong>: <span class="arithmatex">\(D_{KL}(q \,\|\, p) \ne D_{KL}(p \,\|\, q)\)</span>.</p>
+</blockquote>
+<p>Let <span class="arithmatex">\(P\)</span> be the ideal human distribution and <span class="arithmatex">\(\pi_\theta\)</span> be the model distribution. SFT and RL minimize opposite KL directions:</p>
+<ul>
+<li><strong>SFT (forward KL)</strong>: <span class="arithmatex">\(\min_\theta D_{KL}(P \,\|\, \pi_\theta)\)</span>, expectation under <span class="arithmatex">\(P\)</span>, forcing full support coverage (<strong>mass-covering</strong>); samples come directly from human dataset <span class="arithmatex">\(P\)</span>.</li>
+<li><strong>RL (reverse KL)</strong>: <span class="arithmatex">\(\min_\theta D_{KL}(\pi_\theta \,\|\, P)\)</span>, expectation under <span class="arithmatex">\(\pi_\theta\)</span>, prioritizing quality wherever the model actually generates (<strong>mode-seeking</strong>). This requires sampling from <span class="arithmatex">\(\pi_\theta\)</span> via <strong>rollout</strong> and scoring outputs with a <strong>reward</strong>—the first two stages of the §2 loop.</li>
+</ul>
+<p><img src="../assets/11-rl-basics/fig-01.png" alt="Forward KL (SFT, mass-covering) vs. reverse KL (RL, mode-seeking)" width="70%" /></p>
+<h2 id="2-the-rl-loop-alternating-training-and-inference">2. The RL Loop: Alternating Training and Inference</h2>
+<h3 id="21-mapping-rl-concepts-to-llms">2.1 Mapping RL Concepts to LLMs</h3>
+<p>For an LLM, there is no external world: each state transition appends the newly generated token to the sequence, and feedback arrives once generation ends. One complete response forms one trajectory:</p>
+<table>
+<thead>
+<tr>
+<th>RL Concept</th>
+<th>LLM Counterpart</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State <span class="arithmatex">\(s_t\)</span></td>
+<td>prompt + first <span class="arithmatex">\(t-1\)</span> generated tokens</td>
+<td>Transitions after every generated token</td>
+</tr>
+<tr>
+<td>Action <span class="arithmatex">\(a_t\)</span></td>
+<td>token selected at step <span class="arithmatex">\(t\)</span></td>
+<td>Action space = vocabulary</td>
+</tr>
+<tr>
+<td>Policy <span class="arithmatex">\(\pi_\theta(a_t \mid s_t)\)</span></td>
+<td>LLM next-token distribution</td>
+<td>Logits through softmax</td>
+</tr>
+<tr>
+<td>Trajectory <span class="arithmatex">\(\tau\)</span></td>
+<td>one complete response</td>
+<td>Length = number of generated tokens</td>
+</tr>
+<tr>
+<td>Reward <span class="arithmatex">\(r\)</span></td>
+<td>response-level score</td>
+<td>Single score per response (§4.1); token assignment in §3</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/11-rl-basics/fig-02.png" alt="Mapping LLM autoregressive generation to RL state, action, and terminal reward" style="width: 512px; max-width: 100%;" /></p>
+<p>The LLM itself is already a token-level policy (called the <strong>actor</strong> in RL); the only new component required is the reward (§4.1).</p>
+<h3 id="22-the-loop-body">2.2 The Loop Body</h3>
+<p>Each RL training step runs four stages in sequence (<strong>rollout</strong> means running the current policy to collect data, i.e., <code>actor.generate()</code> for LLMs):</p>
+<ul>
+<li><strong>rollout (inference)</strong>: actor autoregressively generates responses token by token.</li>
+<li><strong>reward</strong>: RM scores each full response and assembles per-token rewards (§4.1 / §3.2)—one forward pass.</li>
+<li><strong>advantage</strong>: critic estimates per-token <span class="arithmatex">\(V\)</span>, and GAE computes <span class="arithmatex">\(A_t\)</span> (§3.3 / §3.4)—one forward pass.</li>
+<li><strong>update (training)</strong>: actor and critic run forward + backward to compute PPO loss and update weights (§3).</li>
+</ul>
+<p>Only the first and last stages are heavy workloads (alternating inference and training over the same actor weights); the middle two stages have no autoregressive loop and are lightweight.</p>
+<p>The <strong>on-policy</strong> constraint requires gradient data to come from the current policy: once weights update, old rollouts go stale, and reusing them across updates requires the §3.5 importance ratio correction.</p>
+<h2 id="3-ppo-why-each-component-exists">3. PPO: Why Each Component Exists</h2>
+<blockquote>
+<p>We use InstructGPT's baseline <strong>PPO</strong> (Proximal Policy Optimization); the §3.1 derivations are collapsed by default if you want to jump straight to the results.</p>
+</blockquote>
+<h3 id="30-structural-alignment-with-pre-training-sft">3.0 Structural Alignment with Pre-Training / SFT</h3>
+<p>Compared to pre-training / SFT (known target sequence, single full-sequence teacher-forcing forward pass), RLHF-PPO does not know the response beforehand and must run autoregressive rollout before a full-sequence update:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Definition of "Good"</th>
+<th>Feedback</th>
+<th>Compute Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pre-training / SFT</strong></td>
+<td>Given a prefix, raise the probability of the GT next token</td>
+<td>Next token from corpus / demonstration</td>
+<td>Teacher forcing: one full-sequence forward (SFT masks prompt)</td>
+</tr>
+<tr>
+<td><strong>RLHF-PPO</strong></td>
+<td>High mean RM score on rollouts without drifting far from ref</td>
+<td>Sequence-level RM score + ref token logprobs</td>
+<td>Rollout (prefill + serial decode) + update (one full-sequence forward)</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/11-rl-basics/fig-14.png" alt="Compute path comparison between pre-training/SFT teacher forcing and RLHF-PPO rollout plus update" style="width: 855px; max-width: 100%;" /></p>
+<p>Each per-token loss on the right takes the form <span class="arithmatex">\(\ell_t = -w_t \log \pi_\theta(a_t \mid s_t)\)</span>; CE on the left is the special case <span class="arithmatex">\(w_t \equiv 1, a_t = \mathrm{GT}_t\)</span>. Allowing <span class="arithmatex">\(w_t\)</span> to be positive or negative supplies the negative feedback missing in SFT (§1.1).</p>
+<p><strong>[Shared Notation and CE Baseline]</strong></p>
+<p>Let <span class="arithmatex">\(\pi_t = \pi_\theta(a_t \mid s_t) = p_t(a_t)\)</span> denote the conditional probability of selecting token <span class="arithmatex">\(a_t\)</span> given prefix <span class="arithmatex">\(s_t\)</span>. The sequence probability of response <span class="arithmatex">\(y = (a_1, \dots, a_T)\)</span> is:</p>
+<div class="arithmatex">\[
+\pi_\theta(y\mid x)
+=\prod_t\pi_\theta(a_t\mid s_t),
+\qquad
+\log\pi_\theta(y\mid x)
+=\sum_t\log\pi_\theta(a_t\mid s_t)
+\]</div>
+<p>Pre-training / SFT minimizes one-hot cross-entropy <span class="arithmatex">\(-\sum_v q_t(v)\log p_t(v)\)</span>, which reduces to maximizing the GT token logprob:</p>
+<div class="arithmatex">\[
+\mathcal L_{\text{CE}}
+=-\sum_{t\in\text{loss positions}}\log\pi_\theta(\mathrm{GT}_t\mid s_t)
+\]</div>
+<p>Without GT tokens, PPO splits the sequence objective into token-level pieces along two branches before reassembling them (§3.2–3.4 determine <span class="arithmatex">\(w_t\)</span>, §3.5 modifies the logprob term, and §3.6 combines both):</p>
+<pre class="mermaid"><code>%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 24, "rankSpacing": 28}}}%%
+flowchart LR
+    S0("§3.1 Raw seq objective&lt;br/&gt;J₀ = E[r_RM]") --&gt; SKL("§3.1 Add ref KL penalty&lt;br/&gt;J_KL = J₀ − βKL")
+    SKL --&gt; S2("§3.2 Token form&lt;br/&gt;∇J_KL = E[Σ_t w_t g_t]")
+
+    subgraph WT["w_t branch: token credit"]
+        direction LR
+        W2("§3.2 Split R_KL into r_t&lt;br/&gt;w_t = G_t") --&gt; W3("§3.3 Subtract baseline&lt;br/&gt;A_t = G_t − V(s_t)") --&gt; W4("§3.4 GAE&lt;br/&gt;w_t = A_t")
+    end
+
+    subgraph GT["g_t branch: logprob term"]
+        G5("§3.5&lt;br/&gt;log π_t → ratio ρ_t + clip")
+    end
+
+    S2 --&gt;|"w_t (init R_KL)"| WT
+    S2 --&gt;|"g_t = ∇log π_t"| GT
+    WT --&gt; S6("§3.6 Assemble&lt;br/&gt;A_t × clipped ρ_t")
+    GT --&gt; S6</code></pre>
+<h3 id="31-sequence-level-objective-from-j_0-to-j_textkl">3.1 Sequence-Level Objective: From <span class="arithmatex">\(J_0\)</span> to <span class="arithmatex">\(J_{\text{KL}}\)</span></h3>
+<p><strong>[Raw Objective <span class="arithmatex">\(J_0\)</span> and Regularized Objective <span class="arithmatex">\(J_{\text{KL}}\)</span>]</strong></p>
+<p>Maximizing the mean scalar RM score <span class="arithmatex">\(r_{\text{RM}}(x, y)\)</span> over rollouts yields the raw objective <span class="arithmatex">\(J_0(\theta)\)</span> (<span class="arithmatex">\(\theta\)</span>: actor parameters; <span class="arithmatex">\(x\)</span>: prompt; <span class="arithmatex">\(y \sim \pi_\theta(\cdot \mid x)\)</span>):</p>
+<div class="arithmatex">\[
+\max_\theta \; J_0(\theta), \qquad
+J_0(\theta)
+=\mathbb E_{x,\,y\sim\pi_\theta}
+\big[r_{\text{RM}}(x,y)\big]
+\]</div>
+<p>Optimizing <span class="arithmatex">\(J_0\)</span> alone invites reward hacking (exploiting RM loopholes and drifting far from the initial model). Adding a KL penalty against a frozen reference model (<strong>ref</strong>, copied from the initial actor) yields the <span class="arithmatex">\(J_{\text{KL}}\)</span> objective shared by PPO and DPO; <span class="arithmatex">\(\beta\)</span> sets penalty strength, and <span class="arithmatex">\(\beta=0\)</span> recovers <span class="arithmatex">\(J_0\)</span>:</p>
+<div class="arithmatex">\[
+\max_\theta\;J_{\text{KL}}(\theta),\qquad
+J_{\text{KL}}(\theta)
+=J_0(\theta)
+-\beta\,\mathbb E_x
+D_{\mathrm{KL}}\!\left(
+\pi_\theta(\cdot\mid x)
+\|
+\pi_{\text{ref}}(\cdot\mid x)
+\right)
+\]</div>
+<p>Expanding the KL term as an expectation under <span class="arithmatex">\(\pi_\theta\)</span> defines the regularized score <span class="arithmatex">\(R_{\text{KL}}\)</span> for a single response:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+R_{\text{KL}}(x,y)
+&amp;=r_{\text{RM}}(x,y)
+-\beta\log\frac{\pi_\theta(y\mid x)}
+{\pi_{\text{ref}}(y\mid x)} \\
+J_{\text{KL}}(\theta)
+&amp;=\mathbb E_{x,\,y\sim\pi_\theta}
+\big[R_{\text{KL}}(x,y)\big]
+\end{aligned}
+\]</div>
+<p><strong>[Sequence-Level Gradient Results]</strong></p>
+<p>Enumerating every sequence <span class="arithmatex">\(y\)</span> is intractable, so we estimate the expectation via Monte Carlo over a rollout batch. By the log-derivative trick, <span class="arithmatex">\(\nabla_\theta J_0\)</span> is (full derivation in Derivation ① below):</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\nabla_\theta J_0
+&amp;=\mathbb E_{x,\,y\sim\pi_\theta}
+\left[
+r_{\text{RM}}(x,y)\,
+\nabla_\theta\log\pi_\theta(y\mid x)
+\right] \\
+&amp;\approx
+\underbrace{\frac{1}{N}\sum_{i=1}^{N}}_{\text{rollout batch mean}}
+\underbrace{r_{\text{RM}}(x_i,y_i)}_{\text{RM score, constant}}
+\cdot
+\underbrace{\nabla_\theta\log\pi_\theta(y_i\mid x_i)}_{\text{actor full-response backward}}
+\end{aligned}
+\]</div>
+<p>This increases the probability of high-scoring responses and pushes down low-scoring ones. Although <span class="arithmatex">\(R_{\text{KL}}\)</span> depends on <span class="arithmatex">\(\pi_\theta\)</span>, the expectation of its own derivative vanishes, keeping the exact same gradient form (see Derivation ② below):</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\nabla_\theta J_{\text{KL}}
+&amp;=\mathbb E_{x,\,y\sim\pi_\theta}
+\left[
+R_{\text{KL}}(x,y)\,
+\nabla_\theta\log\pi_\theta(y\mid x)
+\right] \\
+&amp;\approx
+\frac1N\sum_{i=1}^N
+R_{\text{KL}}(x_i,y_i)\,
+\nabla_\theta\log\pi_\theta(y_i\mid x_i)
+\end{aligned}
+\]</div>
+<details>
+<summary><strong>Derivation ①: Gradient of J₀ — Deriving the Policy Gradient</strong></summary>
+<p>Fix prompt <span class="arithmatex">\(x\)</span> and abbreviate <span class="arithmatex">\(r_{\text{RM}}(x,y)\)</span> as <span class="arithmatex">\(R(y)\)</span> (the RM is frozen and independent of <span class="arithmatex">\(\theta\)</span>). Unlike SFT's per-token CE against one-hot GT, the RL objective is a weighted sum over all possible sequences <span class="arithmatex">\(J_0(\theta) = \sum_y \pi_\theta(y) R(y)\)</span>:</p>
+<p><img src="../assets/11-rl-basics/fig-03.png" alt="Comparison of per-token GT CE in SFT vs. scalar sequence reward in policy gradient" style="width: 615px; max-width: 100%;" /></p>
+<p>Differentiating directly gives <span class="arithmatex">\(\nabla_\theta J_0 = \sum_y \nabla_\theta \pi_\theta(y) R(y)\)</span>, which cannot be summed over all <span class="arithmatex">\(y\)</span>. Two steps make it computable:</p>
+<ul>
+<li><strong>Log-derivative trick</strong>: rearranging <span class="arithmatex">\((\ln f)' = f'/f\)</span> gives <span class="arithmatex">\(\nabla_\theta \pi_\theta = \pi_\theta \nabla_\theta \log \pi_\theta\)</span>, restoring the <span class="arithmatex">\(\pi_\theta\)</span> factor needed to form an expectation.</li>
+<li><strong>Monte Carlo estimation</strong>: approximate <span class="arithmatex">\(\mathbb{E}_{y \sim \pi_\theta}[\cdot]\)</span> by averaging over a rollout batch.</li>
+</ul>
+<div class="arithmatex">\[
+\begin{aligned}
+\nabla_\theta J_0 &amp;= \sum_y \nabla_\theta \pi_\theta(y) \cdot R(y)
+\;\overset{\text{log-deriv}}{=}\; \sum_y \pi_\theta(y) \, \nabla_\theta \log \pi_\theta(y) \cdot R(y)
+\;\overset{\text{def. of }\mathbb{E}}{=}\; \mathbb{E}_{y \sim \pi_\theta}\big[\, \underbrace{R(y)}_{\text{scalar weight}} \cdot \underbrace{\nabla_\theta \log \pi_\theta(y)}_{\text{standard SFT backward}} \,\big] \\
+&amp;\overset{\text{Monte Carlo}}{\approx}\; \underbrace{\frac{1}{N} \sum_{i=1}^{N}}_{\text{rollout batch mean}} \underbrace{R(y_i)}_{\text{RM score, const}} \cdot \underbrace{\nabla_\theta \log \pi_\theta(y_i)}_{\text{standard SFT backward}}
+\end{aligned}
+\]</div>
+<p>The first three equalities are exact identities; only the final <span class="arithmatex">\(\approx\)</span> introduces sampling error. In code, we run an SFT-style forward/backward pass on each sampled <span class="arithmatex">\(y_i\)</span>, weight it by constant <span class="arithmatex">\(R(y_i)\)</span>, and average across the batch (REINFORCE / score function estimator).</p>
+</details>
+<details>
+<summary><strong>Derivation ②: Gradient of J_KL — Why It Matches J₀</strong></summary>
+<p>Differentiating an expectation where both distribution and integrand depend on <span class="arithmatex">\(\theta\)</span> yields two terms:</p>
+<div class="arithmatex">\[
+\nabla_\theta
+\mathbb E_{y\sim\pi_\theta}[R_{\text{KL},\theta}(y)]
+=
+\mathbb E\left[
+R_{\text{KL},\theta}(y)\nabla_\theta\log\pi_\theta(y)
+\right]
++
+\mathbb E\left[
+\nabla_\theta R_{\text{KL},\theta}(y)
+\right]
+\]</div>
+<p>Since RM and ref are frozen, <span class="arithmatex">\(\nabla_\theta R_{\text{KL},\theta}(y) = -\beta\nabla_\theta\log\pi_\theta(y)\)</span>. The expected score function is identically zero:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\mathbb E_{y\sim\pi_\theta}
+\left[\nabla_\theta\log\pi_\theta(y)\right]
+&amp;=\sum_y\pi_\theta(y)\nabla_\theta\log\pi_\theta(y) \\
+&amp;=\sum_y\nabla_\theta\pi_\theta(y)
+=\nabla_\theta\sum_y\pi_\theta(y)
+=\nabla_\theta 1
+=0
+\end{aligned}
+\]</div>
+<p>The second term cancels, leaving <span class="arithmatex">\(\nabla_\theta J_{\text{KL}} = \mathbb E[R_{\text{KL}}\nabla_\theta\log\pi_\theta]\)</span>.</p>
+</details>
+<p><strong>[Basic Surrogate Loss and Token-Level Expansion]</strong></p>
+<p>Because optimizers minimize by default, we negate the objective and expand <span class="arithmatex">\(\log\pi_\theta(y_i \mid x_i) = \sum_t \log\pi_\theta(a_{i,t} \mid s_{i,t})\)</span>:</p>
+<div class="arithmatex">\[
+\mathcal L_{\text{PG,KL}}
+=-\frac1N\sum_i
+\underbrace{\operatorname{stopgrad}(R_{\text{KL},i})}_{\text{const for this update}}
+\underbrace{\log\pi_\theta(y_i\mid x_i)}_{\text{actor receives grad here}}
+=-\frac1N\sum_i\sum_t
+\operatorname{stopgrad}(R_{\text{KL},i})
+\log\pi_\theta(a_{i,t}\mid s_{i,t})
+\]</div>
+<p>The <code>stopgrad</code> follows from derivation ②: the derivative through <span class="arithmatex">\(R_{\text{KL}}\)</span> has <strong>zero expected gradient</strong> (it is not constant across iterations and must still be recomputed on the next rollout). At this stage, every token in a response still shares one scalar <span class="arithmatex">\(R_{\text{KL}}\)</span>.</p>
+<h3 id="32-token-level-weight-1-r_t-and-g_t">3.2 Token-Level Weight (1): <span class="arithmatex">\(r_t\)</span> and <span class="arithmatex">\(G_t\)</span></h3>
+<p>PPO decomposes the sequence weight into per-token credit (later simplified by GRPO). Let <span class="arithmatex">\(g_t = \nabla_\theta \log \pi_\theta(a_t \mid s_t)\)</span>. Any replacement weight <span class="arithmatex">\(w_t\)</span> must preserve the expected gradient:</p>
+<div class="arithmatex">\[
+\mathbb E\left[\sum_t w_tg_t\right]
+=
+\mathbb E\left[R_{\text{KL}}\sum_tg_t\right]
+= 
+\nabla_\theta J_{\text{KL}}
+\]</div>
+<p><strong>[Per-Token Reward <span class="arithmatex">\(r_t\)</span> and Return <span class="arithmatex">\(G_t\)</span>]</strong></p>
+<p>The KL penalty applies at every token while the sequence RM score sits only at the final token (both remain detached under <code>stopgrad</code> along <span class="arithmatex">\(r_t \to G_t \to A_t\)</span>):</p>
+<div class="arithmatex">\[
+r_t = \underbrace{-\beta \,\big(\log \pi_\theta(a_t \mid s_t) - \log \pi_{\text{ref}}(a_t \mid s_t)\big)}_{\text{every token: KL penalty}} \;+\; \underbrace{\mathbb{1}[t = T] \cdot r_{\text{RM}}}_{\text{final token: RM score}}
+\]</div>
+<p><img src="../assets/11-rl-basics/fig-04.png" alt="Per-token reward decomposition: KL penalty at every token plus terminal RM score at t=T" style="width: 702px; max-width: 100%;" /></p>
+<p>Using the undiscounted <span class="arithmatex">\(\gamma = 1\)</span> common in LLM RLHF, define the return-to-go from position <span class="arithmatex">\(t\)</span> to the end (computed backward via <span class="arithmatex">\(G_t = r_t + G_{t+1}\)</span>):</p>
+<div class="arithmatex">\[
+G_t \stackrel{\text{def}}{=} \sum_{k=t}^{T} r_k,
+\qquad
+G_1=\sum_{k=1}^{T}r_k=R_{\text{KL}}
+\]</div>
+<p>Setting <span class="arithmatex">\(\gamma &lt; 1\)</span> switches to discounted returns and no longer matches the undiscounted <span class="arithmatex">\(J_{\text{KL}}\)</span> exactly. Replacing <span class="arithmatex">\(R_{\text{KL}}\)</span> with <span class="arithmatex">\(G_t\)</span> leaves the expected gradient unchanged because past rewards <span class="arithmatex">\(C_t = \sum_{k&lt;t} r_k\)</span> depend only on <span class="arithmatex">\(s_t\)</span> and vanish in expectation against the zero-mean score <span class="arithmatex">\(g_t\)</span> (proof below):</p>
+<div class="arithmatex">\[
+\mathcal L_{\text{PG},G}
+=-\frac1N\sum_i\sum_t
+\operatorname{stopgrad}(G_{i,t})
+\log\pi_\theta(a_{i,t}\mid s_{i,t})
+\]</div>
+<details markdown="1">
+<summary><strong>Proof: Why R_KL Can Be Replaced by G_t</strong></summary>
+
+<p>Let <span class="arithmatex">\(C_t = \sum_{k&lt;t} r_k\)</span>, so <span class="arithmatex">\(R_{\text{KL}} = C_t + G_t\)</span>. Because <span class="arithmatex">\(C_t\)</span> is fixed before sampling <span class="arithmatex">\(a_t\)</span>, it depends only on <span class="arithmatex">\(s_t\)</span>. Combined with <span class="arithmatex">\(\mathbb E_{a_t \mid s_t}[\nabla_\theta \log \pi_\theta(a_t \mid s_t)] = 0\)</span>, past rewards contribute zero expected gradient:</p>
+<div class="arithmatex">\[
+\mathbb E[R_{\text{KL}}g_t]
+=\mathbb E[(C_t+G_t)g_t]
+=\mathbb E[G_tg_t]
+\]</div>
+<p>Summing over all <span class="arithmatex">\(t\)</span> preserves <span class="arithmatex">\(\nabla_\theta J_{\text{KL}}\)</span> in expectation (equality holds in expectation, not per single batch).</p>
+</details>
+<h3 id="33-token-level-weight-2-advantage-and-critic">3.3 Token-Level Weight (2): Advantage and Critic</h3>
+<p>Using <span class="arithmatex">\(G_t\)</span> directly as the weight has two drawbacks:</p>
+<ul>
+<li><strong>No token-level discrimination</strong>: the terminal RM score dominates <span class="arithmatex">\(G_t\)</span> (the KL terms are small), so every token gets nearly identical weight regardless of whether it helped or hurt.</li>
+<li><strong>High variance</strong>: sampling noise in the suffix shifts the entire <span class="arithmatex">\(G_t\)</span> trajectory up or down, producing noisy gradient estimates.</li>
+</ul>
+<p>Subtracting a per-position baseline <span class="arithmatex">\(V(s_t)\)</span> replaces return with <strong>advantage</strong>:</p>
+<div class="arithmatex">\[
+A_t = G_t - V(s_t)
+\]</div>
+<p><span class="arithmatex">\(V(s_t)\)</span> estimates the expected return from state <span class="arithmatex">\(s_t\)</span>, so <span class="arithmatex">\(A_t\)</span> measures how much better the chosen token performed than expected (centered around zero, both positive and negative, providing discrimination and variance reduction).</p>
+<p><img src="../assets/11-rl-basics/fig-06.png" alt="Return G_t vs. value baseline V(s_t) and centered advantage A_t = G_t - V(s_t)" style="width: 470px; max-width: 100%;" /></p>
+<p><span class="arithmatex">\(V\)</span> is predicted by a second trainable model, the <strong>critic</strong>:</p>
+<ul>
+<li><strong>Architecture</strong>: same LLM backbone as the actor, with <code>lm_head</code> replaced by a scalar head <code>nn.Linear(d, 1)</code> emitting <span class="arithmatex">\(V(s_t)\)</span> at every position.</li>
+<li><strong>Training</strong>: minimizes <span class="arithmatex">\(\text{MSE}(V(s_t), G_t)\)</span> across all parameters (typically initialized from the RM, §4.2).</li>
+</ul>
+<h3 id="34-token-level-weight-3-gae">3.4 Token-Level Weight (3): GAE</h3>
+<p>Variance in <span class="arithmatex">\(G_t - V(s_t)\)</span> still accumulates over all sampled future rewards <span class="arithmatex">\(r_k\)</span>. Expanding <span class="arithmatex">\(G_t = r_t + \gamma G_{t+1}\)</span> by one step and substituting the critic's estimate <span class="arithmatex">\(V(s_{t+1})\)</span> for <span class="arithmatex">\(G_{t+1}\)</span> gives the <strong>one-step TD residual</strong>:</p>
+<div class="arithmatex">\[
+\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)
+\]</div>
+<p><span class="arithmatex">\(G_t - V(s_t)\)</span> is unbiased but high-variance; <span class="arithmatex">\(\delta_t\)</span> is low-variance but biased if the critic is inaccurate. <strong>GAE (Generalized Advantage Estimation)</strong> interpolates between the two with decay factor <span class="arithmatex">\(\lambda\)</span>, computed backward from <span class="arithmatex">\(A_{T+1} = 0\)</span>:</p>
+<div class="arithmatex">\[
+A_t = \delta_t + \gamma\lambda \, A_{t+1}
+\]</div>
+<p>Future residuals decay geometrically by <span class="arithmatex">\((\gamma\lambda)^k\)</span>: <span class="arithmatex">\(\lambda = 0\)</span> recovers <span class="arithmatex">\(\delta_t\)</span>, <span class="arithmatex">\(\lambda = 1\)</span> recovers <span class="arithmatex">\(G_t - V(s_t)\)</span>, and LLM RLHF typically uses <span class="arithmatex">\(\gamma = 1, \lambda \approx 0.95\)</span>.</p>
+<p><img src="../assets/11-rl-basics/fig-07.png" alt="GAE bias-variance trade-off knob lambda and exponential decay of future TD residuals" style="width: 642px; max-width: 100%;" /></p>
+<h3 id="35-replacing-the-logprob-term-safe-multi-epoch-data-reuse">3.5 Replacing the Logprob Term: Safe Multi-Epoch Data Reuse</h3>
+<p>Autoregressive rollout is the most expensive stage in the loop (§5), so discarding a rollout batch after one gradient step is wasteful. PPO caches each rollout's token sequences, old logprobs, and <span class="arithmatex">\(A_t\)</span> as <strong>experiences</strong>, reusing them for <strong>ppo-epochs</strong> updates without re-sampling.</p>
+<p>After the first update, <span class="arithmatex">\(\pi_\theta\)</span> diverges from the sampling policy <span class="arithmatex">\(\pi_{\theta_{\text{old}}}\)</span>, violating the on-policy assumption. PPO corrects this with <strong>importance sampling</strong>, replacing <span class="arithmatex">\(\log\pi_t\)</span> in the loss with the probability ratio <span class="arithmatex">\(\rho_t\)</span>:</p>
+<div class="arithmatex">\[
+\rho_t = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}, \qquad \mathcal{L} = -\,\mathbb{E}_t\big[\, \rho_t \, A_t \,\big]
+\]</div>
+<p>Numerator and denominator are probabilities rather than unnormalized logits; in code, <span class="arithmatex">\(\rho_t = \exp(\log\pi_\theta - \log\pi_{\theta_{\text{old}}})\)</span>, where the denominator is cached and the numerator comes from a live actor forward pass.</p>
+<p>Because probability ratios are unbounded (e.g., old <span class="arithmatex">\(0.001\)</span>, new <span class="arithmatex">\(0.5 \Rightarrow \rho_t = 500\)</span>), outlier tokens can destabilize the policy in a single step. PPO clips the ratio (<strong>Proximal</strong> means keeping updates within a local neighborhood):</p>
+<div class="arithmatex">\[
+\mathcal{L}^{\text{clip}} = -\,\mathbb{E}_t\Big[ \min\big( \rho_t A_t, \; \text{clip}(\rho_t,\, 1-\epsilon,\, 1+\epsilon) \, A_t \big) \Big]
+\]</div>
+<p>Once <span class="arithmatex">\(\rho_t\)</span> leaves <span class="arithmatex">\([1-\epsilon, 1+\epsilon]\)</span>, the clipped ratio flattens to a boundary constant with zero gradient, keeping each update near a <span class="arithmatex">\(1 \pm \epsilon\)</span> neighborhood of <span class="arithmatex">\(\pi_{\theta_{\text{old}}}\)</span>. The outer <code>min</code> makes clipping one-sided: it blocks pushing further in the advantage direction while preserving gradients that pull the policy back.</p>
+<p><img src="../assets/11-rl-basics/fig-08.png" alt="PPO clipped objective curves for positive and negative advantage showing one-sided zero-gradient regions" style="width: 686px; max-width: 100%;" /></p>
+<p><img src="../assets/11-rl-basics/fig-09.png" alt="Multi-epoch experience reuse loop with cached old logprobs and live actor updates" style="width: 724px; max-width: 100%;" /></p>
+<p>Train-infer mismatch (Note 04) originates here: the formula assumes numerator and denominator come from identical computation, whereas real systems compute the denominator in an inference engine and the numerator in a training engine, introducing numerical divergence.</p>
+<h3 id="36-assembly-full-actor-loss">3.6 Assembly: Full Actor Loss</h3>
+<p>Both branches merge into the final actor loss (paired with the critic's <span class="arithmatex">\(\text{MSE}(V, G_t)\)</span> loss):</p>
+<div class="arithmatex">\[
+\mathcal{L}^{\text{actor}} = -\,\mathbb{E}_t\Big[ \min\big( \rho_t A_t, \; \text{clip}(\rho_t,\, 1-\epsilon,\, 1+\epsilon) \, A_t \big) \Big]
+\]</div>
+<ul>
+<li><strong>Branch 1 (<span class="arithmatex">\(w_t \to A_t\)</span>)</strong>: per-token <span class="arithmatex">\(r_t\)</span> (§3.2) + critic <span class="arithmatex">\(V\)</span> (§3.3) via GAE recursion (§3.4).</li>
+<li><strong>Branch 2 (<span class="arithmatex">\(\log\pi_t \to\)</span> clipped <span class="arithmatex">\(\rho_t\)</span>)</strong>: importance ratio for multi-epoch reuse with step-size clipping (§3.5).</li>
+</ul>
+<p>Full single-step computation chain (requiring all four models: actor, critic, RM, ref; steps 1–4 run once per step with no gradients, and only step 5 updates weights):</p>
+<ol>
+<li><strong>rollout</strong>: actor autoregressively generates responses (inference workload).</li>
+<li><strong>Four no-grad forward passes</strong>: the actor outputs <code>old_logp</code>, ref outputs <code>ref_logp</code>, RM outputs terminal <span class="arithmatex">\(r_{\text{RM}}\)</span>, and critic outputs per-token <span class="arithmatex">\(V(s_t)\)</span>.</li>
+<li><strong>Assemble <span class="arithmatex">\(r_t\)</span></strong>: compute KL penalty from <code>old_logp - ref_logp</code> and add <span class="arithmatex">\(r_{\text{RM}}\)</span> at the final valid token (§3.2).</li>
+<li><strong>GAE</strong>: run backward recursion over <span class="arithmatex">\(r_t\)</span> and <span class="arithmatex">\(V\)</span> to get <span class="arithmatex">\(A_t\)</span>, and set <span class="arithmatex">\(G_t = A_t + V\)</span> as the critic regression target (§3.3 / §3.4).</li>
+<li><strong>update × ppo-epochs</strong>: actor forward pass computes <code>new_logp</code> → <span class="arithmatex">\(\rho_t\)</span> → clip loss; critic forward pass computes new <span class="arithmatex">\(V\)</span> → <span class="arithmatex">\(\text{MSE}(V, G_t)\)</span>; backprop and step (§3.5).</li>
+</ol>
+<p><img src="../assets/11-rl-basics/fig-10.png" alt="End-to-end single-step RLHF-PPO computation graph across actor, critic, RM, and ref" style="width: 778px; max-width: 100%;" /></p>
+<h2 id="4-four-model-rlhf-instructgpt">4. Four-Model RLHF (InstructGPT)</h2>
+<p>Open-ended dialogue has no programmable scoring rule. <strong>RLHF</strong> (Reinforcement Learning from Human Feedback) trains a <strong>reward model (RM)</strong> on human preferences to supply the reward; InstructGPT (OpenAI, 2022) established the standard three-stage pipeline: <strong>SFT → RM training → PPO</strong>.</p>
+<h3 id="41-rm-turning-preferences-into-scores">4.1 RM: Turning Preferences into Scores</h3>
+<ul>
+<li><strong>Data</strong>: preference pairs <span class="arithmatex">\((x, y_w, y_l)\)</span> where chosen <span class="arithmatex">\(y_w\)</span> beats rejected <span class="arithmatex">\(y_l\)</span>; aggregating many pairwise outcomes fits a continuous scalar score (analogous to ELO).</li>
+<li><strong>Architecture / I/O</strong>: same architecture as the critic (SFT backbone + <code>nn.Linear(d, 1)</code>), initialized from SFT. It takes one <code>(prompt, response)</code> sequence and reads only the final token output as <span class="arithmatex">\(r_\phi(x, y)\)</span>—the only position that attends to the full sequence under a causal mask.</li>
+<li><strong>Training (Stage 2)</strong>: run one forward pass each on <span class="arithmatex">\(y_w\)</span> and <span class="arithmatex">\(y_l\)</span> to get <span class="arithmatex">\(r_w, r_l\)</span>, predict <span class="arithmatex">\(P(y_w \text{ wins}) = \sigma(r_w - r_l)\)</span> under binary CE, then freeze:</li>
+</ul>
+<div class="arithmatex">\[
+\mathcal{L}_{\text{RM}} = -\log \sigma(r_w - r_l), \qquad r_w = r_\phi(x, y_w),\ \ r_l = r_\phi(x, y_l)
+\]</div>
+<p>Forward passes stay pointwise (one sequence → one scalar) while pairwise comparison lives purely in the loss, so the trained RM plugs directly into the PPO loop.</p>
+<p><img src="../assets/11-rl-basics/fig-11.png" alt="Pairwise reward model training with shared weights and Bradley-Terry binary cross-entropy loss" style="width: 595px; max-width: 100%;" /></p>
+<h3 id="42-four-model-system">4.2 Four-Model System</h3>
+<p>Outputs from the first two stages fill the four slots in Stage 3 (PPO):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Architecture</th>
+<th>Source Stage</th>
+<th>Trainable?</th>
+<th>Role in Loop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>actor</strong></td>
+<td>LLM</td>
+<td>SFT model</td>
+<td>✅ Train</td>
+<td>Generates rollouts; updated in training</td>
+</tr>
+<tr>
+<td><strong>critic</strong></td>
+<td>LLM + scalar head</td>
+<td>Typically initialized from RM</td>
+<td>✅ Train</td>
+<td>Estimates per-token <span class="arithmatex">\(V(s_t)\)</span> for GAE</td>
+</tr>
+<tr>
+<td><strong>RM</strong></td>
+<td>LLM + scalar head</td>
+<td>SFT model + §4.1 preference training</td>
+<td>❄️ Frozen</td>
+<td>Response-level reward scoring</td>
+</tr>
+<tr>
+<td><strong>ref</strong></td>
+<td>LLM</td>
+<td>Frozen copy of SFT model</td>
+<td>❄️ Frozen</td>
+<td>Baseline logprobs for KL penalty</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-from-scratch-basicppo">4.3 From-Scratch BasicPPO</h3>
+<p>This minimal toy-scale implementation (vocab 100, hidden 64; analogous to BasicMoE in <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_02_MoE.html">01_02</a>) runs directly on CPU; see <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/11_basic_ppo.ipynb">11_basic_ppo.ipynb</a> for the full notebook.</p>
+<p><img src="../assets/11-rl-basics/fig-10.png" alt="End-to-end single-step RLHF-PPO computation graph mapped to BasicPPO functions" style="width: 778px; max-width: 100%;" /></p>
+<p><strong>[Core Pure Functions (Interview Focus)]</strong></p>
+<p>The pipeline splits into two RLHF preprocessing helpers (<code>sft_logprob</code>, <code>compute_rewards</code>) and two pure PPO core functions (<code>compute_gae</code>, <code>ppo_loss</code>):</p>
+<ul>
+<li><code>sft_logprob</code>: SFT-style per-token logprob <span class="arithmatex">\(\log\pi_t\)</span> (§3.0)</li>
+<li><code>compute_rewards</code>: per-token reward <span class="arithmatex">\(r_t\)</span> (§3.2)</li>
+<li><code>compute_gae</code>: GAE advantage <span class="arithmatex">\(A_t\)</span> (§3.4)</li>
+<li><code>ppo_loss</code>: clipped actor loss (§3.6)</li>
+</ul>
+<p><strong>① logprob + ② per-token reward</strong> (RLHF preprocessing):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">sft_logprob</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">):</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="sd">    Compute per-token logprobs over the response span (§3.0), matching per-token CE in SFT.</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="sd">    - model: actor or ref</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="sd">    - ids: concatenated prompt + response sequence, shape (B, T)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    - p_len: prompt length used to slice off the prompt span</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="sd">    - log π(a_t | s_t) for each response token, shape (B, T_resp)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">    """</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="c1"># Shift left by 1: feed ids[:-1] so position j predicts the actual next token ids[j+1] (teacher forcing)</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">logp</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">ids</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">log_softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>      <span class="c1"># (B, T-1, V)  dist at pos j predicts ids[j+1]</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">tgt</span>  <span class="o">=</span> <span class="n">ids</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>                <span class="c1"># (B, T-1, 1)  labels shifted right by 1, same as SFT</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">logp</span> <span class="o">=</span> <span class="n">logp</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">tgt</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>        <span class="c1"># (B, T-1)     gather logprob of actual token a_t</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="c1"># First response token is at index p_len; after the left shift its prediction is at p_len-1</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="k">return</span> <span class="n">logp</span><span class="p">[:,</span> <span class="n">p_len</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:]</span>                     <span class="c1"># (B, T_resp)  keep response span only; exclude prompt</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="k">def</span><span class="w"> </span><span class="nf">compute_rewards</span><span class="p">(</span><span class="n">old_logp</span><span class="p">,</span> <span class="n">ref_logp</span><span class="p">,</span> <span class="n">r_rm</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="sd">    Assemble per-token reward r_t (§3.2): KL penalty at every token + RM score on the last valid token.</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="sd">    - old_logp / ref_logp: actor / ref logprobs on the same sequence, shape (B, T_resp)</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="sd">    - r_rm: sequence-level scalar RM score, shape (B,)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="sd">    - mask: 1 for valid response tokens, 0 for post-EOS padding, shape (B, T_resp)</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="sd">    - immediate per-token reward, shape (B, T_resp)</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="sd">    """</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="n">r</span> <span class="o">=</span> <span class="o">-</span><span class="n">beta</span> <span class="o">*</span> <span class="p">(</span><span class="n">old_logp</span> <span class="o">-</span> <span class="n">ref_logp</span><span class="p">)</span> <span class="o">*</span> <span class="n">mask</span>       <span class="c1"># KL penalty, zeroed on pad positions</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">long</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>                   <span class="c1"># index of last valid token per sequence</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="n">r</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span> <span class="n">last</span><span class="p">]</span> <span class="o">+=</span> <span class="n">r_rm</span>           <span class="c1"># add RM score at last valid token (§3.2: 1[t=T]·r_RM)</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="k">return</span> <span class="n">r</span>
+</code></pre></div>
+<p><strong>③ GAE advantage + ④ clipped loss</strong> (PPO core; <code>compute_gae</code> uses EOS/pad <code>mask</code> in place of standard <code>dones</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">compute_gae</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">0.95</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="sd">    Compute Generalized Advantage Estimation (GAE) (§3.4) via backward recursion:</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="sd">    δ_t = r_t + γV_{t+1} − V_t, A_t = δ_t + γλ·A_{t+1}</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="sd">    Args:</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="sd">    - r: immediate per-token reward, shape (B, T_resp)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="sd">    - v: critic value estimate V(s_t), shape (B, T_resp)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="sd">    - mask: 1 for valid tokens, 0 for pad; doubles as (1 − done), shape (B, T_resp)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="sd">    - gamma / lam: discount factor / GAE decay factor</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="sd">    - adv: advantage A_t used as actor weights, shape (B, T_resp)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="sd">    - ret: A_t + V_t used as critic regression targets (0 on pad), shape (B, T_resp)</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="sd">    """</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">adv</span><span class="p">,</span> <span class="n">A</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="mi">0</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])):</span>          <span class="c1"># walk backward from the last position</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="k">if</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">r</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>            <span class="n">nonterm</span> <span class="o">=</span> <span class="n">mask</span><span class="p">[:,</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>               <span class="c1"># whether the next position is still a valid token</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>            <span class="n">v_next</span>  <span class="o">=</span> <span class="n">v</span><span class="p">[:,</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">nonterm</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>            <span class="n">nonterm</span><span class="p">,</span> <span class="n">v_next</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>                 <span class="c1"># rightmost boundary: no next state</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="n">delta</span> <span class="o">=</span> <span class="n">r</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">v_next</span> <span class="o">-</span> <span class="n">v</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span>         <span class="c1"># one-step TD residual δ_t</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="n">A</span> <span class="o">=</span> <span class="n">delta</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">nonterm</span> <span class="o">*</span> <span class="n">A</span>               <span class="c1"># reset when crossing into pad (nonterm=0)</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="n">adv</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">A</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="k">return</span> <span class="n">adv</span> <span class="o">*</span> <span class="n">mask</span><span class="p">,</span> <span class="p">(</span><span class="n">adv</span> <span class="o">+</span> <span class="n">v</span><span class="p">)</span> <span class="o">*</span> <span class="n">mask</span>            <span class="c1"># zero out pad positions</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="k">def</span><span class="w"> </span><span class="nf">ppo_loss</span><span class="p">(</span><span class="n">new_logp</span><span class="p">,</span> <span class="n">old_logp</span><span class="p">,</span> <span class="n">adv</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">0.2</span><span class="p">):</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="sd">    Compute clipped actor loss (§3.6): −E[ min(ρ_t·A_t, clip(ρ_t, 1±ε)·A_t) ], averaged over valid tokens.</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="sd">    Args:</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="sd">    - new_logp: live forward pass from current actor (only tensor with grad), shape (B, T_resp)</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="sd">    - old_logp: cached logprobs from rollout (constant), shape (B, T_resp)</span>
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="sd">    - adv: GAE advantage A_t (constant), shape (B, T_resp)</span>
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a><span class="sd">    - mask: 1 for valid tokens, 0 for pad, shape (B, T_resp)</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="sd">    - scalar loss</span>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a><span class="sd">    """</span>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    <span class="n">ratio</span> <span class="o">=</span> <span class="p">(</span><span class="n">new_logp</span> <span class="o">-</span> <span class="n">old_logp</span><span class="p">)</span><span class="o">.</span><span class="n">exp</span><span class="p">()</span>            <span class="c1"># ρ_t = π_θ/π_old via exp of logprob diff (§3.5)</span>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>    <span class="n">surr1</span> <span class="o">=</span> <span class="n">ratio</span> <span class="o">*</span> <span class="n">adv</span>                            <span class="c1"># unclipped surrogate</span>
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>    <span class="n">surr2</span> <span class="o">=</span> <span class="n">ratio</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">eps</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">eps</span><span class="p">)</span> <span class="o">*</span> <span class="n">adv</span>    <span class="c1"># clipped to [1-ε, 1+ε]</span>
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>    <span class="n">loss</span>  <span class="o">=</span> <span class="o">-</span><span class="n">torch</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">surr1</span><span class="p">,</span> <span class="n">surr2</span><span class="p">)</span>               <span class="c1"># pessimistic bound (§3.6): zero grad past clip</span>
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">loss</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>        <span class="c1"># masked mean excluding pad positions</span>
+</code></pre></div>
+<p>The first three functions take no-grad tensors and emit constants; only <code>new_logp</code> in <code>ppo_loss</code> carries gradients.</p>
+<p><strong>[Supporting Components: Four Models and Rollout]</strong></p>
+<p>Only two architectures exist: <code>Actor</code> with <code>lm_head</code>, and <code>ScalarLM</code> with a scalar head (shared by critic and RM, §3.3 / §4.1):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">V</span><span class="p">,</span> <span class="n">D</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">64</span>                                   <span class="c1"># vocab / hidden size (toy scale)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">EOS</span> <span class="o">=</span> <span class="mi">0</span>                                           <span class="c1"># reserve token 0 as EOS marking response end</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">MiniLM</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="sd">"""Shared backbone: embedding + 2-layer causal transformer returning per-position hidden states."""</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">emb</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">D</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">layer</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoderLayer</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="n">nhead</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">dim_feedforward</span><span class="o">=</span><span class="mi">4</span> <span class="o">*</span> <span class="n">D</span><span class="p">,</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>                                           <span class="n">dropout</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># disable dropout for determinism</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">TransformerEncoder</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">num_layers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>                      <span class="c1"># [B,T] -&gt; [B,T,D]</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">mask</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Transformer</span><span class="o">.</span><span class="n">generate_square_subsequent_mask</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">emb</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span> <span class="n">is_causal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">class</span><span class="w"> </span><span class="nc">Actor</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">    </span><span class="sd">"""LLM policy: backbone + lm_head."""</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">lm</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lm_head</span> <span class="o">=</span> <span class="n">MiniLM</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="n">V</span><span class="p">)</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>                      <span class="c1"># -&gt; [B,T,V] logits</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lm_head</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lm</span><span class="p">(</span><span class="n">ids</span><span class="p">))</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">n_new</span><span class="p">):</span>              <span class="c1"># toy rollout without KV cache</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_new</span><span class="p">):</span>                   <span class="c1"># production uses an inference engine (§5.2)</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>            <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="p">(</span><span class="n">ids</span><span class="p">)[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>     <span class="c1"># production stops early once all sequences emit EOS</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>            <span class="n">ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">ids</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>        <span class="k">return</span> <span class="n">ids</span>                               <span class="c1"># fixed n_new tokens; post-EOS masked out downstream</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="k">class</span><span class="w"> </span><span class="nc">ScalarLM</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="w">    </span><span class="sd">"""Shared by critic and RM: backbone + scalar head."""</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">lm</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span> <span class="o">=</span> <span class="n">MiniLM</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>                      <span class="c1"># -&gt; [B,T] one scalar per position</span>
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lm</span><span class="p">(</span><span class="n">ids</span><span class="p">))</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a><span class="n">actor</span>  <span class="o">=</span> <span class="n">Actor</span><span class="p">()</span>                                 <span class="c1"># ✅ trainable</span>
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a><span class="n">critic</span> <span class="o">=</span> <span class="n">ScalarLM</span><span class="p">()</span>                              <span class="c1"># ✅ trainable (typically initialized from RM)</span>
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a><span class="n">rm</span>     <span class="o">=</span> <span class="n">ScalarLM</span><span class="p">()</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>                       <span class="c1"># ❄️ frozen; random weights standing in for §4.1 RM</span>
+<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a><span class="n">ref</span>    <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">actor</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>             <span class="c1"># ❄️ frozen; initial snapshot of actor</span>
+</code></pre></div>
+<p><strong>[One Training Step]</strong></p>
+<p>The four comment blocks match the §3.6 computation chain (reward assembly + GAE grouped into step 3); only step 4 carries gradients:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">([</span><span class="o">*</span><span class="n">actor</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="o">*</span><span class="n">critic</span><span class="o">.</span><span class="n">parameters</span><span class="p">()],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">ppo_step</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">n_new</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ppo_epochs</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">p_len</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="n">prompt</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">prompt</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="c1"># 1) rollout: inference workload</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">ids</span> <span class="o">=</span> <span class="n">actor</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">n_new</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="c1"># Prompt span is sliced off in sft_logprob via p_len; this mask only excludes post-EOS response padding.</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="c1"># Variable-length responses emit EOS at different positions; tokens after EOS are pad.</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">eos</span>  <span class="o">=</span> <span class="p">(</span><span class="n">ids</span><span class="p">[:,</span> <span class="n">p_len</span><span class="p">:]</span> <span class="o">==</span> <span class="n">EOS</span><span class="p">)</span><span class="o">.</span><span class="n">long</span><span class="p">()</span>            <span class="c1"># (B, n_new)  1 at EOS positions</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="c1"># cumsum counts EOS up to current pos; subtracting current pos gives strictly prior EOS count (==0 means up to and incl. first EOS)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">eos</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">eos</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>        <span class="c1"># (B, n_new)  1 up to first EOS (inclusive), 0 after</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">long</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>                     <span class="c1"># (B,)  index of last valid token within response span</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="c1"># 2) 4x no-grad forward; outputs form cached experiences held constant during updates</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="n">old_logp</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">actor</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>  <span class="c1"># (B, T_resp) denominator of ρ_t (§3.5)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="n">ref_logp</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>    <span class="c1"># (B, T_resp) KL reference (§3.2)</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="c1"># V(s_t) = value before generating response token t = critic output at position t-1;</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>        <span class="c1"># shifted left by 1 like logp, so response span slices [p_len-1:-1]</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>        <span class="n">v</span>        <span class="o">=</span> <span class="n">critic</span><span class="p">(</span><span class="n">ids</span><span class="p">)[:,</span> <span class="n">p_len</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>     <span class="c1"># (B, T_resp) V(s_t) for each response position</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>        <span class="n">r_rm</span>     <span class="o">=</span> <span class="n">rm</span><span class="p">(</span><span class="n">ids</span><span class="p">)[</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">B</span><span class="p">),</span> <span class="n">p_len</span> <span class="o">+</span> <span class="n">last</span><span class="p">]</span>  <span class="c1"># (B,) p_len+last = absolute index of final token; use as sequence score (§4.1)</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="c1"># 3) reward assembly + GAE</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="n">rewards</span>  <span class="o">=</span> <span class="n">compute_rewards</span><span class="p">(</span><span class="n">old_logp</span><span class="p">,</span> <span class="n">ref_logp</span><span class="p">,</span> <span class="n">r_rm</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="n">adv</span><span class="p">,</span> <span class="n">ret</span> <span class="o">=</span> <span class="n">compute_gae</span><span class="p">(</span><span class="n">rewards</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="c1"># 4) update: reuse cached experiences for ppo_epochs passes (training workload)</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ppo_epochs</span><span class="p">):</span>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>        <span class="n">new_logp</span> <span class="o">=</span> <span class="n">sft_logprob</span><span class="p">(</span><span class="n">actor</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="n">p_len</span><span class="p">)</span>  <span class="c1"># only logprob with gradients</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>        <span class="n">actor_loss</span> <span class="o">=</span> <span class="n">ppo_loss</span><span class="p">(</span><span class="n">new_logp</span><span class="p">,</span> <span class="n">old_logp</span><span class="p">,</span> <span class="n">adv</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>           <span class="c1"># §3.5 / 3.6</span>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>        <span class="n">v_pred</span>     <span class="o">=</span> <span class="n">critic</span><span class="p">(</span><span class="n">ids</span><span class="p">)[:,</span> <span class="n">p_len</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>        <span class="n">value_loss</span> <span class="o">=</span> <span class="p">((</span><span class="n">v_pred</span> <span class="o">-</span> <span class="n">ret</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>   <span class="c1"># masked MSE (§3.3)</span>
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>        <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="p">(</span><span class="n">actor_loss</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">value_loss</span><span class="p">)</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="k">return</span> <span class="n">actor_loss</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">value_loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>                                <span class="c1"># run 3 smoke-test steps</span>
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">ppo_step</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">))))</span>
+</code></pre></div>
+<p>With a random RM, this loop only checks wiring rather than convergence (oscillating loss is expected; correctness checks are in §6). Production implementations add four engineering details:</p>
+<ul>
+<li><strong>Variable-length prompt attention mask</strong>: real batches left-pad prompts and apply a padding mask so attention skips pad tokens (the toy <code>MiniLM</code> only applies a causal mask).</li>
+<li><strong>Alternative KL placement</strong>: instead of folding KL into <span class="arithmatex">\(r_t\)</span> (§3.2), add it directly to the loss (<span class="arithmatex">\(\mathcal{L}^{\text{actor}} + \beta \cdot \text{KL}\)</span>), as in GRPO (Note 02).</li>
+<li><strong>Dual engines</strong>: production runs <code>generate</code> on an inference engine (vLLM) and updates on a training engine (Megatron / FSDP), holding separate weight copies (§5 onward).</li>
+<li><strong>Stability tricks</strong>: batch advantage whitening, reward clipping, entropy bonus (to prevent premature policy collapse), value clipping, and separate actor / critic optimizers.</li>
+</ul>
+<h2 id="5-resource-profile">5. Resource Profile</h2>
+<h3 id="51-memory-budget">5.1 Memory Budget</h3>
+<p>For a 7B model in bf16 mixed precision with Adam:</p>
+<ul>
+<li><strong>Trainable state</strong> (actor / critic): weights 2 + grads 2 + fp32 master 4 + Adam states 8 = <strong>16 bytes/param</strong>.</li>
+<li><strong>Frozen state</strong> (RM / ref): bf16 weights only = <strong>2 bytes/param</strong>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>State</th>
+<th>Memory (7B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>actor</td>
+<td>Trainable</td>
+<td>~112 GB</td>
+</tr>
+<tr>
+<td>critic</td>
+<td>Trainable</td>
+<td>~112 GB</td>
+</tr>
+<tr>
+<td>RM</td>
+<td>Frozen</td>
+<td>~14 GB</td>
+</tr>
+<tr>
+<td>ref</td>
+<td>Frozen</td>
+<td>~14 GB</td>
+</tr>
+<tr>
+<td>Total (excl. activations / KV cache)</td>
+<td></td>
+<td><strong>~250 GB</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Exceeds a single GPU</strong>: ~250 GB does not fit on one GPU, requiring multi-GPU placement across all four models.</li>
+<li><strong>One set of weights, two runtimes</strong>: rollout requires KV cache and an inference runtime while the actor's optimizer states sit idle.</li>
+</ul>
+<h3 id="52-compute-characteristics-of-both-workloads">5.2 Compute Characteristics of Both Workloads</h3>
+<p>Details are in <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">05_01 Inference Fundamentals</a>; below are the contrasts that drive system design:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Rollout (Inference)</th>
+<th>Update (Training)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compute pattern</td>
+<td>Autoregressive, token-by-token decode</td>
+<td>Teacher forcing, single full-sequence forward + backward</td>
+</tr>
+<tr>
+<td>Bottleneck</td>
+<td>Memory-bandwidth-bound</td>
+<td>Compute-bound</td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>Variable, bounded by the longest response</td>
+<td>Relatively fixed</td>
+</tr>
+<tr>
+<td>Preferred engine</td>
+<td>vLLM / SGLang (KV cache / continuous batching)</td>
+<td>Megatron / FSDP (parallelism / optimizer sharding)</td>
+</tr>
+</tbody>
+</table>
+<p>The two workloads prefer different engines: production systems run inference and training on separate engines, maintaining a copy of the weights in each.</p>
+<p><img src="../assets/11-rl-basics/fig-12.png" alt="Step timeline showing rollout long-tail stragglers dominating wall-clock time before reward, advantage, and update" style="width: 674px; max-width: 100%;" /></p>
+<p>Rollout typically dominates wall-clock time (well over half in long-horizon reasoning tasks); batch latency is dictated by the longest response while shorter sequences sit idle—the straggler tail that asynchronous RL addresses.</p>
+<h3 id="53-three-takeaways-and-roadmap">5.3 Three Takeaways and Roadmap</h3>
+<ul>
+<li><strong>Expensive</strong>: four models start at ~250 GB, dominated by the two trainable models.</li>
+<li><strong>Slow</strong>: every step embeds full autoregressive inference, bottlenecked by the rollout tail.</li>
+<li><strong>Conflicting runtimes</strong>: dual workloads need dual engines, requiring cross-system weight sync.</li>
+</ul>
+<p>Follow-up notes branch along two tracks:</p>
+<ul>
+<li><strong>Algorithm track (02)</strong>: shrink the active model count—DPO removes rollout and RM; GRPO removes the critic.</li>
+<li><strong>Systems track (03–04, train-infer coordination and consistency)</strong>:<ul>
+<li><strong><a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">03 Sync vs. Async</a></strong>: hybrid control, multi-GPU placement (colocated vs. disaggregated), and asynchronous pipelining (at the cost of policy staleness).</li>
+<li><strong>04 Weight Sync &amp; Consistency</strong>: resharding/syncing weights across engines and fixing the numerical mismatch in §3.5's ratio under async dual-engine setups.</li>
+</ul>
+</li>
+<li><strong>Extensions</strong>: <strong><a href="04_05_diffusionRL.html">05 Diffusion RL</a></strong> (adapting GRPO to flow-matching models) and future Agentic RL.</li>
+</ul>
+<h2 id="6-implementation-verification">6. Implementation &amp; Verification</h2>
+<p>The toy-scale setup (vocab 100, hidden 64) runs in seconds on CPU—see <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/11_basic_ppo.ipynb">11_basic_ppo.ipynb</a>, where §1–3 hold §4.3's code and §4 runs verification. Because RL lacks per-token GT, verification uses two checks:</p>
+<p><strong>① Per-function reference checks</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Reference Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sft_logprob</code></td>
+<td>Target-token logprob <span class="arithmatex">\(= -\text{CE}\)</span>, matching <code>-F.cross_entropy</code></td>
+</tr>
+<tr>
+<td><code>compute_rewards</code></td>
+<td>With actor == ref, KL is identically 0 and only the last valid token receives the RM score</td>
+</tr>
+<tr>
+<td><code>compute_gae</code></td>
+<td><span class="arithmatex">\(\lambda{=}1\)</span> recovers <span class="arithmatex">\(G_t - V_t\)</span>, <span class="arithmatex">\(\lambda{=}0\)</span> equals <span class="arithmatex">\(\delta_t\)</span>, intermediate values match <span class="arithmatex">\(\sum_l (\gamma\lambda)^l \delta_{t+l}\)</span>, and pad positions are zeroed</td>
+</tr>
+<tr>
+<td><code>ppo_loss</code></td>
+<td>Out-of-bounds ratio has 0 gradient along the advantage direction and nonzero corrective gradient; <span class="arithmatex">\(\rho{=}1\)</span> reduces to policy gradient</td>
+</tr>
+</tbody>
+</table>
+<p><strong>② End-to-end reward rise</strong>: swap in a deterministic toy reward and train for several hundred steps; a steady rise in batch mean reward validates end-to-end consistency.</p>
+<p><img src="../assets/11-rl-basics/fig-13.png" alt="CPU training curve showing batch mean toy reward rising from 0.28 to a ~11.8 plateau over 200 steps" width="60%" /></p>
+<p>On CPU, both checks pass: batch mean reward climbs from 0.28 to 11.9 (warmup → steep climb → ~11.8 plateau).</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/heading-font.js"></script>
+      
+        <script src="../../javascripts/lang-switch.js"></script>
+      
+        <script src="../../javascripts/katex.js"></script>
+      
+        <script src="../../javascripts/mmv.js"></script>
+      
+        <script src="../../katex/katex.min.js"></script>
+      
+        <script src="../../katex/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>

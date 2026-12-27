@@ -1,0 +1,2470 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MLSys self-study notes with runnable code">
+      
+      
+      
+        <link rel="canonical" href="https://zoey-cheng.github.io/MLSys-Learning-Notes/en/04_RL/04_05_diffusionRL.html">
+      
+      
+        <link rel="prev" href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">
+      
+      
+        <link rel="next" href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">
+      
+      
+        
+          <link rel="alternate" href="../../04_RL/04_05_diffusionRL.html" hreflang="zh">
+        
+          <link rel="alternate" href="04_05_diffusionRL.html" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>05-Diffusion RL vs. LLM RL - MLSys Self-Study Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../katex/katex.min.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#05-diffusion-rl-vs-llm-rl" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-header__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLSys Self-Study Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              05-Diffusion RL vs. LLM RL
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../04_RL/04_05_diffusionRL.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="04_05_diffusionRL.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="MLSys Self-Study Notes" class="md-nav__button md-logo" aria-label="MLSys Self-Study Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLSys Self-Study Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Zoey-Cheng/MLSys-Learning-Notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Transformer Architecture: LLaMA Walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_02_MoE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-MoE Architecture: From Basics to DeepSeek & Qwen3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_03_VLM.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-VLM: From ViT/CLIP to Qwen2-VL & DeepSeek-OCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_04_Diffusion%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04-Diffusion (Part 1): From VAE to DDPM & DDIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion (Part 2): From Latent Diffusion to DiT & FLUX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Parallelism
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Parallelism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Distributed Training Fundamentals: Collectives & Single-GPU Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Training Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_01_Pretrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Pre-training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Supervised Fine-Tuning (SFT)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-RL Training Fundamentals: Loop & RLHF-PPO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Algorithm Evolution: DPO / GRPO / DAPO / OPD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-Train-Infer Coordination: Sync vs. Async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion RL vs. LLM RL
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="04_05_diffusionRL.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-Diffusion RL vs. LLM RL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-structural-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Structural Mapping
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Structural Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-diffusion-recap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Diffusion Recap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-training" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Training
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-how-grpo-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. How GRPO Works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. How GRPO Works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-rollout-trajectories-and-pairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Rollout: Trajectories and Pairs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-advantage-group-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Advantage: Group Normalization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-logprob" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Logprob
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-train-infer-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Train-Infer Mismatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-workload-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Workload Profile
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Workload Profile">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-transfer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Transfer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-code-skeleton-of-a-single-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Code: Skeleton of a Single Step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference Optimization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference Optimization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Inference Fundamentals: Prefill/Decode, Metrics & KV Cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernels & Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Kernels & Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E7%AE%97%E5%AD%90/05_01_CUDA%E5%85%A5%E9%97%A8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-CUDA Kernel Basics (From-Scratch Ops)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ♪ Coding Quick Ref
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ♪ Coding Quick Ref
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_01_%E6%A8%A1%E5%9E%8B.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_02_%E6%8E%A8%E7%90%86.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E9%9D%A2%E8%AF%95%E6%89%8B%E5%86%99%E9%A2%98/07_03_%E7%AE%97%E5%AD%90CUDA.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-CUDA Kernels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-structural-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Structural Mapping
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Structural Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-diffusion-recap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Diffusion Recap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-training" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Training
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-how-grpo-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. How GRPO Works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. How GRPO Works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-rollout-trajectories-and-pairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Rollout: Trajectories and Pairs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-advantage-group-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Advantage: Group Normalization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-logprob" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Logprob
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-train-infer-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Train-Infer Mismatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-workload-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Workload Profile
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Workload Profile">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-transfer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Transfer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-code-skeleton-of-a-single-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Code: Skeleton of a Single Step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="05-diffusion-rl-vs-llm-rl">05-Diffusion RL vs. LLM RL</h1>
+<div class="admonition note">
+<p class="admonition-title">English Edition</p>
+<p>Originally written in <a href="../../04_RL/04_05_diffusionRL.html">Chinese</a> to keep learning velocity high, and translated into English with AI assistance (still being polished).</p>
+</div>
+<blockquote>
+<p><strong>TL;DR</strong>: Compared with LLMs, the GRPO pipeline stays intact—only the per-step output changes from "next token" to "one denoising step." Every other difference follows from this change: logprob switches to Gaussian log-density, KV cache disappears, and the dominant cross-pool transfer flips from weights to trajectories.</p>
+</blockquote>
+<ul>
+<li><strong>[Quick Ref — From-Scratch Code]</strong>: Single-step skeleton (§4) | <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/15_diffusion_grpo.ipynb">ipynb</a> | <a href="https://colab.research.google.com/github/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/15_diffusion_grpo.ipynb">Colab</a></li>
+</ul>
+<h2 id="overview">Overview</h2>
+<p>This note adapts GRPO to diffusion models (text-to-image and text-to-video) via <strong>Flow-GRPO</strong>, targeting SD3-era flow-matching models (§1.1). Organized around what stays the same vs. what changes relative to LLM RL:</p>
+<ul>
+<li><strong>§1 Structural Mapping</strong>: diffusion recap and GRPO component mapping</li>
+<li><strong>§2 How GRPO Works</strong>: rollout, advantage, logprob, loss, and train-infer mismatch</li>
+<li><strong>§3 Workload Profile</strong>: memory, compute, and data transfer</li>
+<li><strong>§4 Skeleton</strong>: runnable single-step code</li>
+</ul>
+<blockquote>
+<p>Reference frameworks: <code>miles</code> (LLM RL) and its sister repo <code>miles_diffusion</code> (diffusion RL); their differences stem mainly from workload shape.</p>
+<p>All numbers come from the SD3 script in <code>miles_diffusion</code> (<code>scripts/run_diffusion_grpo_sd3_hps_sglang.py</code>): SD3.5-Medium generating <code>512×512</code> images, 10 denoising steps, CFG 4.5, LoRA rank 32, fp16 forward passes for both training and inference, 2 colocated GPUs; 8 prompts × 16 images = 128 trajectories per step across 2 optimization windows; scored by HPS (an image-text reward scorer trained on human preferences).</p>
+<p>Code revisions: <code>miles_diffusion</code> commit <code>81c7a781</code> and <code>sglang</code> branch <code>sglang-miles-pin</code> commit <code>7b6993a3</code> (verified 2026-11-14).</p>
+</blockquote>
+<h2 id="1-structural-mapping">1. Structural Mapping</h2>
+<h3 id="11-diffusion-recap">1.1 Diffusion Recap</h3>
+<p>A brief refresher on the diffusion primitives used below; full derivations are in <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_04_Diffusion%E5%9F%BA%E7%A1%80.html">Diffusion (Part 1)</a> and <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_05_Diffusion%E8%BF%9B%E9%98%B6.html">Diffusion (Part 2)</a>.</p>
+<p><strong>[DDPM and the Denoising Network]</strong></p>
+<p>Unlike LLMs, which generate token by token, diffusion models use a fixed formula for forward noising and a learned network <span class="arithmatex">\(f_\theta(x_t,\ t,\ c)\)</span> for reverse denoising. The network takes a noisy image <span class="arithmatex">\(x_t\)</span>, timestep <span class="arithmatex">\(t\)</span>, and text conditioning <span class="arithmatex">\(c\)</span>, and outputs a tensor with the same shape as <span class="arithmatex">\(x_t\)</span>; swapping the backbone from U-Net to DiT leaves the framework unchanged.</p>
+<p>Taking <strong>DDPM</strong> as the baseline:</p>
+<ul>
+<li><strong>Forward noising</strong>: steps via <span class="arithmatex">\(x_t = \sqrt{\alpha_t}\,x_{t-1} + \sqrt{\beta_t}\,\epsilon_t\)</span> (linearly increasing <span class="arithmatex">\(\beta_t\)</span>, <span class="arithmatex">\(\alpha_t = 1-\beta_t\)</span>), collapsing in one jump to <span class="arithmatex">\(x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon\)</span>. Here <span class="arithmatex">\(\epsilon \sim \mathcal N(0, I)\)</span>, and <span class="arithmatex">\(\bar\alpha_t = \alpha_1 \cdots \alpha_t\)</span> decays slowly at first, then rapidly toward 0.</li>
+<li><strong>Reverse denoising</strong>: given only <span class="arithmatex">\(x_t\)</span>, both <span class="arithmatex">\(x_0\)</span> and <span class="arithmatex">\(\epsilon\)</span> are unknown, so <span class="arithmatex">\(f_\theta\)</span> is trained to predict the noise <span class="arithmatex">\(\epsilon\)</span> rather than the next image.</li>
+<li><strong>Training vs. inference</strong>: training samples a random <span class="arithmatex">\(t\)</span>, jumps directly from <span class="arithmatex">\(x_0\)</span> to <span class="arithmatex">\(x_t\)</span>, and runs 1 forward pass per sample under MSE loss. Inference starts from pure noise <span class="arithmatex">\(x_T\)</span>, runs 1 forward pass per step to compute the posterior mean and add noise to sample <span class="arithmatex">\(x_{t-1}\)</span>, and iterates ~1,000 steps to reach <span class="arithmatex">\(x_0\)</span>.</li>
+</ul>
+<p><strong>[DDIM and Flow Matching]</strong></p>
+<p>DDIM swaps only the reverse sampling rule without retraining. SD3 adopts <strong>flow matching</strong>, replacing the noising path with constant-velocity linear interpolation <span class="arithmatex">\(x_t = x_0 + t\,v\)</span> (each +0.1 increment in <span class="arithmatex">\(t \in [0, 1]\)</span> covers 10% of the path, with velocity <span class="arithmatex">\(v = \epsilon - x_0\)</span>):</p>
+<p><img src="../assets/15-diffusion-rl/fig-01.png" alt="Comparison of noising paths, step density, and sampling rules across DDPM, DDIM, and flow matching" width="860" /></p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th><span class="arithmatex">\(x_t\)</span></th>
+<th>Network target</th>
+<th>Sampling method</th>
+<th>Per-step randomness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDPM</td>
+<td><span class="arithmatex">\(\sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon\)</span></td>
+<td>Noise <span class="arithmatex">\(\epsilon\)</span></td>
+<td>Step-by-step, ~1,000 steps</td>
+<td>Yes (SDE)</td>
+</tr>
+<tr>
+<td>DDIM</td>
+<td>Same as DDPM</td>
+<td>Same as DDPM (no retraining)</td>
+<td>Step-skipping, tens of steps</td>
+<td>No (ODE)</td>
+</tr>
+<tr>
+<td>Flow matching</td>
+<td><span class="arithmatex">\((1-t)\,x_0 + t\,\epsilon\)</span></td>
+<td>Velocity <span class="arithmatex">\(v\)</span></td>
+<td>Euler: <span class="arithmatex">\(x \leftarrow x - v\,\Delta t\)</span></td>
+<td>No (ODE)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Training vs. inference</strong>: training samples <span class="arithmatex">\(t \in [0, 1]\)</span>, constructs <span class="arithmatex">\(x_t\)</span>, and uses <span class="arithmatex">\(v = \epsilon - x_0\)</span> as ground truth; inference follows a fixed <span class="arithmatex">\(t\)</span> schedule and steps back via <span class="arithmatex">\(x \leftarrow x - \hat v\,\Delta t\)</span>. Because trajectories stay nearly straight, large steps incur little error.</li>
+</ul>
+<p><strong>[Architecture: SD3-Era Models]</strong></p>
+<p>Beyond the DiT backbone, SD3 adds three pieces:</p>
+<ul>
+<li><strong>VAE</strong>: compresses images into latent space (<code>512×512</code> → <code>[16, 64, 64]</code>); <span class="arithmatex">\(x_t\)</span> refers to the latent from here on.</li>
+<li><strong>Conditioning</strong>: ViT-style patchification splits the latent into image tokens, which concatenate with text tokens (prompt encoded once via 2 CLIP encoders + 1 T5 encoder) for joint DiT attention. The pooled text embedding stays outside the sequence and combines with <span class="arithmatex">\(t\)</span> to modulate every LayerNorm.</li>
+<li><strong>Classifier-Free Guidance (CFG)</strong>: runs conditional and unconditional passes each step and amplifies their difference via <span class="arithmatex">\(\tilde v = v(\varnothing) + w\,\big(v(c) - v(\varnothing)\big)\)</span>, doubling inference cost.</li>
+</ul>
+<p><img src="../assets/15-diffusion-rl/fig-02.png" alt="Patchified image tokens and text tokens concatenated into one sequence for DiT, while pooled text embedding and timestep t modulate LayerNorm" width="760" /></p>
+<h3 id="12-training">1.2 Training</h3>
+<p>Following <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">Note 01</a> §3.0, here is how diffusion SFT and RL map back to LLMs.</p>
+<p><strong>[SFT: Imitating Data]</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LLM</th>
+<th>Diffusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>Corpus token sequence</td>
+<td>Noisy latent <span class="arithmatex">\(x_t\)</span>, timestep <span class="arithmatex">\(t\)</span>, prompt <span class="arithmatex">\(c\)</span></td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Next-token distribution</td>
+<td>Predicted velocity <span class="arithmatex">\(\hat v\)</span> (<span class="arithmatex">\(\text{noise} - \text{clean image}\)</span>)</td>
+</tr>
+<tr>
+<td>GT</td>
+<td>One-hot next token</td>
+<td>Actual velocity <span class="arithmatex">\(\epsilon - x_0\)</span></td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>Cross-Entropy (CE)</td>
+<td>MSE</td>
+</tr>
+<tr>
+<td>Supervised positions per sample</td>
+<td>Every position</td>
+<td>Single sampled timestep <span class="arithmatex">\(t\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/15-diffusion-rl/fig-03.png" alt="How SFT invokes the model: LLM vs. diffusion" width="860" /></p>
+<p>Both losses measure distance between model output and ground truth:</p>
+<div class="arithmatex">\[\text{LLM (Cross Entropy):}\ \mathcal L = -\sum_i \log p_\theta(y_i \mid y_{&lt;i},\ c)\]</div>
+<div class="arithmatex">\[\text{Diffusion (MSE):}\ \mathcal L = \big\| f_\theta(x_t,\ t,\ c) - (\epsilon - x_0) \big\|^2,\quad x_t = (1-t)\,x_0 + t\,\epsilon\]</div>
+<ul>
+<li><strong>On-the-fly GT</strong>: from <span class="arithmatex">\(x_0\)</span>, sample <span class="arithmatex">\(\epsilon\)</span> and <span class="arithmatex">\(t\)</span> to construct <span class="arithmatex">\(x_t\)</span> and <span class="arithmatex">\(\epsilon - x_0\)</span>; predicting <span class="arithmatex">\(\hat v\)</span> is equivalent to estimating the clean image <span class="arithmatex">\(\hat x_0 = x_t - t\,\hat v\)</span>.</li>
+<li><strong>Same limitation as LLM SFT</strong>: no gradient penalizes artifacts like extra fingers, and objectives like aesthetics lack explicit ground truth.</li>
+</ul>
+<p><strong>[RL: Learning from Scores]</strong></p>
+<p>The pipeline matches LLM GRPO stage for stage; only the per-stage computation changes:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Model</th>
+<th>LLM</th>
+<th>Diffusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rollout</td>
+<td>Actor</td>
+<td>Generate response token by token</td>
+<td>Iteratively denoise from pure noise; record <span class="arithmatex">\((x_t, x_{t-1})\)</span> per step</td>
+</tr>
+<tr>
+<td>Scoring</td>
+<td>RM (frozen)</td>
+<td>Scalar score for the response</td>
+<td>Scalar score for the image</td>
+</tr>
+<tr>
+<td>KL</td>
+<td>Ref (frozen)</td>
+<td>Compare token distributions on the same prefix</td>
+<td>Compare Gaussian distributions over <span class="arithmatex">\(x_{t-1}\)</span> given the same <span class="arithmatex">\(x_t\)</span></td>
+</tr>
+<tr>
+<td>Update</td>
+<td>Actor (trainable)</td>
+<td>1 forward pass covers the full sequence</td>
+<td>1 forward pass per <span class="arithmatex">\((x_t, x_{t-1})\)</span> pair, batched in parallel</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/15-diffusion-rl/fig-04.png" alt="How RL invokes the model: LLM vs. diffusion" width="860" /></p>
+<p><img src="../assets/15-diffusion-rl/fig-05.png" alt="Left: group-normalized scores across a rollout group produce advantage A; right: logprob measures density height of the realized sample on the Gaussian, and A determines which way mu_theta moves" width="860" /></p>
+<ul>
+<li><strong>Panel ①</strong>: sample 16 images for the same prompt from independent noise; group normalization yields <span class="arithmatex">\(A\)</span>, shared across all 10 steps of each image.</li>
+<li><strong>Panel ②</strong>: the model targets mean <span class="arithmatex">\(\mu_\theta\)</span> and adds fresh per-step noise to reach <span class="arithmatex">\(x_{t-1}\)</span>; smaller deviation gives higher logprob.</li>
+<li><strong>Loss</strong>: identical formula to LLM GRPO. Omitting scaling factors, substituting Gaussian transitions turns both terms into MSE: the first pulls <span class="arithmatex">\(\mu_\theta\)</span> toward the sampled step when <span class="arithmatex">\(A&gt;0\)</span> and pushes it away when <span class="arithmatex">\(A&lt;0\)</span>, while the second regularizes toward ref:</li>
+</ul>
+<div class="arithmatex">\[A \cdot (x_{t-1}-\mu_\theta)^2 \;+\; \beta \cdot (\mu_\theta-\mu_{\text{ref}})^2\]</div>
+<ul>
+<li><strong>Update</strong>: trains LoRA only; each step needs its own DiT forward and backward pass—10 passes per image vs. 1 pass per response in an LLM.</li>
+</ul>
+<h2 id="2-how-grpo-works">2. How GRPO Works</h2>
+<p>Following <a href="04_02_%E7%AE%97%E6%B3%95%E6%BC%94%E5%8C%96.html">Note 02</a> §3.1, a GRPO step has four stages: rollout (§2.1) → reward and advantage (§2.2) → training forward and logprob (§2.3) → loss/update and train-infer correction (§2.4–§2.5).</p>
+<p><strong>Key takeaway</strong>: the loss equation stays unchanged symbol for symbol; only <strong>logprob (§2.3)</strong> is redefined, and the clip range, closed-form KL, and train-infer mismatch fix all follow from it.</p>
+<h3 id="21-rollout-trajectories-and-pairs">2.1 Rollout: Trajectories and Pairs</h3>
+<p>Compared with LLM token generation, diffusion outputs a denoising chain where each step is one RL decision:</p>
+<p><img src="../assets/15-diffusion-rl/fig-06.png" alt="A group of trajectories for the same prompt: LLM vs. diffusion" width="720" /></p>
+<ul>
+<li><strong>State / action</strong>: <code>(prompt, x_t)</code> → <span class="arithmatex">\(x_{t-1}\)</span> in diffusion vs. <code>(prompt, generated prefix)</code> → next token in LLMs.</li>
+<li><strong>Reward / fixed length</strong>: one scalar score for the final image; step count is fixed at 10, avoiding the long-tail stragglers of Note 03 §3.3.</li>
+<li><strong>Pairs and experience buffer</strong>: each step <span class="arithmatex">\((x_t, x_{t-1})\)</span> is one <strong>pair</strong>—a single training sample analogous to one LLM token position. Rollout stores <span class="arithmatex">\((x_t, x_{t-1})\)</span>, logprob, and conditioning per step (analogous to LLM <code>experiences</code>).</li>
+</ul>
+<h3 id="22-advantage-group-normalization">2.2 Advantage: Group Normalization</h3>
+<p>Identical to LLM GRPO: sample a group per prompt and normalize rewards within the group (HPS replaces the RM; nothing else changes):</p>
+<div class="arithmatex">\[A_i = \frac{R_i - \bar R}{\sigma_R + \varepsilon}\]</div>
+<p>Here <span class="arithmatex">\(\bar R\)</span> and <span class="arithmatex">\(\sigma_R\)</span> are the group mean and standard deviation, and <span class="arithmatex">\(\varepsilon\)</span> prevents division by zero.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LLM</th>
+<th>Diffusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group</td>
+<td><span class="arithmatex">\(G\)</span> responses for the same prompt</td>
+<td>16 images for the same prompt</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R_i\)</span></td>
+<td>RM score for the full response</td>
+<td>HPS score for the final image</td>
+</tr>
+<tr>
+<td>Consumers of <span class="arithmatex">\(A_i\)</span></td>
+<td>Every token in the response</td>
+<td>Every pair in the trajectory</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-logprob">2.3 Logprob</h3>
+<p><strong>[LLM Recap]</strong></p>
+<p>Rollout records the log-probability of each sampled token as <code>old_logp</code>; after weight updates, training recomputes <code>new_logp</code> and passes <code>ratio = exp(new_logp - old_logp)</code> into clipping (§2.4). Each update uses three logprobs:</p>
+<table>
+<thead>
+<tr>
+<th>Logprob</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>old_logp</code> (denominator)</td>
+<td>Saved during rollout, or recomputed in a training forward pass (§2.5)</td>
+</tr>
+<tr>
+<td><code>new_logp</code> (numerator)</td>
+<td>Computed by the actor during the training forward pass</td>
+</tr>
+<tr>
+<td><code>ref</code> (for KL)</td>
+<td>Computed by the ref model during the training forward pass</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Diffusion: Computing Logprob]</strong></p>
+<p>Each denoising step splits into two sub-steps:
+1. <strong>Target mean</strong>: DiT predicts <span class="arithmatex">\(\hat v\)</span> and steps to <span class="arithmatex">\(\mu_\theta = x_t - \hat v\,\Delta t\)</span> (<span class="arithmatex">\(\Delta t = 0.1\)</span> for 10 steps).
+2. <strong>Noise injection</strong>: add elementwise Gaussian noise to obtain <span class="arithmatex">\(x_{t-1} = \mu_\theta + \sigma_t \epsilon\)</span> (<span class="arithmatex">\(\epsilon \sim \mathcal{N}(0, I)\)</span>, with step-dependent <span class="arithmatex">\(\sigma_t\)</span>).</p>
+<p>This is a <strong>Flow-GRPO</strong> modification rather than native flow matching: deterministic ODE sampling has no transition logprob, so switching to an SDE injects per-step noise to produce a tractable density while preserving the same marginal image distribution as the ODE.</p>
+<blockquote>
+<p><strong>Quick Ref: ODE vs. SDE Sampling</strong>
+- <strong>ODE</strong> (flow matching, DDIM; §1.1): <span class="arithmatex">\(x \leftarrow x - \hat v\,\Delta t\)</span>, deterministic, identical image from the same <span class="arithmatex">\(x_T\)</span>, <strong>no logprob</strong> (ratio stays trivially 1, preventing learning).
+- <strong>SDE</strong> (DDPM, Flow-GRPO): <span class="arithmatex">\(x \leftarrow (x - \hat v\,\Delta t) + \sigma_t\epsilon\)</span>, different images from the same <span class="arithmatex">\(x_T\)</span>, <strong>has logprob</strong>; LLMs always have softmax probabilities regardless of temperature.</p>
+</blockquote>
+<p>1D example (<span class="arithmatex">\(\mu = 0.50, \sigma = 0.10\)</span>): sampled values <code>0.50 / 0.60 / 0.80</code> give Gaussian densities <code>3.99 / 2.42 / 0.04</code> and logprobs <code>1.38 / 0.88 / −3.12</code>—the farther from <span class="arithmatex">\(\mu\)</span>, the lower the logprob.</p>
+<p><img src="../assets/15-diffusion-rl/fig-07.png" alt="1D example: Gaussian density at three sampled values" width="620" /></p>
+<p>An actual latent <span class="arithmatex">\(x_{t-1}\)</span> has 65,536 elements; we compute the Gaussian log-density elementwise and take the <strong>mean</strong> (keeping values on a per-element scale):</p>
+<div class="arithmatex">\[\log p(x_{t-1} \mid x_t) = \operatorname{mean}_i \left[ -\frac{(x_{t-1,i} - \mu_i)^2}{2\sigma_t^2} - \log \sigma_t - \tfrac{1}{2}\log 2\pi \right]\]</div>
+<p><strong>[Mapped Back to LLMs]</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LLM</th>
+<th>Diffusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conditioning → output</td>
+<td>Prefix tokens → vocab probability table</td>
+<td>Noisy latent <span class="arithmatex">\(x_t\)</span> → target mean <span class="arithmatex">\(\mu_\theta\)</span></td>
+</tr>
+<tr>
+<td>Sampled action</td>
+<td>Single token</td>
+<td>Next latent <span class="arithmatex">\(x_{t-1}\)</span> (65,536 floats)</td>
+</tr>
+<tr>
+<td>Logprob</td>
+<td>Table lookup + log: <span class="arithmatex">\(\log P(\text{token} \mid \text{prefix})\)</span></td>
+<td>Elementwise Gaussian log-density, averaged: <span class="arithmatex">\(\log p(x_{t-1} \mid x_t)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/15-diffusion-rl/fig-08.png" alt="How logprob of a single action is computed: LLM vs. diffusion" width="640" /></p>
+<h3 id="24-loss">2.4 Loss</h3>
+<p><strong>[Identical Formula]</strong></p>
+<p>The per-pair loss is identical to the per-token loss in LLM GRPO:</p>
+<div class="arithmatex">\[\mathcal{L} = -\min\big(\rho A,\ \mathrm{clip}(\rho,\,1-\epsilon,\,1+\epsilon)\,A\big) + \beta\,D_{\mathrm{KL}}\]</div>
+<p>Here <span class="arithmatex">\(\rho = \exp(\text{new\_logp} - \text{old\_logp})\)</span> is the policy probability ratio, <span class="arithmatex">\(A\)</span> is the group-normalized advantage (§2.2), and <span class="arithmatex">\(D_{\mathrm{KL}}\)</span> is the actor-ref divergence. Substituting Gaussian transitions reduces both terms to MSE (pulling <span class="arithmatex">\(\mu_\theta\)</span> toward or away from the sampled step based on the sign of <span class="arithmatex">\(A\)</span>, and regularizing toward ref). The formula stays untouched; only the clip range and KL estimator change:</p>
+<p><img src="../assets/15-diffusion-rl/fig-09.png" alt="The loss formula stays identical while clip range and KL estimation change from LLM settings to diffusion settings, with reasons on the right" width="940" /></p>
+<h3 id="25-train-infer-mismatch">2.5 Train-Infer Mismatch</h3>
+<p>The denominator of <span class="arithmatex">\(\rho\)</span> should ideally be the inference engine's sampling probability, but in practice three gaps separate rollout from the current training policy (Note 04, Train-Infer Consistency):</p>
+<p><img src="../assets/15-diffusion-rl/fig-10.png" alt="Four logprobs and three gaps: engine mismatch, rollout-to-step-start lag, and intra-step drift; recomputed rho covers only intra-step drift while bypass rho spans all three" width="860" /></p>
+<blockquote>
+<p>Numbers come from the MoE reference task in Note 04 (expert routing flips can inflate gap ① by ~2 orders of magnitude); dense models diverge much less, and diffusion has not been directly benchmarked here.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Cause</th>
+<th>Magnitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① Engine mismatch</td>
+<td>Norm ops run internally in fp32, but engines downcast to low precision at different points</td>
+<td>Largest (KL ≈ 0.0136)</td>
+</tr>
+<tr>
+<td>② Rollout-to-step-start lag</td>
+<td>Rollout runs a few batches ahead (0 in synchronous mode)</td>
+<td>Comparable to ③</td>
+</tr>
+<tr>
+<td>③ Intra-step drift</td>
+<td>Multiple gradient updates on the same batch</td>
+<td>KL ≈ 1e-5 per weight version</td>
+</tr>
+</tbody>
+</table>
+<p>Both stacks let you choose either recomputed <code>old_logp</code> or <code>rollout_logp</code> as the denominator; <strong>the only difference is how gap ① is corrected</strong>.</p>
+<p><strong>[LLM: Multiplicative Correction]</strong> — scale the loss by importance weight <span class="arithmatex">\(w\)</span></p>
+<p>Exponentiating the single-token logprob difference yields the exact density ratio <span class="arithmatex">\(w\)</span> (denoting the training distribution as <span class="arithmatex">\(p_\theta\)</span> and the inference sampling distribution as <span class="arithmatex">\(q\)</span>). Detached from gradients and applied outside the §2.4 clip loss (called <em>decoupled</em> in Note 04), <span class="arithmatex">\(w\)</span> reweights samples from <span class="arithmatex">\(q\)</span> back to <span class="arithmatex">\(p_\theta\)</span> to eliminate gap ①:</p>
+<div class="arithmatex">\[w = \exp(\text{old\_logp} - \text{rollout\_logp}) = \frac{p_\theta(a)}{q(a)},\qquad \mathbb{E}_{p_\theta}[f] = \mathbb{E}_{q}\big[w\,f\big]\]</div>
+<div class="arithmatex">\[\mathcal{L} = -\frac1B\sum_j w_j \min\big(\rho_j A_j,\ \mathrm{clip}(\rho_j)\,A_j\big)\]</div>
+<p><strong>[Diffusion: Multiplicative Correction Breaks Down]</strong></p>
+<p>Because diffusion logprob averages across <span class="arithmatex">\(N=65{,}536\)</span> elements (§2.3), exponentiating the difference yields the <span class="arithmatex">\(N\)</span>-th root rather than the true transition density ratio:</p>
+<div class="arithmatex">\[\exp(\text{old\_logp} - \text{rollout\_logp}) = \Big(\prod_i \frac{p_i}{q_i}\Big)^{1/N} = \Big(\frac{p_\theta(x_{t-1})}{q(x_{t-1})}\Big)^{1/N}\]</div>
+<ul>
+<li><strong>Exact product collapses</strong>: using the unaveraged exact density ratio <span class="arithmatex">\(\prod_i p_i/q_i\)</span>, a <code>1e-4</code> per-element log-density discrepancy summed across 65,536 elements puts <span class="arithmatex">\(w\)</span> in <span class="arithmatex">\(e^{\pm 6.5}\)</span> (5 orders of magnitude); in a <span class="arithmatex">\(w\)</span>-weighted batch average, a single sample with <span class="arithmatex">\(w=700\)</span> takes ~80% of the weight, collapsing the effective batch size to 1.</li>
+<li><strong>Why LLMs avoid this</strong>: <span class="arithmatex">\(w\)</span> is computed per token (a 1D distribution); multiplying across an entire LLM response collapses the same way.</li>
+</ul>
+<p><strong>[Diffusion: Additive Correction]</strong> — debias the gradient directly</p>
+<p>Keeping uniform sample weights, we subtract the mean score bias under the sampling distribution (for Gaussians, <span class="arithmatex">\(\nabla_\theta \log p_\theta(x) \propto x - \mu_\theta\)</span>, the pull/push direction from §1.2):</p>
+<div class="arithmatex">\[\nabla_\theta \log p_\theta(x_{t-1}) \;\longrightarrow\; \nabla_\theta \log p_\theta(x_{t-1}) - \underbrace{\nabla_\theta \log p_\theta(\mu_q)}_{\text{mean score under sampling dist (}0\text{ on-policy)}}\]</div>
+<p><img src="../assets/15-diffusion-rl/fig-11.png" alt="Under on-policy sampling, score vectors cancel in expectation; under engine sampling, their mean points along mu_q - mu_theta" width="860" /></p>
+<ul>
+<li><strong>Subtracted term</strong>: the amber vector <span class="arithmatex">\(\mu_q - \mu_\theta\)</span> (engine mismatch; 0 when on-policy); rollout returns <span class="arithmatex">\(\mu_q\)</span> and the training forward pass already computes <span class="arithmatex">\(\mu_\theta\)</span>, so the difference plugs straight into the gradient.</li>
+<li><strong>Implementation and caveat</strong>: <code>miles</code> uses <code>--loss-type score_centering</code> for LLMs, while on the diffusion side see fork <a href="https://github.com/radixark/miles_diffusion/pull/298">PR #298</a>; this centers the gradient without reweighting the sampling distribution, so it is not equivalent to multiplicative correction.</li>
+</ul>
+<h2 id="3-workload-profile">3. Workload Profile</h2>
+<p>Placement follows Note 03 (Train-Infer Coordination): colocated synchronous pools time-share GPUs, while disaggregated asynchronous pools run concurrently on separate GPU groups. Benchmarks: LLM uses Note 03's Qwen3-30B-A3B (16×B200); diffusion uses the SD3 setup from the Overview (2.5B DiT, ~8B total, 2 GPUs). Memory and compute figures are model-level totals, independent of GPU count:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>LLM RL</th>
+<th>Diffusion RL</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peak memory</td>
+<td>Update (heavy training state)</td>
+<td>Rollout (resident text encoders)</td>
+<td>§3.1</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>Token-by-token, long-tail stragglers</td>
+<td>Full-sequence recompute per step, fixed-length &amp; uniform</td>
+<td>§3.2</td>
+</tr>
+<tr>
+<td>Dominant transfer</td>
+<td>Weight sync (61 GB)</td>
+<td>Trajectories (~1 GB per batch)</td>
+<td>§3.3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-memory">3.1 Memory</h3>
+<p>Static weights equal parameter count × dtype size in both stacks; differences lie in dynamic growth and training state size:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>LLM</th>
+<th>Diffusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rollout</td>
+<td>Inference weights 61 GB + <strong>KV cache ~100 GB (scales with concurrency × length)</strong></td>
+<td>DiT 5 GB + <strong>text encoders 11 GB</strong> + VAE 0.2 GB + activations (scale with resolution); <strong>no KV</strong></td>
+</tr>
+<tr>
+<td>Scoring</td>
+<td>RM (external service)</td>
+<td>HPS ~2 GB</td>
+</tr>
+<tr>
+<td>Training forward</td>
+<td>Actor bf16 61 GB (reusing rollout logprobs discouraged) + ref 61 GB</td>
+<td>Reuses 5 GB update base if recomputing (typically skipped by reusing rollout logprobs); ref runs inside update</td>
+</tr>
+<tr>
+<td>Update</td>
+<td>Actor training state 488 GB (bf16 61 + grads/optimizer 427) + activations</td>
+<td>Frozen 5 GB base (doubles as ref) + tens of MB of LoRA weights + activations</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Data-dependent memory: forward+backward = large (saved activations); autoregressive inference = large (KV cache); no-grad forward = negligible (freed layer by layer).</p>
+</blockquote>
+<p>Under colocated execution, stages time-share GPUs and hit opposite memory peaks:</p>
+<p><img src="../assets/15-diffusion-rl/fig-12.png" alt="Per-stage memory footprint stacked by weights, gradients/optimizer states, and KV/activations: LLM peaks at update (488 GB), while diffusion peaks at rollout (16 GB)" width="860" /></p>
+<p><strong>[Rollout: Dynamic Growth Shifts]</strong></p>
+<ul>
+<li><strong>LLM</strong>: KV cache accumulates across decode steps.</li>
+<li><strong>Diffusion</strong>: nothing accumulates across steps, leaving only ephemeral per-step activations (~100 MB peak, reaching GB scale only for video with tens of thousands of tokens). The 11 GB text encoders encode <span class="arithmatex">\(c\)</span> once upfront and stay resident.</li>
+</ul>
+<p><strong>[Update: What Each Storage Bucket Scales With]</strong></p>
+<p>Weights and optimizer states remain resident; gradients are freed after each step, and activations are freed after backward.</p>
+<table>
+<thead>
+<tr>
+<th>Storage bucket</th>
+<th>Scales with</th>
+<th>LLM (full-param)</th>
+<th>Diffusion (LoRA-only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actor weights</td>
+<td>Full model</td>
+<td>61 GB</td>
+<td>5 GB base + tens of MB LoRA</td>
+</tr>
+<tr>
+<td>Ref weights</td>
+<td>Full model</td>
+<td>Separate 61 GB copy</td>
+<td>Reuses frozen base (0 extra)</td>
+</tr>
+<tr>
+<td>Gradients, optimizer, fp32 master copy</td>
+<td><strong>Trainable params</strong></td>
+<td>427 GB</td>
+<td>∝ LoRA (tens of MB)</td>
+</tr>
+<tr>
+<td>Activations</td>
+<td><strong>Full backbone</strong> × tokens</td>
+<td>Large</td>
+<td>Same (does not shrink with LoRA)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>ZeRO-3</strong>: shards 61 + 427 GB across 8 GPUs → 61 GB/GPU (Note 03); <strong>ref = starting weights</strong>: full-param LLM RL must keep a separate copy, whereas diffusion's frozen base is already the starting point.</li>
+</ul>
+<p><strong>[Colocated Idle State]</strong> (skip offloading if VRAM suffices to avoid transfer overhead)</p>
+<table>
+<thead>
+<tr>
+<th>Active stage</th>
+<th>Idle (LLM)</th>
+<th>Idle (Diffusion)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rollout</td>
+<td>Training state 488 GB + ref 61 GB</td>
+<td>Training base 5 GB</td>
+</tr>
+<tr>
+<td>Update</td>
+<td>Inference weights 61 GB + KV ~100 GB</td>
+<td>Full engine stack 16 GB (DiT + text encoders + VAE)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Quick Ref: HPS (Human Preference Score)</strong>
+Acts as the reward model (analogous to an LLM RM): a CLIP (ViT-H, 2 GB) backbone outputs the inner product of image and prompt embeddings as a scalar; fine-tuning on human preference data shifts the score from image-text alignment to human preference. Can be swapped for PickScore, VLM-as-a-judge, or rule-based OCR scores.</p>
+</blockquote>
+<h3 id="32-compute">3.2 Compute</h3>
+<p>Unlike LLM inference, which splits into prefill and decode (see <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">Inference Fundamentals</a>, where decode computes 1 token per step via KV cache), diffusion has no decode phase:</p>
+<p><img src="../assets/15-diffusion-rl/fig-13.png" alt="What one forward pass computes: LLM decode vs. diffusion denoising" width="760" /></p>
+<p><strong>[Rollout]</strong></p>
+<table>
+<thead>
+<tr>
+<th>Per trajectory</th>
+<th>LLM</th>
+<th>Diffusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward passes</td>
+<td>Equal to response length</td>
+<td>10 steps × 2 CFG branches = 20 passes</td>
+</tr>
+<tr>
+<td>Tokens per pass</td>
+<td>1</td>
+<td>All 1,357 (recomputed)</td>
+</tr>
+<tr>
+<td>Long tail / VAE decode</td>
+<td>Long tail / none</td>
+<td>Uniform / 1 decode at end (on engine)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>CFG ×2 (§1.1)</strong>: every rollout, update, and ref forward pass runs both conditional and unconditional branches (backward differentiates through both to reproduce <span class="arithmatex">\(\tilde v\)</span> for logprob); the table below omits this ×2 factor.</p>
+</blockquote>
+<ul>
+<li><strong>Uniform latency</strong>: fixed once step count and resolution are configured—no long-tail stragglers (Note 03 §3.3); for video, token count and HPS calls scale linearly with frame count.</li>
+</ul>
+<p><strong>[Training]</strong></p>
+<table>
+<thead>
+<tr>
+<th>Per trajectory</th>
+<th>LLM</th>
+<th>Diffusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training forward: <code>old_logp</code> / <code>ref</code></td>
+<td>1 pass each</td>
+<td>None (uses rollout) / 1 per step inside update</td>
+</tr>
+<tr>
+<td>Update forward + backward</td>
+<td>1 pass</td>
+<td>1 pass per step (10 total)</td>
+</tr>
+<tr>
+<td>Scoring</td>
+<td>1 RM pass</td>
+<td>1 HPS pass</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Heavier training</strong>: LLMs cover the full sequence in 1 forward pass, whereas diffusion needs 1 independent pass per step (10 per image). Batching steps cuts wall-clock time without reducing total FLOPs; disaggregation likewise leaves FLOPs unchanged, and async only hides idle wait time (see <a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">Note 03</a> §4).</li>
+</ul>
+<h3 id="33-transfer">3.3 Transfer</h3>
+<p>Two payloads cross the boundary: trajectories (inference → training) and weights (training → inference). Unlike Note 03 where weights dominate, diffusion flips the ratio:</p>
+<p><img src="../assets/15-diffusion-rl/fig-14.png" alt="Dominant cross-pool transfer flips: weight sync in LLM RL vs. trajectories in diffusion RL" width="760" /></p>
+<ul>
+<li><strong>Heavy trajectories</strong>: every <span class="arithmatex">\((x_t, x_{t-1})\)</span> pair must be sent back—8 MB per trajectory (11 latents + pos/neg conditioning), ~1 GB per 128-trajectory batch; for video, trajectory size scales with frame count and reaches GBs even for small batches.</li>
+<li><strong>Light weights</strong>: only LoRA <span class="arithmatex">\(A\)</span> and <span class="arithmatex">\(B\)</span> matrices sync; even full DiT is just 5 GB.</li>
+<li><strong>Colocated vs. disaggregated</strong>: changes only weight sync (same-GPU handoff vs. NCCL); trajectories always cross process boundaries.</li>
+</ul>
+<h2 id="4-code-skeleton-of-a-single-step">4. Code: Skeleton of a Single Step</h2>
+<p>The §2 algorithm decomposes into three layers; runnable code is in <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code_en/15_diffusion_grpo.ipynb">ipynb</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>grpo_step                            Main loop: rollout → score → normalize → update
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a> ├── rollout                         Sampling (no grad); records old_logp
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> └── update loop                     One forward pass per step (with grad) for new_logp
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>      └── cfg / sde_step / log_prob  Shared primitives
+</code></pre></div>
+<p><strong>[Primitives: One Denoising Step and Its Logprob]</strong> | §2.3</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">cfg</span><span class="p">(</span><span class="n">dit</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">cond</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="mf">4.5</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""CFG: run conditional and unconditional passes and scale their difference by w (2 forwards per call)."""</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">v_pos</span><span class="p">,</span> <span class="n">v_neg</span> <span class="o">=</span> <span class="n">dit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">cond</span><span class="p">),</span> <span class="n">dit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">return</span> <span class="n">v_neg</span> <span class="o">+</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">v_pos</span> <span class="o">-</span> <span class="n">v_neg</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">sde_step</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">sigma_next</span><span class="p">,</span> <span class="n">noise_level</span><span class="o">=</span><span class="mf">0.7</span><span class="p">):</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="sd">"""One denoising step: compute target mean mu, then add noise to sample x_prev.</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="sd">    Returns x_prev, mu (both shape (B,16,64,64)), and std (scalar).</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="sd">    """</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">dt</span>  <span class="o">=</span> <span class="n">sigma_next</span> <span class="o">-</span> <span class="n">sigma</span>                                 <span class="c1"># negative; clock moves toward 0</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">std</span> <span class="o">=</span> <span class="n">noise_level</span> <span class="o">*</span> <span class="p">(</span><span class="n">sigma</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">sigma</span><span class="p">))</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">dt</span><span class="p">)</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">mu</span>  <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">v</span> <span class="o">*</span> <span class="n">dt</span>                                         <span class="c1"># omits SDE drift correction term</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="k">return</span> <span class="n">mu</span> <span class="o">+</span> <span class="n">std</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">mu</span><span class="p">),</span> <span class="n">mu</span><span class="p">,</span> <span class="n">std</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="k">def</span><span class="w"> </span><span class="nf">log_prob</span><span class="p">(</span><span class="n">x_prev</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">std</span><span class="p">):</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">    </span><span class="sd">"""Gaussian log-density averaged over non-batch dims -&gt; (B,)."""</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">ll</span> <span class="o">=</span> <span class="o">-</span><span class="p">((</span><span class="n">x_prev</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">std</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">torch</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">std</span><span class="p">)</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="k">return</span> <span class="n">ll</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>                            <span class="c1"># mean over 65,536 elements, not sum</span>
+</code></pre></div>
+<p>This <code>mean</code> has two direct consequences: clip tightens to <code>1e-4</code> (§2.4), and multiplicative correction breaks down (§2.5).</p>
+<p><strong>[① Rollout: Sample G Trajectories and Record Every Step]</strong> | §2.1</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">rollout</span><span class="p">(</span><span class="n">dit</span><span class="p">,</span> <span class="n">cond</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">,</span> <span class="n">G</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">n_steps</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="sd">"""Sample G trajectories for one prompt.</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="sd">    Returns traj (length n_steps, each item (x_t, x_prev, old_logp)) and final latent (G,16,64,64).</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="sd">    """</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">traj</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span> <span class="o">*</span> <span class="n">sigmas</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[]</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_steps</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">v</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">(</span><span class="n">dit</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">cond</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">)</span>          <span class="c1"># full pass over all 1,357 tokens</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">x_prev</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">sde_step</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">traj</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">x_prev</span><span class="p">,</span> <span class="n">log_prob</span><span class="p">(</span><span class="n">x_prev</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">std</span><span class="p">)))</span>  <span class="c1"># record old_logp on the fly</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x_prev</span>                                           <span class="c1"># entire input changes; nothing to cache</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="k">return</span> <span class="n">traj</span><span class="p">,</span> <span class="n">x</span>
+</code></pre></div>
+<p><strong>[②③⑤ One Step: Score, Normalize, and Update]</strong> | §2.2, §2.4</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">grpo_step</span><span class="p">(</span><span class="n">dit</span><span class="p">,</span> <span class="n">opt</span><span class="p">,</span> <span class="n">cond</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">traj</span><span class="p">,</span> <span class="n">x0</span> <span class="o">=</span> <span class="n">rollout</span><span class="p">(</span><span class="n">dit</span><span class="p">,</span> <span class="n">cond</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">R</span> <span class="o">=</span> <span class="n">hps</span><span class="p">(</span><span class="n">vae</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">x0</span><span class="p">))</span>                                  <span class="c1"># ② score: one scalar per trajectory</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">A</span> <span class="o">=</span> <span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">R</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">+</span> <span class="mf">1e-4</span><span class="p">)</span>                    <span class="c1"># ③ group-normalize; shared across 10 steps</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">loss</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">x_t</span><span class="p">,</span> <span class="n">x_prev</span><span class="p">,</span> <span class="n">old_logp</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">traj</span><span class="p">):</span>       <span class="c1"># ⑤ one step = one training sample</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">v</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">(</span><span class="n">dit</span><span class="p">,</span> <span class="n">x_t</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">cond</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">)</span>        <span class="c1"># actor forward (with grad)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="n">_</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">sde_step</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">x_t</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">(),</span> <span class="n">dit</span><span class="o">.</span><span class="n">disable_adapter</span><span class="p">():</span>         <span class="c1"># ref = base model with LoRA disabled</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>            <span class="n">v_ref</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">(</span><span class="n">dit</span><span class="p">,</span> <span class="n">x_t</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">cond</span><span class="p">,</span> <span class="n">null_cond</span><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>            <span class="n">_</span><span class="p">,</span> <span class="n">mu_ref</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">sde_step</span><span class="p">(</span><span class="n">v_ref</span><span class="p">,</span> <span class="n">x_t</span><span class="p">,</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">sigmas</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="n">ratio</span> <span class="o">=</span> <span class="p">(</span><span class="n">log_prob</span><span class="p">(</span><span class="n">x_prev</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">std</span><span class="p">)</span> <span class="o">-</span> <span class="n">old_logp</span><span class="p">)</span><span class="o">.</span><span class="n">exp</span><span class="p">()</span> <span class="c1"># denominator from rollout, not recomputed</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="n">surr</span>  <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">ratio</span> <span class="o">*</span> <span class="n">A</span><span class="p">,</span> <span class="n">ratio</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">eps</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">eps</span><span class="p">)</span> <span class="o">*</span> <span class="n">A</span><span class="p">)</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="n">kl</span>    <span class="o">=</span> <span class="p">((</span><span class="n">mu</span> <span class="o">-</span> <span class="n">mu_ref</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">std</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># closed-form</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>        <span class="n">loss</span>  <span class="o">=</span> <span class="n">loss</span> <span class="o">+</span> <span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">surr</span> <span class="o">-</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">kl</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+</code></pre></div>
+<h2 id="5-summary">5. Summary</h2>
+<p><strong>Structure (§1–§2)</strong>: the GRPO skeleton stays intact; only the per-step output switches from "next token" to "one denoising step."</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>LLM RL</th>
+<th>Diffusion RL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output per step</td>
+<td>Next token</td>
+<td>One denoising step (cleaner latent)</td>
+</tr>
+<tr>
+<td>One training sample</td>
+<td>Single token position</td>
+<td>Single pair <span class="arithmatex">\((x_t, x_{t-1})\)</span></td>
+</tr>
+<tr>
+<td>Logprob</td>
+<td>Vocab lookup + log</td>
+<td>Gaussian log-density averaged over 65,536 elements</td>
+</tr>
+<tr>
+<td>Clip range</td>
+<td>0.2</td>
+<td>1e-4</td>
+</tr>
+<tr>
+<td>KL computation</td>
+<td>Sample-based estimator</td>
+<td>Closed-form for equal-variance Gaussians</td>
+</tr>
+<tr>
+<td>Engine mismatch fix</td>
+<td>Multiply loss by importance weight</td>
+<td>Multiplicative collapses; subtract gradient bias</td>
+</tr>
+<tr>
+<td>Default ratio denominator</td>
+<td>Recomputed during training</td>
+<td>Reused from rollout buffer</td>
+</tr>
+<tr>
+<td>Always has logprob?</td>
+<td>Yes (softmax probabilities)</td>
+<td>Only under SDE sampling</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scheduling Mapping (§2, §3)</strong>: matching the step table in Note 03 (Train-Infer Coordination), every slot stays in place while its contents change:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>LLM GRPO (Note 03)</th>
+<th>Diffusion (estimated from config)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① Rollout</td>
+<td>Actor inference engine</td>
+<td>Actor inference engine (<code>sgl-d</code>)</td>
+</tr>
+<tr>
+<td>② Reward</td>
+<td>RM</td>
+<td>HPS</td>
+</tr>
+<tr>
+<td>③ Advantage</td>
+<td>CPU, broadcast to tokens</td>
+<td>CPU, broadcast to pairs</td>
+</tr>
+<tr>
+<td>④ Update prep</td>
+<td>Ref forward, recompute <code>old_logp</code></td>
+<td>None (reuses cached rollout logprobs; §2.5)</td>
+</tr>
+<tr>
+<td>⑤ Update</td>
+<td>Training engine</td>
+<td>Training engine (loads DiT only, includes ref)</td>
+</tr>
+<tr>
+<td>Weight sync</td>
+<td>Full weights</td>
+<td>LoRA weights only</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/15-diffusion-rl/fig-15.png" alt="The five stages of a single GRPO step adapted to diffusion" width="820" /></p>
+<ul>
+<li><strong><code>sgl-d</code></strong>: shorthand for SGLang's diffusion inference stack (<code>srt</code> is the LLM stack in the same repo).</li>
+</ul>
+<p><strong>Workload (§3)</strong>:
+- <strong>Compute and latency</strong>: each rollout forward shifts from 1 token to all 1,357 tokens; fixed step count eliminates long-tail stragglers.
+- <strong>Memory and transfer</strong>: dynamic rollout memory shifts from KV cache to activations, moving peak memory from update to rollout; dominant cross-pool transfer flips from weight sync to trajectories.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/heading-font.js"></script>
+      
+        <script src="../../javascripts/lang-switch.js"></script>
+      
+        <script src="../../javascripts/katex.js"></script>
+      
+        <script src="../../javascripts/mmv.js"></script>
+      
+        <script src="../../katex/katex.min.js"></script>
+      
+        <script src="../../katex/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>

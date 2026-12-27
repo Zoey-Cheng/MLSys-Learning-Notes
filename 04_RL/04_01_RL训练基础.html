@@ -20,10 +20,14 @@
       
       
         
+          <link rel="alternate" href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="zh">
+        
+          <link rel="alternate" href="../en/04_RL/04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="en">
+        
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -148,6 +152,32 @@
     
       <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
     
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/04_RL/04_01_RL%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
     
     
       
@@ -903,7 +933,7 @@
   <a href="#31-seq-j_0-j_textkl" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.1 seq 级目标：从 \(J_0\) 到 \(J_{\text{KL}}\) (!!)
+        3.1 seq 级目标：从 \(J_0\) 到 \(J_{\text{KL}}\)
       
     </span>
   </a>
@@ -1631,7 +1661,7 @@
   <a href="#31-seq-j_0-j_textkl" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.1 seq 级目标：从 \(J_0\) 到 \(J_{\text{KL}}\) (!!)
+        3.1 seq 级目标：从 \(J_0\) 到 \(J_{\text{KL}}\)
       
     </span>
   </a>
@@ -1831,80 +1861,71 @@
 
 <h1 id="01-rl-loop-rlhf-ppo">01-RL训练基础: loop 与 RLHF-PPO</h1>
 <blockquote>
-<p><strong>TL; DR</strong>：为什么 SFT 后还要 RL → RL loop: rollout → reward → advantage → update（= 推理 + 训练交替）→ PPO 各部件为什么存在 → RLHF 四模型 + 手写 BasicPPO → 资源画像：显存账 + 两种负载的计算特性</p>
+<p><strong>TL;DR</strong>：SFT 缺负反馈与偏好信号 → RL loop 交替执行 rollout（推理）与 update（训练）→ PPO 通过 <span class="arithmatex">\(r_t\)</span> / GAE / importance ratio + clip 构造代理目标 → RLHF 四模型骨架与手写 BasicPPO → 7B 资源画像与后续系统线起因。</p>
 </blockquote>
 <ul>
-<li><strong>[Quick Ref for 手写 code]</strong>：BasicPPO（§4.3）｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/11_basic_ppo.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1h7c6Tdk-xz8QPxnmZ1wRN9KxTDVWNGN7/view?usp=sharing">Colab</a><ul>
-<li>高频手撕四个纯函数：<code>sft_logprob</code> / <code>compute_rewards</code> / <code>compute_gae</code> / <code>ppo_loss</code></li>
-<li>模型组件 + loop 骨架：熟悉结构、能调用即可</li>
+<li><strong>[Quick Ref — 手写 code]</strong>：BasicPPO（§4.3）｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/11_basic_ppo.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1h7c6Tdk-xz8QPxnmZ1wRN9KxTDVWNGN7/view?usp=sharing">Colab</a><ul>
+<li>四个高频纯函数：<code>sft_logprob</code> / <code>compute_rewards</code> / <code>compute_gae</code> / <code>ppo_loss</code>（模型组件与 loop 骨架熟结构即可；感谢同组 RL 算法同事的参考 doc）</li>
 </ul>
 </li>
 </ul>
-<p>本篇是 RL 系列第一篇，系列以 infra 视角为主。Plan的后续篇：02 算法演化（DPO / GRPO），03–06 训推协同，07 Agentic RL。</p>
-<p>PS: 面试手撕 PPO 部分，感谢同组做 RL 算法的朋友给的 ref doc！</p>
+<p>本篇为 RL 系列（infra 视角）首篇，后续包括：02 算法演化（DPO / GRPO / OPD）、03 训推协同（同步与异步）、04 训推一致性、05 Diffusion RL 等。</p>
 <h2 id="_1">前言</h2>
-<p><a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html">03_02_SFT.md</a> 之后，模型能听懂指令、按格式回答。对齐人类偏好、提升推理能力，靠的是 RL（Reinforcement Learning，强化学习）。</p>
-<p>本篇的范围：</p>
+<p><a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html">03_02_SFT.md</a> 之后，模型已能遵循指令；对齐人类偏好与提升推理能力，需要 RL（Reinforcement Learning，强化学习）。默认已熟 SFT 与推理基础（<code>generate</code> / sampling，见 <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">05_01_推理基础.md</a>）。算法只讲设计层，落点是 §5 资源画像：</p>
 <ul>
-<li><strong>默认已熟</strong>：SFT 基础 和 推理基础（generate / sampling，见 <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">05_01_推理基础.md</a>）</li>
-<li><strong>算法只讲设计层</strong>：每个部件只回答"为什么需要它"，不追求细节</li>
-<li><strong>落点是 §5 资源画像</strong>：一个 RLHF (§4) 有几个模型、显存占多少、两种负载（训练推理）</li>
+<li><strong>§1 为什么 SFT 后还要 RL</strong>：信号缺陷与 forward / reverse KL 差异</li>
+<li><strong>§2 RL loop</strong>：LLM 映射与推理/训练交替结构</li>
+<li><strong>§3 PPO 部件</strong>：对照 pretrain / SFT，逐项引出 <span class="arithmatex">\(R_{\text{KL}}\)</span> / <span class="arithmatex">\(r_t\)</span> / GAE / ratio + clip</li>
+<li><strong>§4 RLHF 四模型</strong>：RM 偏好训练、四模型分工与手写 BasicPPO</li>
+<li><strong>§5 资源画像 &amp; §6 验证</strong>：7B 显存账、双负载计算特性与 CPU 正确性自检</li>
 </ul>
-<p>整体顺序：为什么要 RL → loop 本体 → PPO 部件 → 四模型系统 → 资源画像。</p>
 <h2 id="1-sft-rl">1. 为什么 SFT 后还要 RL</h2>
 <h3 id="11-rl">1.1 从信号缺陷到 RL 范式</h3>
-<p><strong>[SFT 的信号缺陷]</strong></p>
-<p>SFT 的监督信号是人写的演示：每个位置有唯一 GT（Ground Truth）token。这带来两个限制：</p>
+<p>相比 <a href="../03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html">03_02 SFT</a>，纯监督示范存在两类信号局限：</p>
 <ul>
-<li><strong>没有负反馈</strong>：数据里只有"该怎么写"，没有"不该怎么写"，无法通过梯度抑制坏输出</li>
-<li><strong>很多目标写不出 GT</strong>：没有唯一正确答案时，标注员写不出完美演示，但比较两个回答哪个更好又快又一致。信号形态从"演示"变成"偏好"，逐 token 交叉熵（CE）loss 就用不上了</li>
+<li><strong>无负反馈</strong>：数据只有 GT（Ground Truth）正例，无法直接用梯度抑制坏输出。</li>
+<li><strong>部分目标难写 GT</strong>：开放任务无唯一标准答案，标注员难写标准示范，但两两比较偏好又快又稳；此时逐 token 交叉熵（CE）不再适用。</li>
 </ul>
-<p><strong>[RL：从评价性反馈学习]</strong></p>
-<p>SFT 缺的这种信号形态，正是 RL 范式的定义。按学习信号分：</p>
-<ul>
-<li><strong>监督学习（含 SFT）</strong>：指导性反馈——每一步都给出正确动作，<strong>学习 = 模仿</strong></li>
-<li><strong>RL</strong>：评价性反馈——没有正确动作，agent 自己做动作，只收到一个分数。<strong>学习 = 试错</strong>：多做拿高分的动作，少做拿低分的</li>
-</ul>
-<p>经典 RL 的设定是 agent 和环境的循环：</p>
-<ul>
-<li>agent 观察状态 <span class="arithmatex">\(s\)</span> → 按策略 <span class="arithmatex">\(\pi\)</span> 输出动作 <span class="arithmatex">\(a\)</span> → 环境返回 reward <span class="arithmatex">\(r\)</span> 和新状态 <span class="arithmatex">\(s'\)</span> → 目标是最大化累计 reward。</li>
-</ul>
+<p>RL 用<strong>评价性反馈</strong>补齐这两点：</p>
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>反馈形态</th>
+<th>学习方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>监督学习（含 SFT）</strong></td>
+<td>指导性：每步给定唯一 GT 动作</td>
+<td>模仿（逐 token CE）</td>
+</tr>
+<tr>
+<td><strong>RL</strong></td>
+<td>评价性：无 GT，仅对轨迹给标量分数</td>
+<td>试错（推高高分动作，压低低分动作）</td>
+</tr>
+</tbody>
+</table>
+<p>经典 RL 循环为 agent 与环境交互：观察状态 <span class="arithmatex">\(s\)</span> → 按策略 <span class="arithmatex">\(\pi\)</span> 输出动作 <span class="arithmatex">\(a\)</span> → 环境返回 reward <span class="arithmatex">\(r\)</span> 与新状态 <span class="arithmatex">\(s'\)</span>，目标是最大化累计 reward。</p>
 <pre class="mermaid"><code>flowchart LR
     AG("agent&lt;br/&gt;(策略 π)") --&gt;|"动作 a"| ENV("环境")
     ENV --&gt;|"reward r + 新状态 s'"| AG</code></pre>
-<p>这个范式恰好补上 SFT 的两个缺陷：</p>
-<ul>
-<li><strong>反馈有高低</strong>：拿低分的动作被抑制——补上"没有负反馈"</li>
-<li><strong>反馈可以只是整条一个总分</strong>：不需要每步 GT，标注员打得了分——接住"写不出 GT"的目标</li>
-</ul>
-<p>新的思考也来自这里：反馈延迟到一局结束才来，功劳怎么分回中间每一步成了新问题。</p>
+<p>分数有高低补上了负反馈，整条轨迹仅需一个总分接住了无 GT 目标；但反馈延迟至轨迹结束，如何将功劳分配给中间每步成为新问题（credit assignment）。</p>
 <h3 id="12-kl">1.2 概率视角：两种 KL 方向</h3>
 <blockquote>
-<p>回忆 KL 散度：<span class="arithmatex">\(D_{KL}(q \,\|\, p) = \mathbb{E}_{x \sim q}[\log \frac{q(x)}{p(x)}]\)</span>，衡量两个分布有多远，常见于蒸馏</p>
-<p>这里要用它一条性质：<strong>不对称</strong>，<span class="arithmatex">\(D_{KL}(q \,\|\, p) \ne D_{KL}(p \,\|\, q)\)</span></p>
+<p>回忆 KL 散度：<span class="arithmatex">\(D_{KL}(q \,\|\, p) = \mathbb{E}_{x \sim q}[\log \frac{q(x)}{p(x)}]\)</span>，关键性质为<strong>不对称</strong>，<span class="arithmatex">\(D_{KL}(q \,\|\, p) \ne D_{KL}(p \,\|\, q)\)</span>。</p>
 </blockquote>
-<p>把人类理想分布记作 <span class="arithmatex">\(P\)</span>，模型分布记作 <span class="arithmatex">\(\pi_\theta\)</span>。"让 <span class="arithmatex">\(\pi_\theta\)</span> 逼近 <span class="arithmatex">\(P\)</span>" 可以写成两个方向的 KL，SFT 和 RL 各选了一种：</p>
+<p>记人类理想分布为 <span class="arithmatex">\(P\)</span>、模型分布为 <span class="arithmatex">\(\pi_\theta\)</span>，SFT 与 RL 分别优化两个方向：</p>
 <ul>
-<li><strong>SFT 优化 forward KL</strong>：<span class="arithmatex">\(\min_\theta D_{KL}(P \,\|\, \pi_\theta)\)</span>。<ul>
-<li>期望在 <span class="arithmatex">\(P\)</span> 上取：<span class="arithmatex">\(P\)</span> 有概率的地方 <span class="arithmatex">\(\pi_\theta\)</span> 都必须给概率（mass-covering，全覆盖）</li>
-</ul>
-</li>
-</ul>
-<ul>
-<li><strong>RL 优化 reverse KL</strong>：<span class="arithmatex">\(\min_\theta D_{KL}(\pi_\theta \,\|\, P)\)</span>。<ul>
-<li>期望在 <span class="arithmatex">\(\pi_\theta\)</span> 自己身上取：自己会生成的地方必须"对"，不会生成的地方不管（mode-seeking，挑重点）。这正是"生成质量"要的性质</li>
-</ul>
-</li>
-</ul>
-<p>方向差异直接决定数据来源：</p>
-<ul>
-<li>SFT 的 forward KL 从 <span class="arithmatex">\(P\)</span> 采样，即人写的数据集</li>
-<li>RL 的 reverse KL 从 <span class="arithmatex">\(\pi_\theta\)</span> 采样，再配一个能打分的函数——采样就是 <strong>rollout</strong>，打分就是 <strong>reward</strong>，正好是 §2 loop 的两个组成</li>
+<li><strong>SFT（forward KL）</strong>：<span class="arithmatex">\(\min_\theta D_{KL}(P \,\|\, \pi_\theta)\)</span>，在 <span class="arithmatex">\(P\)</span> 上取期望，要求全覆盖（<strong>mass-covering</strong>），数据直接采自人工数据集 <span class="arithmatex">\(P\)</span>。</li>
+<li><strong>RL（reverse KL）</strong>：<span class="arithmatex">\(\min_\theta D_{KL}(\pi_\theta \,\|\, P)\)</span>，在 <span class="arithmatex">\(\pi_\theta\)</span> 上取期望，只求自己生成的部分质量高（<strong>mode-seeking</strong>），需从 <span class="arithmatex">\(\pi_\theta\)</span> 采样（<strong>rollout</strong>）再打分（<strong>reward</strong>）——即 §2 loop 前两段。</li>
 </ul>
 <p><img src="../assets/11-rl-basics/fig-01.png" alt="fig-01" width="70%" /></p>
 <h2 id="2-rl-loop">2. RL loop：训练和推理的交替</h2>
 <h3 id="21-rl-llm">2.1 RL 概念 ↔ LLM 映射</h3>
-<p>§1 的 agent-环境循环搬到 LLM 上，"环境"退化得非常简单：没有外部世界。状态转移就是把新 token 拼到序列末尾；反馈在生成结束时来一次。逐项映射如下，生成一条 response 就是一条轨迹：</p>
+<p>搬到 LLM 上，没有外部世界：状态转移只是把新 token 拼到序列末尾，反馈在生成结束时给一次。一条完整 response 即一条轨迹：</p>
 <table>
 <thead>
 <tr>
@@ -1917,7 +1938,7 @@
 <tr>
 <td>状态 <span class="arithmatex">\(s_t\)</span></td>
 <td>prompt + 已生成的前 <span class="arithmatex">\(t-1\)</span> 个 token</td>
-<td>每生成一个 token 状态就转移</td>
+<td>每生成一个 token 状态转移一次</td>
 </tr>
 <tr>
 <td>动作 <span class="arithmatex">\(a_t\)</span></td>
@@ -1927,7 +1948,7 @@
 <tr>
 <td>策略 <span class="arithmatex">\(\pi_\theta(a_t \mid s_t)\)</span></td>
 <td>LLM 的 next-token 分布</td>
-<td>就是 logits 过 softmax</td>
+<td>logits 过 softmax</td>
 </tr>
 <tr>
 <td>轨迹 <span class="arithmatex">\(\tau\)</span></td>
@@ -1937,31 +1958,28 @@
 <tr>
 <td>奖励 <span class="arithmatex">\(r\)</span></td>
 <td>response 级打分</td>
-<td>整条一个分（§4.1），怎么摊到 token 见 §3</td>
+<td>整条一分（§4.1），摊到 token 见 §3</td>
 </tr>
 </tbody>
 </table>
-<p><img src="../assets/11-rl-basics/fig-02.png" alt="fig-02" style="zoom:35%;" /></p>
-<p>策略、状态转移都是现成的——LLM 本身就是一个逐 token 决策的 policy。被训练的这个 LLM，RL 语境里叫 <strong>actor</strong>。整个框架里唯一需要新造的部件是 reward（§4.1）。</p>
+<p><img src="../assets/11-rl-basics/fig-02.png" alt="fig-02" style="width: 512px; max-width: 100%;" /></p>
+<p>LLM 本身已是逐 token 决策的 policy（RL 中称 <strong>actor</strong>），唯一需要新造的部件是 reward（§4.1）。</p>
 <h3 id="22-loop">2.2 loop 本体</h3>
-<p>一个 RL training step 分四段：rollout → reward → advantage → update。<strong>rollout</strong> 是 RL 术语，指"跑一遍当前策略收集数据"，LLM 下就是 <code>actor.generate()</code>：</p>
-<p>四段各是什么计算：</p>
+<p>一个 RL training step 顺序执行四段（<strong>rollout</strong> 指跑当前策略采数据，LLM 下即 <code>actor.generate()</code>）：</p>
 <ul>
-<li><strong>rollout（推理）</strong>：actor 逐 token 自回归生成 response</li>
-<li><strong>reward</strong>：RM 给整条打分，组装成 per-token reward（§4.1 / §3.2）——整条一次前向</li>
-<li><strong>advantage</strong>：critic 估每 token 的 <span class="arithmatex">\(V\)</span>，GAE 算出 <span class="arithmatex">\(A_t\)</span>（§3.3 / §3.4）——整条一次前向</li>
-<li><strong>update（训练）</strong>：算 PPO loss，更新 actor / critic 权重（loss 见 §3）——前向 + 反向</li>
+<li><strong>rollout（推理）</strong>：actor 逐 token 自回归生成 response。</li>
+<li><strong>reward</strong>：RM 对整条打分并组装 per-token reward（§4.1 / §3.2）——一次前向。</li>
+<li><strong>advantage</strong>：critic 估每位置 <span class="arithmatex">\(V\)</span>，GAE 算 <span class="arithmatex">\(A_t\)</span>（§3.3 / §3.4）——一次前向。</li>
+<li><strong>update（训练）</strong>：算 PPO loss 并更新 actor / critic 权重（§3）——前向 + 反向。</li>
 </ul>
-<p>只有首尾两段是<strong>重负载：rollout 走推理、update 走训练</strong>，两种负载交替出现，且共享 actor 的同一份权重。</p>
-<p>中间 reward / advantage 只对整条 response 各做一次前向，没有自回归循环，很轻。</p>
-<p><strong>on-policy</strong> 的含义也在这张图里：用来算梯度的数据必须来自当前策略。策略一更新，旧 rollout 数据就过期了。想复用几步，需要 §3.5 的 importance ratio 修正。</p>
+<p>首尾两段为重负载（推理与训练交替，共用同一份 actor 权重）；中间两段无自回归循环，开销很轻。</p>
+<p><strong>on-policy</strong> 约束指梯度数据必须来自当前策略：权重一更新，旧 rollout 即过期；跨步复用需靠 §3.5 的 importance ratio 修正。</p>
 <h2 id="3-ppo">3. PPO：每个部件为什么存在</h2>
 <blockquote>
-<p>最复杂的是 loss 怎么算（§3.1 policy gradient），也可以直接记结论</p>
+<p>RL 算法采用 InstructGPT 的基础版 <strong>PPO</strong>（Proximal Policy Optimization，近端策略优化）；§3.1 推导可折叠跳过，直接记结论。</p>
 </blockquote>
-<p>RL 算法用最基础的 <strong>PPO</strong>（Proximal Policy Optimization，近端策略优化，InstructGPT 采用的算法）。</p>
 <h3 id="30-pretrain-sft">3.0 先和 pretrain / SFT 对齐结构</h3>
-<p>PPO 是 RL 篇第一个算法。动手前先把它放回"训练一个 LLM"的框架里，和 pretrain / SFT 对齐"什么叫好"：</p>
+<p>相比 pretrain / SFT（序列已知、teacher forcing 一次全序列 forward），RLHF-PPO 的 response 未知，需先自回归 rollout 再全序列 update：</p>
 <table>
 <thead>
 <tr>
@@ -1974,33 +1992,22 @@
 <tbody>
 <tr>
 <td><strong>pretrain / SFT</strong></td>
-<td>给定 prefix，提高 next token 预测正确的概率</td>
-<td>训练语料 / 示范 response 中的下一 token</td>
-<td>teacher forcing：一次全序列 forward；pretrain 计算所有位置，SFT mask prompt</td>
+<td>给定 prefix，提高 GT next token 概率</td>
+<td>语料 / 示范中的下一 token</td>
+<td>teacher forcing：一次全序列 forward（SFT mask prompt）</td>
 </tr>
 <tr>
 <td><strong>RLHF-PPO</strong></td>
-<td>rollout response 的平均 RM 分高，同时不要偏离 ref 太多</td>
-<td>RM 的 seq 分数 + ref 的 token logprob</td>
-<td>rollout：一次 prefill + 多步串行 decode；update：一次全序列 forward</td>
+<td>rollout 平均 RM 分高，且不偏离 ref 过远</td>
+<td>RM 整条分 + ref token logprob</td>
+<td>rollout（prefill + 串行 decode）+ update（一次全序列 forward）</td>
 </tr>
 </tbody>
 </table>
-<p>pretrain / SFT 的序列已知。teacher forcing 用一次全序列 forward 并行得到各位置的 CE。</p>
-<p>PPO 的 response 未知。rollout 先走一次推理：prefill + 串行 decode；完整 response 得分后，update 才做一次全序列 forward。</p>
-<p><img src="../assets/11-rl-basics/fig-14.png" alt="fig-14" style="zoom:50%;" /></p>
-<p>右列每个 per-token 项 <span class="arithmatex">\(\ell_t=-\,w_t\log\pi_\theta(a_t\mid s_t)\)</span>：权重 × logprob。左列 CE 是 <span class="arithmatex">\(w_t\equiv 1\)</span>、<span class="arithmatex">\(a_t=\mathrm{GT}_t\)</span> 的特例。<span class="arithmatex">\(w_t\)</span> 有正有负——§1.1 缺的负反馈落在这里；怎么定 <span class="arithmatex">\(w_t\)</span> 是 §3.2–3.4 的主线。</p>
-<p><strong>[三者共用的量：next-token / seq 概率]</strong></p>
-<p>根据前缀 <span class="arithmatex">\(s_t\)</span>，预测下一个 token <span class="arithmatex">\(a_t\)</span> 或 response <span class="arithmatex">\(y\)</span>。</p>
-<p>(Pretrain / SFT) 预测下一个 token (位置 <span class="arithmatex">\(t\)</span>) 的词表分布 <span class="arithmatex">\(p_t(v)\)</span>。实际 token <span class="arithmatex">\(a_t\)</span> 的条件概率是：
-$$
-\pi_t=\pi_\theta(a_t\mid s_t)=p_t(a_t)
-$$</p>
-<ul>
-<li><span class="arithmatex">\(s_t\)</span>：当前位置之前的前缀</li>
-<li><span class="arithmatex">\(a_t\)</span>：当前位置实际采用的 token</li>
-</ul>
-<p>(PPO rollout) 预测完整 response <span class="arithmatex">\(y=(a_1,\ldots,a_T)\)</span> 的 seq 概率，是这些 token 条件概率的乘积：</p>
+<p><img src="../assets/11-rl-basics/fig-14.png" alt="fig-14" style="width: 855px; max-width: 100%;" /></p>
+<p>右列每位置 loss 为 <span class="arithmatex">\(\ell_t = -w_t \log \pi_\theta(a_t \mid s_t)\)</span>；左列 CE 仅是 <span class="arithmatex">\(w_t \equiv 1\)</span>、<span class="arithmatex">\(a_t = \mathrm{GT}_t\)</span> 的特例。<span class="arithmatex">\(w_t\)</span> 可正可负（补齐 §1.1 负反馈）。</p>
+<p><strong>[共用记号与 CE 基线]</strong></p>
+<p>记前缀 <span class="arithmatex">\(s_t\)</span> 下选到实际 token <span class="arithmatex">\(a_t\)</span> 的条件概率为 <span class="arithmatex">\(\pi_t = \pi_\theta(a_t \mid s_t) = p_t(a_t)\)</span>，整条 response <span class="arithmatex">\(y = (a_1, \dots, a_T)\)</span> 的序列概率为：</p>
 <div class="arithmatex">\[
 \pi_\theta(y\mid x)
 =\prod_t\pi_\theta(a_t\mid s_t),
@@ -2008,39 +2015,12 @@ $$</p>
 \log\pi_\theta(y\mid x)
 =\sum_t\log\pi_\theta(a_t\mid s_t)
 \]</div>
-<p><strong>[pretrain / SFT 的目标 &amp; Loss]</strong></p>
-<p>pretrain / SFT 的 <strong>目标</strong> 很直接：提高预测出 GT next token 的概率。</p>
-<p>于是 <strong>Loss</strong> 的产生也很自然：最小化 CE（交叉熵损失函数），就等价于最大化 GT token 的 logprob。</p>
-<blockquote>
-<p>回忆交叉熵损失函数：<span class="arithmatex">\(-\sum_v q_t(v)\log p_t(v)\)</span>。</p>
-<p><span class="arithmatex">\(q_t(v)\)</span> 是 GT。由于此处是 one hot，词表求和只剩 GT token 对应的一项。</p>
-</blockquote>
+<p>pretrain / SFT 最小化 one-hot 交叉熵 <span class="arithmatex">\(-\sum_v q_t(v)\log p_t(v)\)</span>，等价于最大化 GT token 的 logprob：</p>
 <div class="arithmatex">\[
 \mathcal L_{\text{CE}}
 =-\sum_{t\in\text{loss positions}}\log\pi_\theta(\mathrm{GT}_t\mid s_t)
 \]</div>
-<p><strong>[PPO 的 目标]</strong></p>
-<p>RLHF-PPO 没有 GT。<span class="arithmatex">\(a_t\)</span> 来自 actor rollout。它先把"好"定义为：actor 生成的 response 的平均 RM 分高。裸目标是：</p>
-<div class="arithmatex">\[
-\max_\theta\;J_0(\theta),\qquad
-J_0(\theta)
-=\mathbb E_{x,\,y\sim\pi_\theta}
-\big[r_{\text{RM}}(x,y)\big]
-\]</div>
-<p>只最大化 <span class="arithmatex">\(J_0\)</span>，actor 可能偏离训练起点太远。加入相对冻结 ref 模型的 KL项约束，得到完整目标：</p>
-<div class="arithmatex">\[
-\max_\theta\;J_{\text{KL}}(\theta),\qquad
-J_{\text{KL}}(\theta)
-=J_0(\theta)
--\beta\,\mathbb E_x
-D_{\mathrm{KL}}\!\left(
-\pi_\theta(\cdot\mid x)
-\|
-\pi_{\text{ref}}(\cdot\mid x)
-\right)
-\]</div>
-<p><span class="arithmatex">\(J_0\rightarrow J_{\text{KL}}\)</span> 是目标变化，还没有得到实际 loss。</p>
-<p>§3.1 先得到 seq 级梯度。§3.2 再写成 token 级形式 <span class="arithmatex">\(\mathbb E[\sum_t w_tg_t]\)</span>，由此分成两条支线：§3.2–3.4 改 <span class="arithmatex">\(w_t\)</span>，§3.5 改产生 <span class="arithmatex">\(g_t\)</span> 的 logprob 项，§3.6 最后组装。</p>
+<p>PPO 无 GT，后续按两条支线把 seq 目标拆到 token 级再组装（§3.2–3.4 定 <span class="arithmatex">\(w_t\)</span>，§3.5 改 logprob 项，§3.6 汇总）：</p>
 <pre class="mermaid"><code>%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 24, "rankSpacing": 28}}}%%
 flowchart LR
     S0("§3.1 seq 裸目标&lt;br/&gt;J₀ = E[r_RM]") --&gt; SKL("§3.1 加 ref KL 约束&lt;br/&gt;J_KL = J₀ − βKL")
@@ -2059,28 +2039,16 @@ flowchart LR
     S2 --&gt;|"g_t = ∇log π_t"| GT
     WT --&gt; S6("§3.6 组装&lt;br/&gt;A_t × clipped ρ_t")
     GT --&gt; S6</code></pre>
-<h3 id="31-seq-j_0-j_textkl">3.1 seq 级目标：从 <span class="arithmatex">\(J_0\)</span> 到 <span class="arithmatex">\(J_{\text{KL}}\)</span> (!!)</h3>
-<blockquote>
-<p>先看 seq 目标和梯度结论。policy gradient 的数学推导放在末尾折叠。</p>
-</blockquote>
-<p>本节回答两个问题：希望 actor 优化什么；对应的 seq 梯度是什么。基础代理 loss 只负责把采样梯度交给 <code>backward()</code>；最终 PPO actor loss 在 §3.6。</p>
-<p><strong>[裸目标 <span class="arithmatex">\(J_0\)</span>]</strong></p>
-<p>先暂时不考虑 KL。需求是让 actor 生成的 response 平均 RM 分尽量高。这个裸目标记作 <span class="arithmatex">\(J_0(\theta)\)</span>：</p>
+<h3 id="31-seq-j_0-j_textkl">3.1 seq 级目标：从 <span class="arithmatex">\(J_0\)</span> 到 <span class="arithmatex">\(J_{\text{KL}}\)</span></h3>
+<p><strong>[裸目标 <span class="arithmatex">\(J_0\)</span> 与完整目标 <span class="arithmatex">\(J_{\text{KL}}\)</span>]</strong></p>
+<p>仅最大化 rollout 的平均 RM 标量分 <span class="arithmatex">\(r_{\text{RM}}(x, y)\)</span>，得到裸目标 <span class="arithmatex">\(J_0(\theta)\)</span>（<span class="arithmatex">\(\theta\)</span> 为 actor 参数，<span class="arithmatex">\(x\)</span> 为 prompt，<span class="arithmatex">\(y \sim \pi_\theta(\cdot \mid x)\)</span>）：</p>
 <div class="arithmatex">\[
 \max_\theta \; J_0(\theta), \qquad
 J_0(\theta)
 =\mathbb E_{x,\,y\sim\pi_\theta}
 \big[r_{\text{RM}}(x,y)\big]
 \]</div>
-<ul>
-<li><span class="arithmatex">\(\theta\)</span>：actor（这个 LLM）的全部参数，训练要更新的就是它</li>
-<li><span class="arithmatex">\(x\)</span>：数据集里的 prompt；<span class="arithmatex">\(y\sim\pi_\theta(\cdot\mid x)\)</span>：actor rollout 采样出的 response</li>
-<li><span class="arithmatex">\(r_{\text{RM}}(x,y)\)</span>：RM 给完整 prompt + response 打的分数 (标量)</li>
-<li><span class="arithmatex">\(J_0(\theta)\)</span>：当前 actor 生成的 response 的平均 RM 分；下标 <span class="arithmatex">\(0\)</span> 表示还没有加入 KL</li>
-</ul>
-<p><strong>[完整目标 <span class="arithmatex">\(J_{\text{KL}}\)</span>]</strong></p>
-<p>只最大化 <span class="arithmatex">\(J_0\)</span>，actor 可能只迎合 RM，甚至利用 RM 的漏洞。完整 RLHF 因此加入 <strong>ref</strong>（reference model）：actor 开始 RLHF 时的冻结副本。</p>
-<p>新的目标是平均 RM 分减去 actor / ref 的分布偏离：</p>
+<p>只优化 <span class="arithmatex">\(J_0\)</span> 易触发 reward hacking（迎合 RM 漏洞、偏离初始模型）。因此加入冻结的 <strong>ref</strong>（reference model，RLHF 起点副本）作 KL 约束，得到 PPO 与 DPO 共用的目标 <span class="arithmatex">\(J_{\text{KL}}\)</span>（<span class="arithmatex">\(\beta\)</span> 控制惩罚强度，<span class="arithmatex">\(\beta=0\)</span> 退回 <span class="arithmatex">\(J_0\)</span>）：</p>
 <div class="arithmatex">\[
 \max_\theta\;J_{\text{KL}}(\theta),\qquad
 J_{\text{KL}}(\theta)
@@ -2092,7 +2060,7 @@ D_{\mathrm{KL}}\!\left(
 \pi_{\text{ref}}(\cdot\mid x)
 \right)
 \]</div>
-<p>把 KL 展开成 actor 分布下的期望，并定义一条 response 的 regularized score：</p>
+<p>将 KL 展开为 <span class="arithmatex">\(\pi_\theta\)</span> 下的期望，定义单条 response 的 regularized score <span class="arithmatex">\(R_{\text{KL}}\)</span>：</p>
 <div class="arithmatex">\[
 \begin{aligned}
 R_{\text{KL}}(x,y)
@@ -2104,23 +2072,8 @@ J_{\text{KL}}(\theta)
 \big[R_{\text{KL}}(x,y)\big]
 \end{aligned}
 \]</div>
-<ul>
-<li><span class="arithmatex">\(R_{\text{KL}}\)</span>：一条 rollout 的 regularized score；seq log-ratio 是 KL 的一个采样项</li>
-<li><span class="arithmatex">\(J_{\text{KL}}\)</span>：actor 分布下 <span class="arithmatex">\(R_{\text{KL}}\)</span> 的平均值</li>
-<li><span class="arithmatex">\(\beta\)</span>：偏离惩罚强度；<span class="arithmatex">\(\beta=0\)</span> 时 <span class="arithmatex">\(J_{\text{KL}}=J_0\)</span></li>
-</ul>
-<p><span class="arithmatex">\(J_0\rightarrow J_{\text{KL}}\)</span> 是目标变化。PPO 和 DPO 共用的是加入 KL 后的 <span class="arithmatex">\(J_{\text{KL}}\)</span>。</p>
-<p><strong>[<span class="arithmatex">\(J_0\)</span> 的梯度结论]</strong></p>
-<p><span class="arithmatex">\(J_0\)</span> 里的期望，概念上可以展开成对所有可能 response 的求和：</p>
-<div class="arithmatex">\[
-J_0(\theta)
-=\mathbb E_x\left[
-\sum_y
-\pi_\theta(y\mid x)\,
-r_{\text{RM}}(x,y)
-\right]
-\]</div>
-<p>但无法枚举所有可能。因此使用蒙特卡洛采样估计：rollout 一个 batch，用样本平均估计 <span class="arithmatex">\(J_0\)</span> 的梯度。<span class="arithmatex">\(\nabla J_0\)</span> 的结论是（详细推导见折叠 ①）：</p>
+<p><strong>[seq 级梯度结论]</strong></p>
+<p>无法枚举所有序列 <span class="arithmatex">\(y\)</span>，改用 rollout batch 做蒙特卡洛估计。由 log-derivative trick 可得 <span class="arithmatex">\(\nabla_\theta J_0\)</span>（推导见折叠 ①）：</p>
 <div class="arithmatex">\[
 \begin{aligned}
 \nabla_\theta J_0
@@ -2136,9 +2089,7 @@ r_{\text{RM}}(x,y)\,
 \underbrace{\nabla_\theta\log\pi_\theta(y_i\mid x_i)}_{\text{actor 对整条 response 的标准反向}}
 \end{aligned}
 \]</div>
-<p>直接含义：RM 分高的 response，其 seq 概率被推高；RM 分低的 response，其 seq 概率被压低。上式是梯度恒等式；最后一行 <span class="arithmatex">\(\approx\)</span> 才是 rollout batch 的采样估计。</p>
-<p><strong>[<span class="arithmatex">\(J_{\text{KL}}\)</span> 的梯度结论]</strong></p>
-<p><span class="arithmatex">\(R_{\text{KL}}\)</span> 含有 <span class="arithmatex">\(\pi_\theta\)</span>，但梯度和 <span class="arithmatex">\(\nabla J_0\)</span> 完全同形（推导见折叠 ②）：</p>
+<p>高分 response 概率被推高，低分被压低。<span class="arithmatex">\(R_{\text{KL}}\)</span> 虽含 <span class="arithmatex">\(\pi_\theta\)</span>，其自身求导项的期望恰好为 0，梯度形式不变（推导见折叠 ②）：</p>
 <div class="arithmatex">\[
 \begin{aligned}
 \nabla_\theta J_{\text{KL}}
@@ -2153,56 +2104,28 @@ R_{\text{KL}}(x_i,y_i)\,
 \nabla_\theta\log\pi_\theta(y_i\mid x_i)
 \end{aligned}
 \]</div>
-<p>所以相比 <span class="arithmatex">\(\nabla J_0\)</span> 只换一处：seq 权重从 <span class="arithmatex">\(r_{\text{RM}}\)</span>（RM 直接打分）换成 <span class="arithmatex">\(R_{\text{KL}}=r_{\text{RM}}-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}\)</span>，比原来多扣一个 KL 采样项。梯度骨架不变。</p>
 <details>
 <summary><strong>展开推导 ①：J₀ 的梯度——为什么是 policy gradient</strong></summary>
-<p>这一步是经典 RL 的 <strong>policy gradient（REINFORCE）</strong>，LLM 场景只是把 policy 换成 actor。</p>
-<p>要算的是目标 <span class="arithmatex">\(J_0(\theta)\)</span> 对 actor 参数 <span class="arithmatex">\(\theta\)</span> 的梯度。</p>
-<p>为简化记号，下面固定 prompt <span class="arithmatex">\(x\)</span>，把 <span class="arithmatex">\(r_{\text{RM}}(x,y)\)</span> 简写成 <span class="arithmatex">\(R(y)\)</span>。</p>
-<p>先回忆 SFT 的梯度怎么来：每个 token 位置，模型前向输出一个词表概率分布，GT 是这个分布的 one-hot 版本，两者代入 CE 公式得 loss，直接 <code>loss.backward()</code>。</p>
-<p><img src="../assets/11-rl-basics/fig-03.png" alt="fig-03" style="zoom:30%;" /></p>
-<p>RL 的 <span class="arithmatex">\(J_0(\theta)\)</span> 套不上这个流程。把期望展开成加权求和看它的结构：</p>
-<div class="arithmatex">\[
-J_0(\theta) = \sum_{y} \pi_\theta(y)\, R(y)
-\]</div>
+<p>固定 prompt <span class="arithmatex">\(x\)</span>，将 <span class="arithmatex">\(r_{\text{RM}}(x,y)\)</span> 简记为 <span class="arithmatex">\(R(y)\)</span>（RM 冻结，不含 <span class="arithmatex">\(\theta\)</span>）。相比 SFT 逐位置对 GT one-hot 算 CE，RL 目标是所有可能序列的加权和 <span class="arithmatex">\(J_0(\theta) = \sum_y \pi_\theta(y) R(y)\)</span>：</p>
+<p><img src="../assets/11-rl-basics/fig-03.png" alt="fig-03" style="width: 615px; max-width: 100%;" /></p>
+<p>直接求导 <span class="arithmatex">\(\nabla_\theta J_0 = \sum_y \nabla_\theta \pi_\theta(y) R(y)\)</span> 无法枚举全部 <span class="arithmatex">\(y\)</span>。两步化解：</p>
 <ul>
-<li><span class="arithmatex">\(\pi_\theta(y)\)</span>：每条 <span class="arithmatex">\(y\)</span> 被采到的概率，取决于 actor 参数 <span class="arithmatex">\(\theta\)</span> </li>
-<li><span class="arithmatex">\(R(y)\)</span>：对应 <span class="arithmatex">\(y\)</span> 的 reward 打分</li>
-<li><span class="arithmatex">\(R(y)\)</span> 里没有 <span class="arithmatex">\(\theta\)</span>——固定一条 <span class="arithmatex">\(y\)</span>，打分就是常数（RM 有自己的参数，但冻结，不算在 <span class="arithmatex">\(\theta\)</span> 里）</li>
+<li><strong>log-derivative trick</strong>：由 <span class="arithmatex">\((\ln f)' = f'/f\)</span> 移项得 <span class="arithmatex">\(\nabla_\theta \pi_\theta = \pi_\theta \nabla_\theta \log \pi_\theta\)</span>，把 <span class="arithmatex">\(\pi_\theta\)</span> 补回求和以构成期望。</li>
+<li><strong>蒙特卡洛估计</strong>：用 rollout batch 的样本平均近似期望 <span class="arithmatex">\(\mathbb{E}_{y \sim \pi_\theta}[\cdot]\)</span>。</li>
 </ul>
-<p>求导本身不难，对权重逐项导：<span class="arithmatex">\(\nabla_\theta J_0 = \sum_y \nabla_\theta \pi_\theta(y) \cdot R(y)\)</span>。难在算值：这个和要<strong>枚举所有可能的序列，算不动</strong>。两个解决 idea：</p>
-<ul>
-<li><strong>idea 1 恒等式改写（log-derivative trick）</strong>：数学结论 <span class="arithmatex">\(\nabla_\theta \pi_\theta = \pi_\theta \, \nabla_\theta \log \pi_\theta\)</span>，把权重里的 <span class="arithmatex">\(\pi_\theta\)</span> 补回来，idea 2 就能用上。来历是对数求导法则移项（下方速查）；不想深究可以直接当结论用</li>
-<li><strong>idea 2 蒙特卡洛</strong>：用多次采样估<strong>期望</strong>，<span class="arithmatex">\(\mathbb{E}_{y \sim \pi_\theta}[g(y)] = \sum_y \pi_\theta(y)\, g(y)\)</span></li>
-</ul>
-<p>先 idea 1 替换、认出期望定义，随后 idea 2 蒙特卡洛采样估计（rollout 一批 <span class="arithmatex">\(y_i\)</span>，对每条算期望括号里的量，求平均）：</p>
 <div class="arithmatex">\[
 \begin{aligned}
 \nabla_\theta J_0 &amp;= \sum_y \nabla_\theta \pi_\theta(y) \cdot R(y)
-\;\overset{\text{idea 1 代入}}{=}\; \sum_y \pi_\theta(y) \, \nabla_\theta \log \pi_\theta(y) \cdot R(y)
-\;\overset{\text{期望定义}}{=}\; \mathbb{E}_{y \sim \pi_\theta}\big[\, \underbrace{R(y)}_{\text{标量系数}} \cdot \underbrace{\nabla_\theta \log \pi_\theta(y)}_{\text{SFT 那个标准反向}} \,\big] \\
-&amp;\overset{\text{idea 2 蒙特卡洛}}{\approx}\; \underbrace{\frac{1}{N} \sum_{i=1}^{N}}_{\text{一个 rollout batch 平均}} \underbrace{R(y_i)}_{\text{RM 打分，常数}} \cdot \underbrace{\nabla_\theta \log \pi_\theta(y_i)}_{\text{SFT 那个标准反向}}
+\;\overset{\text{log-deriv}}{=}\; \sum_y \pi_\theta(y) \, \nabla_\theta \log \pi_\theta(y) \cdot R(y)
+\;\overset{\text{期望定义}}{=}\; \mathbb{E}_{y \sim \pi_\theta}\big[\, \underbrace{R(y)}_{\text{标量系数}} \cdot \underbrace{\nabla_\theta \log \pi_\theta(y)}_{\text{SFT 标准反向}} \,\big] \\
+&amp;\overset{\text{蒙特卡洛}}{\approx}\; \underbrace{\frac{1}{N} \sum_{i=1}^{N}}_{\text{rollout batch 平均}} \underbrace{R(y_i)}_{\text{RM 打分，常数}} \cdot \underbrace{\nabla_\theta \log \pi_\theta(y_i)}_{\text{SFT 标准反向}}
 \end{aligned}
 \]</div>
-<p>前三步是恒等变形，最后一步 <span class="arithmatex">\(\approx\)</span> 才是估计。蒙特卡洛的"多次采样"落到工程上，就是 rollout 一个 batch 一起算。</p>
-<p>式里已经抽象出"SFT 那个标准反向"，所以实际计算就是：每条 <span class="arithmatex">\(y_i\)</span> 做一次 SFT 式前向反向，乘上常数 <span class="arithmatex">\(R(y_i)\)</span>，batch 求平均。</p>
-<blockquote>
-<p><strong>速查 · log-derivative trick</strong>（又名 score function estimator；RL 里就是 REINFORCE）</p>
-<p>通用的期望-梯度恒等式，不是 RL / LLM 专有，统计与变分推断也用。</p>
-<p>记号：<span class="arithmatex">\(p_\theta(y)\)</span> 读作"参数为 <span class="arithmatex">\(\theta\)</span> 的分布给样本 <span class="arithmatex">\(y\)</span> 的概率"，一个随 <span class="arithmatex">\(\theta\)</span> 可导的标量——本节里就是 <span class="arithmatex">\(\pi_\theta(y)\)</span>，actor 给整条 response 的概率。两步：</p>
-<ul>
-<li>对数求导法则 <span class="arithmatex">\((\ln f)' = f'/f\)</span>，<span class="arithmatex">\(f\)</span> 取 <span class="arithmatex">\(p_\theta(y)\)</span>、导数取对 <span class="arithmatex">\(\theta\)</span> 的梯度：<span class="arithmatex">\(\nabla_\theta \log p_\theta = \nabla_\theta p_\theta / p_\theta\)</span>。移项得 <span class="arithmatex">\(\nabla_\theta p_\theta = p_\theta \, \nabla_\theta \log p_\theta\)</span>——初等微积分结论，直接可用</li>
-<li>代入 <span class="arithmatex">\(\nabla_\theta J_0\)</span> 替换掉 <span class="arithmatex">\(\nabla_\theta p_\theta\)</span>，多出来的 <span class="arithmatex">\(p_\theta\)</span> 正好把求和收回期望形状：</li>
-</ul>
-<div class="arithmatex">\[
-\nabla_\theta \sum_y p_\theta(y)\, f(y) = \sum_y \nabla_\theta p_\theta \cdot f = \sum_y p_\theta \cdot \nabla_\theta \log p_\theta \cdot f = \mathbb{E}_{y \sim p_\theta}\big[\, f(y) \, \nabla_\theta \log p_\theta(y) \,\big]
-\]</div>
-<p>本节取 <span class="arithmatex">\(f = R\)</span>、<span class="arithmatex">\(p_\theta = \pi_\theta\)</span> 就是上面的梯度。关键：<span class="arithmatex">\(f\)</span>（这里是 <span class="arithmatex">\(R\)</span>）不含模型参数 <span class="arithmatex">\(\theta\)</span>，梯度全落在 <span class="arithmatex">\(\log p_\theta\)</span> 上。</p>
-</blockquote>
+<p>前三步为恒等变形，仅最后一步为采样估计；工程上即每条 <span class="arithmatex">\(y_i\)</span> 跑一次 SFT 式前向反向、乘以常数 <span class="arithmatex">\(R(y_i)\)</span> 求平均（即 REINFORCE / score function estimator）。</p>
 </details>
 <details>
-<summary><strong>展开推导 ②：J_KL 的梯度——为什么形式和 J₀ 几乎一样</strong></summary>
-<p>对参数相关的分布和函数，期望求导分成两项：</p>
+<summary><strong>展开推导 ②：J_KL 的梯度——为什么形式与 J₀ 相同</strong></summary>
+<p>对含参期望求导拆为两项：</p>
 <div class="arithmatex">\[
 \nabla_\theta
 \mathbb E_{y\sim\pi_\theta}[R_{\text{KL},\theta}(y)]
@@ -2215,12 +2138,7 @@ R_{\text{KL},\theta}(y)\nabla_\theta\log\pi_\theta(y)
 \nabla_\theta R_{\text{KL},\theta}(y)
 \right]
 \]</div>
-<p>RM 和 ref 冻结，所以：</p>
-<div class="arithmatex">\[
-\nabla_\theta R_{\text{KL},\theta}(y)
-=-\beta\nabla_\theta\log\pi_\theta(y)
-\]</div>
-<p>第二项为零：</p>
+<p>RM 与 ref 冻结，故 <span class="arithmatex">\(\nabla_\theta R_{\text{KL},\theta}(y) = -\beta\nabla_\theta\log\pi_\theta(y)\)</span>。而 score function 期望恒为 0：</p>
 <div class="arithmatex">\[
 \begin{aligned}
 \mathbb E_{y\sim\pi_\theta}
@@ -2232,49 +2150,22 @@ R_{\text{KL},\theta}(y)\nabla_\theta\log\pi_\theta(y)
 =0
 \end{aligned}
 \]</div>
-<p>因此只剩：</p>
-<div class="arithmatex">\[
-\nabla_\theta J_{\text{KL}}
-=
-\mathbb E\left[
-R_{\text{KL}}\nabla_\theta\log\pi_\theta
-\right]
-\]</div>
+<p>第二项消去，只剩 <span class="arithmatex">\(\nabla_\theta J_{\text{KL}} = \mathbb E[R_{\text{KL}}\nabla_\theta\log\pi_\theta]\)</span>。</p>
 </details>
-<p><strong>[基础 policy-gradient 代理 loss]</strong></p>
-<p>目标是最大化 <span class="arithmatex">\(J_{\text{KL}}\)</span>，而 optimizer 默认最小化 loss，所以取负：</p>
+<p><strong>[基础代理 loss 与逐 token 展开]</strong></p>
+<p>优化器默认最小化，取负并展开 <span class="arithmatex">\(\log\pi_\theta(y_i \mid x_i) = \sum_t \log\pi_\theta(a_{i,t} \mid s_{i,t})\)</span>：</p>
 <div class="arithmatex">\[
 \mathcal L_{\text{PG,KL}}
 =-\frac1N\sum_i
 \underbrace{\operatorname{stopgrad}(R_{\text{KL},i})}_{\text{本次 update 暂当常数}}
 \underbrace{\log\pi_\theta(y_i\mid x_i)}_{\text{actor 在这里接收梯度}}
-\]</div>
-<p>当前 batch 中，<span class="arithmatex">\(R_{\text{KL}}\)</span> 只作为权重，不沿它反传；actor 梯度只走 <span class="arithmatex">\(\log\pi_\theta\)</span>。</p>
-<blockquote>
-<p>依据：上面的 <span class="arithmatex">\(\nabla J_{\text{KL}}\)</span> 梯度推导：<span class="arithmatex">\(R_{\text{KL}}\)</span> 自身那条求导路径在采样平均后抵消为 0。注意，是<strong>期望梯度为 0</strong>，不是 <span class="arithmatex">\(R_{\text{KL}}\)</span> 变成了常数；下一轮 rollout 仍要重算。</p>
-</blockquote>
-<p>再用 §3.0 的 next-token / seq 概率分解，seq 级可展开为逐 token：</p>
-<div class="arithmatex">\[
-\log\pi_\theta(y_i\mid x_i)
-=\sum_t\log\pi_\theta(a_{i,t}\mid s_{i,t})
-\]</div>
-<p>所以：</p>
-<div class="arithmatex">\[
-\mathcal L_{\text{PG,KL}}
 =-\frac1N\sum_i\sum_t
 \operatorname{stopgrad}(R_{\text{KL},i})
 \log\pi_\theta(a_{i,t}\mid s_{i,t})
 \]</div>
-<p>到这里都是精确展开：同一条 response 的所有 token 仍共用 <span class="arithmatex">\(R_{\text{KL}}\)</span>。§3.2 才开始改变 token 权重。</p>
+<p><code>stopgrad</code> 的依据是折叠 ② 中 <span class="arithmatex">\(R_{\text{KL}}\)</span> 自身求导项的<strong>期望梯度为 0</strong>（并非 <span class="arithmatex">\(R_{\text{KL}}\)</span> 是恒定常数，下轮 rollout 仍需重算）。目前同条 response 所有 token 仍共用一个 <span class="arithmatex">\(R_{\text{KL}}\)</span>。</p>
 <h3 id="32-token-1r_t-g_t">3.2 token 级权重（1）：<span class="arithmatex">\(r_t\)</span> 与 <span class="arithmatex">\(G_t\)</span></h3>
-<p>§3.1 虽然已把 seq logprob 展开到 token，但权重仍是 seq 级：同一条 response 的所有 token 共用一个 <span class="arithmatex">\(R_{\text{KL}}\)</span>。现在希望把这个分数摊成逐 token 的 credit（PPO的特点，后续 GRPO 简化了这部分）。</p>
-<p>具体摊法有设计空间（§3.3–3.4 还会再改两次），但不能随意定义。</p>
-<p>记 token级别 <span class="arithmatex">\(g_t=\nabla_\theta\log\pi_\theta(a_t\mid s_t)\)</span>。原梯度为：</p>
-<div class="arithmatex">\[
-\nabla_\theta J_{\text{KL}}
-=\mathbb E\left[R_{\text{KL}}\sum_t g_t\right]
-\]</div>
-<p>现在可以把同一个 seq 权重改成逐 token 权重 <span class="arithmatex">\(w_t\)</span>，但必须保持期望梯度相同：</p>
+<p>PPO 将 seq 权重拆成逐 token credit（后续 GRPO 简化了此步）。记 <span class="arithmatex">\(g_t = \nabla_\theta \log \pi_\theta(a_t \mid s_t)\)</span>，替换权重 <span class="arithmatex">\(w_t\)</span> 需保持期望梯度不变：</p>
 <div class="arithmatex">\[
 \mathbb E\left[\sum_t w_tg_t\right]
 =
@@ -2282,174 +2173,112 @@ R_{\text{KL}}\nabla_\theta\log\pi_\theta
 = 
 \nabla_\theta J_{\text{KL}}
 \]</div>
-<p>要求的不是 <span class="arithmatex">\(\sum_t w_t=R_{\text{KL}}\)</span>，而是上面的梯度相等。最终进入 PPO loss 的是 §3.4 算出的 <span class="arithmatex">\(A_t\)</span>。</p>
-<p><strong>[定义：token reward <span class="arithmatex">\(r_t\)</span>]</strong></p>
-<p>RM 只在整条结束时给一个分，中间 token 没有即时 reward。于是我们定义：</p>
+<p><strong>[per-token reward <span class="arithmatex">\(r_t\)</span> 与 return <span class="arithmatex">\(G_t\)</span>]</strong></p>
+<p>KL 惩罚逐 token 算，RM 整条分仅放在末位（均沿 <span class="arithmatex">\(r_t \to G_t \to A_t\)</span> 做 <code>stopgrad</code>）：</p>
 <div class="arithmatex">\[
 r_t = \underbrace{-\beta \,\big(\log \pi_\theta(a_t \mid s_t) - \log \pi_{\text{ref}}(a_t \mid s_t)\big)}_{\text{每个 token：KL 惩罚}} \;+\; \underbrace{\mathbb{1}[t = T] \cdot r_{\text{RM}}}_{\text{末位：RM 整条打分}}
 \]</div>
-<p>KL 项逐 token 计算；RM 分只放在末位。两份 logprob 由 actor / ref 对 rollout 采出的同一条序列各做一次前向得到（时序见 §3.6）。KL 项和 RM 分沿 <span class="arithmatex">\(r_t\to G_t\to A_t\)</span> 都 <code>stopgrad</code>，actor 梯度仍由代理 loss 中的 logprob 提供。</p>
-<p><img src="../assets/11-rl-basics/fig-04.png" alt="fig-04" style="zoom:40%;" /></p>
-<p><strong>[定义：return <span class="arithmatex">\(G_t\)</span>]</strong></p>
-<p>本节为了与未折扣的 <span class="arithmatex">\(J_{\text{KL}}\)</span> 严格对齐，先取 LLM RLHF 常用的 <span class="arithmatex">\(\gamma=1\)</span>：</p>
+<p><img src="../assets/11-rl-basics/fig-04.png" alt="fig-04" style="width: 702px; max-width: 100%;" /></p>
+<p>取 LLM RLHF 常用的未折扣 <span class="arithmatex">\(\gamma = 1\)</span>，定义从位置 <span class="arithmatex">\(t\)</span> 到结尾的累计回报（倒序计算 <span class="arithmatex">\(G_t = r_t + G_{t+1}\)</span>）：</p>
 <div class="arithmatex">\[
 G_t \stackrel{\text{def}}{=} \sum_{k=t}^{T} r_k,
 \qquad
 G_1=\sum_{k=1}^{T}r_k=R_{\text{KL}}
 \]</div>
-<p>末位 RM 分通过 suffix sum 传回每个位置；实现时用 <span class="arithmatex">\(G_t=r_t+G_{t+1}\)</span> 倒序计算。若取 <span class="arithmatex">\(\gamma&lt;1\)</span>，就换成了 discounted return，不再与这里的未折扣 <span class="arithmatex">\(J_{\text{KL}}\)</span> 严格等价。</p>
-<p><strong>[证明：为什么 <span class="arithmatex">\(R_{\text{KL}}\rightarrow G_t\)</span> 可以改？]</strong></p>
-<p>记 <span class="arithmatex">\(C_t=\sum_{k&lt;t}r_k\)</span>，则 <span class="arithmatex">\(R_{\text{KL}}=C_t+G_t\)</span>。<span class="arithmatex">\(C_t\)</span> 在采样 <span class="arithmatex">\(a_t\)</span> 前已经确定，只依赖 <span class="arithmatex">\(s_t\)</span>；又因为：</p>
-<div class="arithmatex">\[
-\mathbb E_{a_t\mid s_t}
-\left[\nabla_\theta\log\pi_\theta(a_t\mid s_t)\right]=0
-\]</div>
-<p>所以过去 reward 的期望梯度为 0：</p>
-<div class="arithmatex">\[
-\mathbb E[R_{\text{KL}}g_t]
-=\mathbb E[(C_t+G_t)g_t]
-=\mathbb E[G_tg_t]
-\]</div>
-<p>对所有 <span class="arithmatex">\(t\)</span> 求和，仍对齐 §3.1 的 <span class="arithmatex">\(\nabla_\theta J_{\text{KL}}\)</span>，于是：</p>
+<p>若取 <span class="arithmatex">\(\gamma &lt; 1\)</span> 则为 discounted return，不再与未折扣 <span class="arithmatex">\(J_{\text{KL}}\)</span> 严格等价。用 <span class="arithmatex">\(G_t\)</span> 替换 <span class="arithmatex">\(R_{\text{KL}}\)</span> 不改变期望梯度（过去项 <span class="arithmatex">\(C_t = \sum_{k&lt;t} r_k\)</span> 仅依赖 <span class="arithmatex">\(s_t\)</span>，与零均值 score <span class="arithmatex">\(g_t\)</span> 乘积期望为 0，推导见折叠）：</p>
 <div class="arithmatex">\[
 \mathcal L_{\text{PG},G}
 =-\frac1N\sum_i\sum_t
 \operatorname{stopgrad}(G_{i,t})
 \log\pi_\theta(a_{i,t}\mid s_{i,t})
 \]</div>
-<p>因此不能随便改：要保留未来 reward、让 <span class="arithmatex">\(G_t\)</span> <code>stopgrad</code>，并在这里取 <span class="arithmatex">\(\gamma=1\)</span>。<span class="arithmatex">\(R_{\text{KL}}\)</span> 版与 <span class="arithmatex">\(G_t\)</span> 版不要求单个 batch 相等，只要求期望梯度相等。</p>
+<details markdown="1">
+<summary><strong>展开证明：为什么权重可由 R_KL 换成 G_t</strong></summary>
+
+<p>记 <span class="arithmatex">\(C_t = \sum_{k&lt;t} r_k\)</span>，则 <span class="arithmatex">\(R_{\text{KL}} = C_t + G_t\)</span>。<span class="arithmatex">\(C_t\)</span> 在采样 <span class="arithmatex">\(a_t\)</span> 前已确定，仅依赖 <span class="arithmatex">\(s_t\)</span>；结合 <span class="arithmatex">\(\mathbb E_{a_t \mid s_t}[\nabla_\theta \log \pi_\theta(a_t \mid s_t)] = 0\)</span>，过去 reward 的期望梯度为 0：</p>
+<div class="arithmatex">\[
+\mathbb E[R_{\text{KL}}g_t]
+=\mathbb E[(C_t+G_t)g_t]
+=\mathbb E[G_tg_t]
+\]</div>
+<p>对所有 <span class="arithmatex">\(t\)</span> 求和即与 <span class="arithmatex">\(\nabla_\theta J_{\text{KL}}\)</span> 期望一致（不要求单 batch 相等）。</p>
+</details>
 <h3 id="33-token-2advantage-critic">3.3 token 级权重（2）：advantage 与 critic</h3>
-<p>最直接的想法是拿 <span class="arithmatex">\(G_t\)</span> 当权重，但有两个问题：</p>
+<p>直接用 <span class="arithmatex">\(G_t\)</span> 当权重有两个问题：</p>
 <ul>
-<li><strong>没区分度</strong>：末位 RM 分是 <span class="arithmatex">\(G_t\)</span> 的主项，每个位置都含它（KL 项很小）；各位置数值接近，写对写错同奖同罚</li>
-<li><strong>方差大</strong>：跨样本看，后半段的采样随机性把整条 <span class="arithmatex">\(G_t\)</span> 一起抬高或压低，梯度估计噪声大</li>
+<li><strong>无区分度</strong>：<span class="arithmatex">\(G_t\)</span> 主项是末位 RM 分（KL 项很小），各位置数值接近，好坏 token 同奖同罚。</li>
+<li><strong>方差大</strong>：后半段采样随机性会整体抬高或压低整条 <span class="arithmatex">\(G_t\)</span>，梯度噪声大。</li>
 </ul>
-<p><strong>修正</strong>：减一个逐位置的 baseline，权重换成 <strong>advantage（优势）</strong>：
-$$
+<p>解法是减去逐位置 baseline <span class="arithmatex">\(V(s_t)\)</span>，换用 <strong>advantage（优势）</strong>：</p>
+<div class="arithmatex">\[
 A_t = G_t - V(s_t)
-$$</p>
-<p><span class="arithmatex">\(V(s_t)\)</span> = 从 <span class="arithmatex">\(s_t\)</span> 出发预期拿多少分，<span class="arithmatex">\(A_t\)</span> = 比预期好多少（正 = 推高该 token，负 = 压低）。对上前面的问题：</p>
+\]</div>
+<p><span class="arithmatex">\(V(s_t)\)</span> 估计从 <span class="arithmatex">\(s_t\)</span> 出发的预期回报，<span class="arithmatex">\(A_t\)</span> 衡量当前动作比预期好多少（围绕 0 有正有负，兼顾区分度与降方差）。</p>
+<p><img src="../assets/11-rl-basics/fig-06.png" alt="fig-06" style="width: 470px; max-width: 100%;" /></p>
+<p><span class="arithmatex">\(V\)</span> 由第二个可训练模型 <strong>critic</strong> 预测：</p>
 <ul>
-<li><strong>区分度</strong>：<span class="arithmatex">\(V\)</span> 逐位置不同，影响 <span class="arithmatex">\(A_t\)</span></li>
-<li><strong>方差</strong>：<span class="arithmatex">\(A_t\)</span> 压到 0 周围，有正有负</li>
-</ul>
-<p><img src="../assets/11-rl-basics/fig-06.png" alt="fig-06" style="zoom:30%;" /></p>
-<p><span class="arithmatex">\(V\)</span> 由 <strong>critic</strong> 估出——第二个要训练的模型：</p>
-<ul>
-<li><strong>结构</strong>：actor 同构的 LLM，lm_head 换标量 head（<code>nn.Linear(d, 1)</code>），每位置输出一个 <span class="arithmatex">\(V(s_t)\)</span></li>
-<li><strong>训练</strong>：loss = <span class="arithmatex">\(\text{MSE}(V(s_t), G_t)\)</span> 回归，梯度更新整个模型（初始化常复用 RM，见 §4.2）</li>
+<li><strong>结构</strong>：与 actor 同构的 LLM，将 <code>lm_head</code> 换为标量头 <code>nn.Linear(d, 1)</code>，每位置输出 <span class="arithmatex">\(V(s_t)\)</span>。</li>
+<li><strong>训练</strong>：回归 loss 为 <span class="arithmatex">\(\text{MSE}(V(s_t), G_t)\)</span>，更新全参数（常从 RM 初始化，§4.2）。</li>
 </ul>
 <h3 id="34-token-3gae">3.4 token 级权重（3）：GAE 结论</h3>
-<p>§3.3 的 <span class="arithmatex">\(A_t = G_t - V(s_t)\)</span> 还剩一个噪声源：<span class="arithmatex">\(G_t\)</span> 是身后每一步实际采样的 <span class="arithmatex">\(r_k\)</span> 加出来的，response 越长随机项越多（方差大）。</p>
-<p>降噪思路：不把身后全部走完，只走一步，剩下的用 critic 预估收尾。分两步：</p>
-<ul>
-<li><strong>恒等展开</strong>：用 §3.2 的递归把 <span class="arithmatex">\(A_t\)</span> 里的 <span class="arithmatex">\(G_t\)</span> 展开一层，<span class="arithmatex">\(A_t = G_t - V(s_t) = r_t + \gamma G_{t+1} - V(s_t)\)</span>，此时无近似</li>
-<li><strong>近似替换</strong>：方差全部藏在 <span class="arithmatex">\(G_{t+1}\)</span> 里（身后实际采样的 suffix sum），用 critic 的预估 <span class="arithmatex">\(V(s_{t+1})\)</span> 顶替它，得到 <span class="arithmatex">\(A_t\)</span> 的新估计：</li>
-</ul>
+<p><span class="arithmatex">\(G_t - V(s_t)\)</span> 的方差仍来自后半段所有实际采样 <span class="arithmatex">\(r_k\)</span>。将 <span class="arithmatex">\(G_t = r_t + \gamma G_{t+1}\)</span> 展开一层，并用 critic 预测 <span class="arithmatex">\(V(s_{t+1})\)</span> 替换 <span class="arithmatex">\(G_{t+1}\)</span>，得到<strong>单步 TD 残差</strong>：</p>
 <div class="arithmatex">\[
 \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)
 \]</div>
-<p>这就是<strong>单步 TD 残差</strong>（temporal difference）。实际值只用了 <span class="arithmatex">\(r_t\)</span> 一步，方差小；代价是 critic 估不准就有偏。</p>
-<blockquote>
-<p>现在我们有了两个极端：<span class="arithmatex">\(G_t - V(s_t)\)</span> 把身后全走完，无偏但方差大；<span class="arithmatex">\(\delta_t\)</span> 只走一步，方差小但有偏。</p>
-</blockquote>
-<p><strong>GAE（Generalized Advantage Estimation）</strong> 在两者之间折中，形式是一个简单递归：</p>
+<p><span class="arithmatex">\(G_t - V(s_t)\)</span> 无偏但方差大；<span class="arithmatex">\(\delta_t\)</span> 方差小但依赖 critic 精度（有偏）。<strong>GAE（Generalized Advantage Estimation）</strong> 按衰减系数 <span class="arithmatex">\(\lambda\)</span> 在两者间折中，倒序递推（<span class="arithmatex">\(A_{T+1} = 0\)</span>）：</p>
 <div class="arithmatex">\[
 A_t = \delta_t + \gamma\lambda \, A_{t+1}
 \]</div>
-<p>读法：本步的实际残差 <span class="arithmatex">\(\delta_t\)</span> 全额保留，身后的估计 <span class="arithmatex">\(A_{t+1}\)</span> 按 <span class="arithmatex">\(\lambda\)</span> 打折。打折按等比数列累乘：离得越远的 <span class="arithmatex">\(\delta\)</span> 被打折越多次，信得越少。<span class="arithmatex">\(\lambda = 0\)</span> 就是 <span class="arithmatex">\(\delta_t\)</span>；<span class="arithmatex">\(\lambda = 1\)</span> 恰好还原 <span class="arithmatex">\(G_t - V(s_t)\)</span>；中间是 bias-variance 取舍。LLM 常配 <span class="arithmatex">\(\gamma = 1\)</span>、<span class="arithmatex">\(\lambda \approx 0.95\)</span>。计算从末位倒着递推（<span class="arithmatex">\(A_{T+1} = 0\)</span>）。</p>
-<p><img src="../assets/11-rl-basics/fig-07.png" alt="fig-07" style="zoom:45%;" /></p>
-<p>到此支线一走完，权重定型：<span class="arithmatex">\(w_t\)</span> = GAE 递推出的 <span class="arithmatex">\(A_t\)</span>，当常数进 loss。§3.5 转入支线二，改另一个因子 logprob 项。</p>
+<p>远端残差按 <span class="arithmatex">\((\gamma\lambda)^k\)</span> 指数衰减：<span class="arithmatex">\(\lambda = 0\)</span> 退回 <span class="arithmatex">\(\delta_t\)</span>，<span class="arithmatex">\(\lambda = 1\)</span> 还原 <span class="arithmatex">\(G_t - V(s_t)\)</span>；LLM 常用 <span class="arithmatex">\(\gamma = 1\)</span>、<span class="arithmatex">\(\lambda \approx 0.95\)</span>。</p>
+<p><img src="../assets/11-rl-basics/fig-07.png" alt="fig-07" style="width: 642px; max-width: 100%;" /></p>
 <h3 id="35-logprob">3.5 换 logprob 项：安全复用一批数据</h3>
-<p><strong>[复用 = 同一批数据多次更新]</strong></p>
-<p>rollout 要整条自回归生成，是 loop 里最贵的一段（§5）。一批数据只更新一次就扔，太浪费。</p>
-<p>PPO 的做法：rollout 一次，存成一批 <strong>experiences</strong>（序列、每 token 的旧 logprob、算好的 <span class="arithmatex">\(A_t\)</span>），用它连做 <strong>ppo-epochs</strong> 次前向反向。生成只发生一次；复用的是数据，不是重跑 prompt 重新采样。</p>
-<p><strong>[代价：数据过期]</strong></p>
-<p>第一次更新后 <span class="arithmatex">\(\pi_\theta\)</span> 就变了，这批数据却是旧策略 <span class="arithmatex">\(\pi_{\theta_{\text{old}}}\)</span> 采的——on-policy 被打破。§3.1 的梯度公式以"数据来自当前策略"为前提，直接再用有系统性偏差。</p>
-<p><strong>[修正：importance ratio]</strong></p>
-<p>修正的 idea 是 <strong>importance sampling</strong>：拿旧分布的样本估新分布的期望，办法是给每条样本乘一个改正系数 = 新旧分布给它的概率比（不展开推导）。直觉：新策略比旧策略更爱生成的 token，权重调大；反之调小。落到每个 token，<strong>loss 里的 <span class="arithmatex">\(\log \pi_t\)</span> 换成系数 <span class="arithmatex">\(\rho_t\)</span></strong>：</p>
+<p>rollout 自回归生成开销最大（§5），采一批只更新一次太浪费。PPO 将单次 rollout 的序列、旧 logprob 和 <span class="arithmatex">\(A_t\)</span> 存为 <strong>experiences</strong>，不重跑采样、直接复用更新 <strong>ppo-epochs</strong> 轮。</p>
+<p>首轮更新后 <span class="arithmatex">\(\pi_\theta\)</span> 偏离采样策略 <span class="arithmatex">\(\pi_{\theta_{\text{old}}}\)</span>，破坏 on-policy 前提。PPO 用 <strong>importance sampling</strong> 修正偏差，将 loss 中的 <span class="arithmatex">\(\log\pi_t\)</span> 换为新旧概率比 <span class="arithmatex">\(\rho_t\)</span>：</p>
 <div class="arithmatex">\[
 \rho_t = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}, \qquad \mathcal{L} = -\,\mathbb{E}_t\big[\, \rho_t \, A_t \,\big]
 \]</div>
-<ul>
-<li><strong>分子分母</strong>：都是概率（不是 logits：logits 未归一化，跨前向不可比）。实现里存 logprob，<span class="arithmatex">\(\rho_t = \exp(\log\pi_\theta - \log\pi_{\theta_{\text{old}}})\)</span>；分母来自 experiences，常数；分子由当前 actor 实时前向算出</li>
-</ul>
-<p><strong>[clip：限步长]</strong></p>
-<p>概率在 <span class="arithmatex">\((0, 1]\)</span> 内，但概率的<strong>比值</strong>没有上限：旧策略给某 token 0.001、新策略给 0.5，<span class="arithmatex">\(\rho_t = 500\)</span>。这种 token 会主导梯度，一步把参数推得很远——复用的前提"新旧策略接近"就被破坏了。PPO 截断：</p>
+<p>分子分母均为概率而非未归一化 logits，实现上取 <span class="arithmatex">\(\rho_t = \exp(\log\pi_\theta - \log\pi_{\theta_{\text{old}}})\)</span>（分母为缓存常数，分子由当前 actor 实时前向计算）。</p>
+<p>概率比值无上界（如旧 0.001、新 0.5 时 <span class="arithmatex">\(\rho_t = 500\)</span>），极端 token 会一步冲坏策略。PPO 加截断（<strong>Proximal</strong> 即限在邻域内）：</p>
 <div class="arithmatex">\[
 \mathcal{L}^{\text{clip}} = -\,\mathbb{E}_t\Big[ \min\big( \rho_t A_t, \; \text{clip}(\rho_t,\, 1-\epsilon,\, 1+\epsilon) \, A_t \big) \Big]
 \]</div>
-<p><span class="arithmatex">\(\rho_t\)</span> 出了 <span class="arithmatex">\([1-\epsilon, 1+\epsilon]\)</span> 就被换成边界常数，常数没有梯度，该 token 不再推动更新。</p>
-<p>效果：每个 token 的概率每轮最多推到旧策略的 <span class="arithmatex">\(1 \pm \epsilon\)</span> 倍附近，新策略被限制在 <span class="arithmatex">\(\pi_{\theta_{\text{old}}}\)</span> 的邻域内——这就是名字里 Proximal（邻近）的含义。min 让截断只单向生效：只挡"朝优势方向继续推"，往回修正的梯度保留。</p>
-<p><img src="../assets/11-rl-basics/fig-08.png" alt="fig-08" style="zoom:40%;" /></p>
-<p>复用 rollout 多次更新的整体设计：</p>
-<p><img src="../assets/11-rl-basics/fig-09.png" alt="fig-09" style="zoom:45%;" /></p>
-<p>训推一致性（06 篇）的问题源头在这里：这个公式假设 <span class="arithmatex">\(\rho_t\)</span> 的分子分母来自同一套计算。实际系统里分母由推理引擎算、分子由训练引擎算，两边数值本身就有差异。</p>
+<p><span class="arithmatex">\(\rho_t\)</span> 超出 <span class="arithmatex">\([1-\epsilon, 1+\epsilon]\)</span> 时变为边界常数（梯度为 0），每轮把新策略限制在 <span class="arithmatex">\(\pi_{\theta_{\text{old}}}\)</span> 的 <span class="arithmatex">\(1 \pm \epsilon\)</span> 邻域内；外层 <code>min</code> 保证截断仅单向拦住"朝优势方向继续推"，往回修正的梯度照常保留。</p>
+<p><img src="../assets/11-rl-basics/fig-08.png" alt="fig-08" style="width: 686px; max-width: 100%;" /></p>
+<p><img src="../assets/11-rl-basics/fig-09.png" alt="fig-09" style="width: 724px; max-width: 100%;" /></p>
+<p>训推一致性问题（04 篇）源于此：公式假设 <span class="arithmatex">\(\rho_t\)</span> 分子分母同源，实际系统分母由推理引擎算、分子由训练引擎算，存在数值偏差。</p>
 <h3 id="36-actor-loss">3.6 组装：完整的 actor loss</h3>
-<p>把 §3.1–3.5 拼起来，就是 PPO 实际用的 actor loss：</p>
+<p>两条支线汇合为最终 actor loss（外加 critic 同步更新的 <span class="arithmatex">\(\text{MSE}(V, G_t)\)</span>）：</p>
 <div class="arithmatex">\[
 \mathcal{L}^{\text{actor}} = -\,\mathbb{E}_t\Big[ \min\big( \rho_t A_t, \; \text{clip}(\rho_t,\, 1-\epsilon,\, 1+\epsilon) \, A_t \big) \Big]
 \]</div>
-<p>对照 §3.0 的骨架 <span class="arithmatex">\(\mathcal{L} = -\sum_t w_t \cdot \log \pi_t\)</span>，两条支线在此汇合：</p>
 <ul>
-<li><strong>支线一：<span class="arithmatex">\(w_t \to A_t\)</span></strong>：GAE（§3.4）递推的优势，原材料是 per-token reward <span class="arithmatex">\(r_t\)</span>（§3.2）和 critic 估的 <span class="arithmatex">\(V\)</span>（§3.3）</li>
-<li><strong>支线二：<span class="arithmatex">\(\log \pi_t \to\)</span> clip 过的 <span class="arithmatex">\(\rho_t\)</span></strong>：importance ratio 让一批 rollout 复用 ppo-epochs 次，clip 限每步步长（§3.5）</li>
+<li><strong>支线一（<span class="arithmatex">\(w_t \to A_t\)</span>）</strong>：per-token <span class="arithmatex">\(r_t\)</span>（§3.2）+ critic <span class="arithmatex">\(V\)</span>（§3.3）经 GAE 递推（§3.4）。</li>
+<li><strong>支线二（<span class="arithmatex">\(\log\pi_t \to\)</span> clipped <span class="arithmatex">\(\rho_t\)</span>）</strong>：importance ratio 支持多轮复用，clip 限步长（§3.5）。</li>
 </ul>
-<p>外加 critic 自己的 loss <span class="arithmatex">\(\text{MSE}(V, G_t)\)</span>（§3.3），和 actor 同步更新。</p>
-<p>这套 loss 同时要 4 个模型在场：actor、critic、RM、ref——正是 §4 逐个交代、§5 算账的对象。</p>
-<p><strong>[一个 step 的完整计算链]</strong></p>
-<p>现在直接利用所有结论，按一个 training step 走一遍：</p>
+<p>单步完整计算链（需 actor / critic / RM / ref 四模型协同，步 1–4 每 step 算一次且无梯度，仅步 5 更新权重）：</p>
 <ol>
-<li><strong>rollout</strong>：actor 对 prompt 采出 response（推理负载）</li>
-<li><strong>no-grad 前向</strong>：四个模型各对 prompt + response 前向一次<ul>
-<li>actor 出 old_logp（<span class="arithmatex">\(\rho_t\)</span> 分母，存进 experiences）</li>
-<li>ref 出 ref_logp、RM 出末位标量 <span class="arithmatex">\(r_{\text{RM}}\)</span>、critic 出逐位置 <span class="arithmatex">\(V(s_t)\)</span>——都是算 <span class="arithmatex">\(A_t\)</span> 的原材料</li>
-</ul>
-</li>
-<li><strong>组装 <span class="arithmatex">\(r_t\)</span></strong>：old_logp − ref_logp 得 KL 惩罚，末位叠 <span class="arithmatex">\(r_{\text{RM}}\)</span>（§3.2）</li>
-<li><strong>GAE</strong>：<span class="arithmatex">\(r_t\)</span> 配 <span class="arithmatex">\(V\)</span> 倒序递推出 <span class="arithmatex">\(A_t\)</span>（actor 权重）；顺带 <span class="arithmatex">\(G_t = A_t + V\)</span>，作 step 5 critic 参数更新的 label（§3.3 / 3.4）</li>
-<li><strong>update × ppo-epochs</strong>：<ul>
-<li>每轮 actor 前向出 new_logp（唯一带梯度的前向）→ <span class="arithmatex">\(\rho_t\)</span> → clip → actor loss；</li>
-<li>critic 前向出新 <span class="arithmatex">\(V\)</span> → <span class="arithmatex">\(\text{MSE}(V, G_t)\)</span>；</li>
-<li>一起反向、step（§3.5）</li>
-</ul>
-</li>
+<li><strong>rollout</strong>：actor 自回归生成 response（推理负载）。</li>
+<li><strong>no-grad 前向 ×4</strong>：actor 出 <code>old_logp</code>，ref 出 <code>ref_logp</code>，RM 出末位 <span class="arithmatex">\(r_{\text{RM}}\)</span>，critic 出逐位置 <span class="arithmatex">\(V(s_t)\)</span>。</li>
+<li><strong>组装 <span class="arithmatex">\(r_t\)</span></strong>：<code>old_logp - ref_logp</code> 算 KL 惩罚，末位叠 <span class="arithmatex">\(r_{\text{RM}}\)</span>（§3.2）。</li>
+<li><strong>GAE</strong>：由 <span class="arithmatex">\(r_t\)</span> 和 <span class="arithmatex">\(V\)</span> 倒序算 <span class="arithmatex">\(A_t\)</span>，并取 <span class="arithmatex">\(G_t = A_t + V\)</span> 作 critic 回归 label（§3.3 / §3.4）。</li>
+<li><strong>update × ppo-epochs</strong>：actor 前向算 <code>new_logp</code> → <span class="arithmatex">\(\rho_t\)</span> → clip loss；critic 前向算新 <span class="arithmatex">\(V\)</span> → <span class="arithmatex">\(\text{MSE}(V, G_t)\)</span>；反向更新（§3.5）。</li>
 </ol>
-<p>1–4 每个 step 只算一次，产物全程当常数；只有 5 在更新参数。逐行实现见 §4.3。</p>
-<p><img src="../assets/11-rl-basics/fig-10.png" alt="fig-10" style="zoom:45%;" /></p>
+<p><img src="../assets/11-rl-basics/fig-10.png" alt="fig-10" style="width: 778px; max-width: 100%;" /></p>
 <h2 id="4-rlhf-instructgpt">4. RLHF 四模型 (InstructGPT)</h2>
-<p>§3 的四个模型里只剩 RM 还是黑盒。整条 response 的分数从哪来？开放对话没有可编程的打分规则，分数只能来自人。</p>
-<p><strong>把人类偏好标注训成打分模型，拿它当 reward 跑 RL，就是 RLHF</strong>（Reinforcement Learning from Human Feedback，人类反馈强化学习）。InstructGPT（OpenAI 2022，ChatGPT 的方法原型）把它定型成<strong>三阶段：SFT → 训 RM → PPO</strong>。</p>
+<p>开放对话没有可编程规则打分。<strong>RLHF</strong>（Reinforcement Learning from Human Feedback，人类反馈强化学习）将人类偏好训成打分模型 <strong>RM</strong> 作 reward；InstructGPT（OpenAI 2022）确立标准三阶段：<strong>SFT → 训 RM → PPO</strong>。</p>
 <h3 id="41-rm">4.1 RM：偏好怎么变成分数</h3>
-<p>数据形态 §1.1 已经给出：标注员写不出完美演示，但比较两个回答哪个更好，又快又一致。所以 RM 要<strong>从"比较"学出"标量分"</strong>。</p>
 <ul>
-<li><strong>数据</strong>：<ul>
-<li>pair <span class="arithmatex">\((x, y_w, y_l)\)</span> = 同一 prompt <span class="arithmatex">\(x\)</span> + 两条完整 response，<span class="arithmatex">\(y_w\)</span> 好（chosen）、<span class="arithmatex">\(y_l\)</span> 差（rejected）</li>
-<li>人类偏好 = 单 pair 二选一，但一批 pair 可以定出连续分——同 ELO：大量单场胜负拟合出每人一个 rating</li>
-</ul>
-</li>
-</ul>
-<ul>
-<li><strong>结构 / IO</strong>：<ul>
-<li>与 critic 同构——SFT 后模型的 backbone + 标量 head <code>nn.Linear(d, 1)</code>，从 SFT 初始化</li>
-<li>输入一条 (prompt, response)，输出标量 <span class="arithmatex">\(r_\phi(x, y)\)</span>。差别只在读位：critic 每位置都出 <span class="arithmatex">\(V(s_t)\)</span>，RM 只取末位那个当整条分数（causal mask 下只有末位能看到整条）</li>
-</ul>
-</li>
-</ul>
-<ul>
-<li><strong>训练（InstructGPT 第 2 阶段）</strong>：<ul>
-<li>每 pair 前向两次得打分 <span class="arithmatex">\(r_w, r_l\)</span></li>
-<li><span class="arithmatex">\(\sigma\)</span> = sigmoid，<span class="arithmatex">\(\sigma(r_w - r_l)\)</span> = "<span class="arithmatex">\(y_w\)</span> 更好" 的预测概率；loss 是它的二分类 CE（label 恒为 <span class="arithmatex">\(y_w\)</span> 赢），反向更新整个模型：</li>
-</ul>
-</li>
+<li><strong>数据</strong>：成对偏好 <span class="arithmatex">\((x, y_w, y_l)\)</span>（chosen <span class="arithmatex">\(y_w\)</span> 优于 rejected <span class="arithmatex">\(y_l\)</span>），经大量两两胜负拟合出连续标量分（类比 ELO）。</li>
+<li><strong>结构 / IO</strong>：与 critic 同构（SFT backbone + <code>nn.Linear(d, 1)</code>，从 SFT 初始化）；输入单条 <code>(prompt, response)</code>，仅取末位输出作整条分数 <span class="arithmatex">\(r_\phi(x, y)\)</span>（causal mask 下只有末位能看到完整序列）。</li>
+<li><strong>训练（第 2 阶段）</strong>：对 <span class="arithmatex">\(y_w, y_l\)</span> 各前向一次得 <span class="arithmatex">\(r_w, r_l\)</span>，以 <span class="arithmatex">\(\sigma(r_w - r_l)\)</span> 预测 <span class="arithmatex">\(y_w\)</span> 胜率并优化二分类 CE，训完冻结：</li>
 </ul>
 <div class="arithmatex">\[
 \mathcal{L}_{\text{RM}} = -\log \sigma(r_w - r_l), \qquad r_w = r_\phi(x, y_w),\ \ r_l = r_\phi(x, y_l)
 \]</div>
-<p>模型 forward 始终是"一条 → 一个分"，成对只在 loss；所以训完能直接当 loop 里的单条 reward。训好冻结（§4.2）。</p>
-<p><img src="../assets/11-rl-basics/fig-11.png" alt="fig-11" style="zoom:40%;" /></p>
+<p>前向始终 pointwise（单条 → 单分），成对仅在 loss 层，故训完可直接接入 PPO loop。</p>
+<p><img src="../assets/11-rl-basics/fig-11.png" alt="fig-11" style="width: 595px; max-width: 100%;" /></p>
 <h3 id="42">4.2 四模型系统</h3>
-<p>RM 就位，四个模型到齐。对照章首的三阶段：前两阶段的产物，在 <strong>第三阶段 PPO</strong> 里各占一个位置：</p>
+<p>前两阶段产物在第三阶段 PPO 中分工如下：</p>
 <table>
 <thead>
 <tr>
@@ -2491,22 +2320,17 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 </tr>
 </tbody>
 </table>
-<p>每个模型在一个 step 里算什么、什么时候算，§3.6 的计算链已排过时序；§4.3 用代码逐行走一遍。四个模型、两种负载，这就是 §5 要算账的对象。</p>
 <h3 id="43-basicppo">4.3 手写 BasicPPO</h3>
-<p>把 §4.2 的表和 §3.6 的计算链落成能跑的代码，分两档。<strong>高频手撕的纯函数</strong>是面试重点，练到可默写；<strong>模型组件 + loop 骨架</strong>熟悉结构、能调用即可。toy 规模（词表 100、hidden 64），CPU 直接跑通；完整可运行版见 <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/11_basic_ppo.ipynb">11_basic_ppo.ipynb</a>。真实系统的工程项省略。</p>
-<p><img src="../assets/11-rl-basics/fig-10.png" alt="fig-10" style="zoom:45%;" /></p>
+<p>最小可运行骨架（类比 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_02_MoE.html">01_02</a> BasicMoE），toy 规模（词表 100、hidden 64），CPU 可直接跑通，完整代码见 <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/11_basic_ppo.ipynb">11_basic_ppo.ipynb</a>。</p>
+<p><img src="../assets/11-rl-basics/fig-10.png" alt="fig-10" style="width: 778px; max-width: 100%;" /></p>
 <p><strong>[高频手撕：四个纯函数]</strong></p>
-<blockquote>
-<p>面试手撕 PPO 部分，感谢同组做 RL 算法的朋友给的参考 doc！</p>
-</blockquote>
-<p>四个函数 = 一条四段流水线，一段一个：</p>
+<p>按流水线分为 RLHF 前置（<code>sft_logprob</code> / <code>compute_rewards</code>）与纯 PPO 核心（<code>compute_gae</code> / <code>ppo_loss</code>）：</p>
 <ul>
-<li><code>sft_logprob</code>：SFT 式 logprob <span class="arithmatex">\(\log\pi_t\)</span>（§3.0）</li>
+<li><code>sft_logprob</code>：SFT 式逐 token logprob <span class="arithmatex">\(\log\pi_t\)</span>（§3.0）</li>
 <li><code>compute_rewards</code>：per-token reward <span class="arithmatex">\(r_t\)</span>（§3.2）</li>
-<li><code>compute_gae</code>：优势 <span class="arithmatex">\(A_t\)</span>，最终的 per-token 权重（§3.4）</li>
-<li><code>ppo_loss</code>：clip 版 actor loss，多轮复用（§3.6）</li>
+<li><code>compute_gae</code>：GAE 优势 <span class="arithmatex">\(A_t\)</span>（§3.4）</li>
+<li><code>ppo_loss</code>：clip 版 actor loss（§3.6）</li>
 </ul>
-<p><strong>后两个是纯 PPO 手撕的核心</strong>；前两个是 RLHF 特有的前置，纯 PPO 没有。下面按这个分界拆成两块。</p>
 <p><strong>① logprob + ② per-token reward</strong>（RLHF 前置）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
@@ -2548,8 +2372,7 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 <a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="n">r</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span> <span class="n">last</span><span class="p">]</span> <span class="o">+=</span> <span class="n">r_rm</span>           <span class="c1"># RM 分加在最后有效位 (§3.2 的 1[t=T]·r_RM)</span>
 <a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="k">return</span> <span class="n">r</span>
 </code></pre></div>
-<p><strong>③ GAE 优势 + ④ clip loss</strong>——PPO 核心。</p>
-<p><code>compute_gae</code> 把参考 doc 的 <code>dones</code> 换成 LLM 的 EOS/pad 边界：</p>
+<p><strong>③ GAE 优势 + ④ clip loss</strong>（PPO 核心；<code>compute_gae</code> 用 EOS/pad <code>mask</code> 替代常规 <code>dones</code>）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">compute_gae</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">0.95</span><span class="p">):</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="sd">    计算 Generalized Advantage Estimation (GAE)（§3.4），倒序递推</span>
@@ -2596,9 +2419,9 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 <a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>    <span class="n">loss</span>  <span class="o">=</span> <span class="o">-</span><span class="n">torch</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">surr1</span><span class="p">,</span> <span class="n">surr2</span><span class="p">)</span>               <span class="c1"># 取更小者 (§3.6): 出界那侧梯度 = 0</span>
 <a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">loss</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>        <span class="c1"># masked mean, pad 位不算</span>
 </code></pre></div>
-<p>四段里前三段（<code>sft_logprob</code> / <code>compute_rewards</code> / <code>compute_gae</code>）在 loop 里输入都是 no-grad 张量、输出当常数；只有 <code>ppo_loss</code> 的 <code>new_logp</code> 带梯度。</p>
+<p>前三段输入均为 no-grad 张量、输出当常数，仅 <code>ppo_loss</code> 的 <code>new_logp</code> 带梯度。</p>
 <p><strong>[补充结构：四个模型与 rollout]</strong></p>
-<p>这部分面试一般不要求手写，熟悉结构、能调用即可。结构只有两种：带 lm_head 的 Actor，和带标量 head 的 ScalarLM（critic 与 RM 同构，§3.3 / §4.1）：</p>
+<p>仅两类结构：带 <code>lm_head</code> 的 <code>Actor</code>，与带标量头的 <code>ScalarLM</code>（critic 与 RM 同构，§3.3 / §4.1）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">V</span><span class="p">,</span> <span class="n">D</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">64</span>                                   <span class="c1"># 词表 / hidden, toy 规模</span>
@@ -2644,7 +2467,7 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 <a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a><span class="n">ref</span>    <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">actor</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>             <span class="c1"># ❄️ 冻结; actor 出发点的副本</span>
 </code></pre></div>
 <p><strong>[一个 training step]</strong></p>
-<p>四段注释是 §3.6 计算链的浓缩（组装 <span class="arithmatex">\(r_t\)</span> + GAE 并成第 3 段）；只有第 4 段带梯度：</p>
+<p>四段注释对应 §3.6 计算链（组装 <span class="arithmatex">\(r_t\)</span> + GAE 并入第 3 段），仅第 4 段带梯度：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">([</span><span class="o">*</span><span class="n">actor</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="o">*</span><span class="n">critic</span><span class="o">.</span><span class="n">parameters</span><span class="p">()],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">ppo_step</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">n_new</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ppo_epochs</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
@@ -2680,23 +2503,20 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 <a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>                                <span class="c1"># 跑 3 个 step</span>
 <a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">ppo_step</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">))))</span>
 </code></pre></div>
-<p>RM 随机，reward 无意义，所以这段只验接线、不验收敛——loss 上下跳正常。正确性怎么测见 §6。</p>
-<p>toy 为了跑通省掉了这些工程项，真实实现都要补上：</p>
+<p>因 RM 随机，上段只验接线不验收敛（loss 上下跳属正常，正确性测试见 §6）。真实系统需补齐四项工程细节：</p>
 <ul>
-<li><strong>变长 prompt 的 attention mask</strong>：BasicPPO 处理了变长 response（EOS + response_mask），prompt 却都等长。真实 batch 里 prompt 也长短不一：要左 pad，并加 attention mask 让注意力跳过 pad token。toy 的 <code>MiniLM</code> 只有 causal mask（管自回归），没有这个 padding mask。</li>
-<li><strong>KL 惩罚的另一种放法</strong>：§3.2 把 KL 并进 <span class="arithmatex">\(r_t\)</span>。也可以不并，单独作一项加到 loss（<span class="arithmatex">\(\mathcal{L}^{\text{actor}} + \beta \cdot \text{KL}\)</span>）——目标等价、实现不同。GRPO 用后者，02 篇展开。</li>
-<li><strong>双引擎</strong>：toy 里 <code>generate</code> 和 update 用同一个 <code>actor</code> 对象。真实系统 <code>generate</code> 走推理引擎（vLLM）、update 走训练引擎（Megatron / FSDP），同一份权重在两套系统各存一份。§5 起全系列都在处理这件事。</li>
-<li><strong>训练稳定性 trick</strong>：一批只影响"训得稳不稳"、不改设计的调参项，本篇不展开——advantage 按 batch 白化（减均值除标准差，稳梯度尺度）、reward clip、entropy bonus（loss 加一项策略熵，防策略过早塌缩成只输出几个 token）、value clip（限 critic 的 <span class="arithmatex">\(V\)</span> 单步别跳太远）、actor / critic 分开 optimizer。</li>
+<li><strong>变长 prompt attention mask</strong>：真实 batch 需对 prompt 左 pad 并加 padding mask 跳过 pad token（toy 仅含 causal mask）。</li>
+<li><strong>KL 放法替代方案</strong>：除并入 <span class="arithmatex">\(r_t\)</span>（§3.2）外，也可作独立项加进 loss（<span class="arithmatex">\(\mathcal{L}^{\text{actor}} + \beta \cdot \text{KL}\)</span>），GRPO 采用后者（02 篇）。</li>
+<li><strong>双引擎分离</strong>：真实系统 <code>generate</code> 走推理引擎（vLLM）、update 走训练引擎（Megatron / FSDP），权重各存一份（§5 起展开）。</li>
+<li><strong>稳定性 trick</strong>：batch 内 advantage 白化、reward clip、entropy bonus（防策略过早塌缩）、value clip、actor / critic 独立 optimizer。</li>
 </ul>
 <h2 id="5">5. 资源画像</h2>
-<p>§4 四个模型到齐。本节给一个 RLHF step 算一笔账：显存占多少（§5.1）、rollout 和 update 各是什么负载（§5.2）。这笔账是后续系列的出发点——每一篇要解决的问题都能在这里找到起因，§5.3 汇总成一条后续路线。</p>
 <h3 id="51">5.1 显存账</h3>
-<p>以 7B、bf16 混合精度、Adam 为例，每个模型按状态分两档：</p>
+<p>以 7B、bf16 混合精度、Adam 为例：</p>
 <ul>
-<li><strong>训练态</strong>（actor / critic）：权重 2 + 梯度 2 + fp32 master 4 + Adam 状态 8 = <strong>16 bytes/param</strong></li>
-<li><strong>冻结态</strong>（RM / ref）：只存 bf16 权重 = <strong>2 bytes/param</strong></li>
+<li><strong>训练态</strong>（actor / critic）：权重 2 + 梯度 2 + fp32 master 4 + Adam 状态 8 = <strong>16 bytes/param</strong>。</li>
+<li><strong>冻结态</strong>（RM / ref）：仅 bf16 权重 = <strong>2 bytes/param</strong>。</li>
 </ul>
-<p>7B 代入：</p>
 <table>
 <thead>
 <tr>
@@ -2733,13 +2553,12 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 </tr>
 </tbody>
 </table>
-<p>这张表带出两个问题：</p>
 <ul>
-<li><strong>单卡装不下</strong>：~250 GB 远超单卡显存，四个模型怎么摆到一组 GPU 上要专门设计</li>
-<li><strong>同一份权重、两种运行时</strong>：rollout 时 actor 要额外的 KV cache 和推理引擎运行时，而它训练态的优化器状态此刻全程闲置。放置策略得处理这种切换</li>
+<li><strong>单卡装不下</strong>：~250 GB 远超单卡显存，四模型需专门规划多卡放置。</li>
+<li><strong>同权重双运行时</strong>：rollout 需 KV cache 与推理运行时，此时 actor 的优化器状态全程闲置。</li>
 </ul>
 <h3 id="52">5.2 两种负载的计算特性</h3>
-<p>rollout 和 update 的差异，就是推理和训练的差异（细节见 <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">05_01_推理基础.md</a>，此处只列对系统设计有影响的几条）：</p>
+<p>细节见 <a href="../05_%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/05_01_%E6%8E%A8%E7%90%86%E5%9F%BA%E7%A1%80.html">05_01_推理基础.md</a>，此处列影响系统设计的差异：</p>
 <table>
 <thead>
 <tr>
@@ -2771,31 +2590,28 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 </tr>
 </tbody>
 </table>
-<p>最关键的是最后一行：<strong>两种负载的最优引擎不是同一个</strong>。工业实践里 rollout 用推理引擎、update 用训练引擎，同一份权重在两套系统里各存一份。这一个事实派生出后续一整串系统问题。</p>
-<p><img src="../assets/11-rl-basics/fig-12.png" alt="fig-12" style="zoom:33%;" /></p>
-<p>时间上 rollout 通常占大部分，且 response 越长占比越高。reasoning 任务里生成几万 token，rollout 占比可以远超一半。一批 rollout 的时长由最长那条 response 决定：短的先生成完、之后一直空等。这个长尾是后续异步化要处理的对象。</p>
+<p>两类负载最优引擎不同：工业实践分别采用推理引擎与训练引擎，同一份权重在两套系统各存一份。</p>
+<p><img src="../assets/11-rl-basics/fig-12.png" alt="fig-12" style="width: 674px; max-width: 100%;" /></p>
+<p>时间上 rollout 通常占主体（reasoning 长序列远超一半），批次耗时由最长 response 决定，短序列提前结束后空等——即异步化要解决的长尾问题。</p>
 <h3 id="53">5.3 三个结论与后续</h3>
-<p>收束这张画像：</p>
 <ul>
-<li><strong>贵</strong>：四个模型、~250 GB 起步，显存主要压在两个训练态模型上</li>
-<li><strong>慢</strong>：每个 step 内嵌一次完整推理，rollout 长尾决定 step 时长</li>
-<li><strong>冲突</strong>：两种负载各要一套引擎，同一份权重要在两套系统间保持同步</li>
+<li><strong>贵</strong>：四模型 ~250 GB 起步，主要压在两个训练态模型上。</li>
+<li><strong>慢</strong>：每 step 内嵌完整推理，rollout 长尾主导耗时。</li>
+<li><strong>冲突</strong>：双负载需双引擎，同一份权重需跨系统同步。</li>
 </ul>
-<p>Plan 后续从这三条分两条线走🤔：</p>
+<p>后续分两条线展开：</p>
 <ul>
-<li><strong>算法线（02）</strong>：从"贵"入手，减少在场的模型数——DPO 删掉 rollout 和 RM、GRPO 删掉 critic。算法能删的到此为止</li>
-<li><strong>系统线（03–06，训推协同四篇）</strong>：剩下的模型和负载拆不掉，在系统层支撑，沿一条因果链推进：<ul>
-<li><strong>03 架构与放置</strong>：四个模型怎么摆到一组 GPU 上——colocate 合放还是分离部署</li>
-<li><strong>04 权重同步</strong>：训练引擎每步更新完，权重要 reshard 成推理引擎的布局再同步过去</li>
-<li><strong>05 异步化</strong>：同步卡在 critical path 上，提速只能让 rollout 和 update 异步跑，代价是数据变旧（staleness）</li>
-<li><strong>06 一致性</strong>：异步 + 双引擎让 §3.5 的 ratio 分子分母来自两套计算，数值对不上，修正它正好绕回算法</li>
+<li><strong>算法线（02）</strong>：削减在场模型数——DPO 去掉 rollout 与 RM，GRPO 去掉 critic。</li>
+<li><strong>系统线（03–04，训推协同与一致性）</strong>：<ul>
+<li><strong><a href="04_03_%E8%AE%AD%E6%8E%A8%E5%8D%8F%E5%90%8C.html">03 同步与异步</a></strong>：四模型控制、多卡放置（colocate 合放 vs 分离部署）与异步流水线（代价是数据过时 staleness）。</li>
+<li><strong>04 权重同步与一致性</strong>：训练更新后 reshard 同步，以及异步 + 双引擎导致 §3.5 ratio 分子分母数值偏差的算法/系统修正。</li>
 </ul>
 </li>
+<li><strong>扩展篇</strong>：<strong><a href="04_05_diffusionRL.html">05 Diffusion RL</a></strong>（迁移至流匹配文生图/视频）及后续 Agentic RL。</li>
 </ul>
-<p>再往后 <strong>07 Agentic RL</strong>：引入多轮、工具调用和环境后，03–06 的问题被放大重演。</p>
 <h2 id="6">6. 代码实现</h2>
-<p>toy 规模（词表 100、hidden 64），CPU 秒级跑通（真实规模的四模型单卡装不下，见 §5.1 的账）：<a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/11_basic_ppo.ipynb">11_basic_ppo.ipynb</a>。ipynb 的 §1–3 是 §4.3 的代码，§4 验证正确性。RL 没有逐 token GT，跑通 ≠ 算法对，分两步查。</p>
-<p><strong>① 逐个函数对参照</strong>：四个纯函数各有一个能算准的参照，bug 能定位到单个函数。</p>
+<p>toy 规模（词表 100、hidden 64）CPU 秒级跑通：<a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/11_basic_ppo.ipynb">11_basic_ppo.ipynb</a>（§1–3 为 §4.3 代码，§4 为正确性验证）。RL 无逐 token GT，分两步核验：</p>
+<p><strong>① 逐函数对参照</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -2806,25 +2622,25 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
 <tbody>
 <tr>
 <td><code>sft_logprob</code></td>
-<td>真 token logprob <span class="arithmatex">\(= -\text{CE}\)</span>，与 <code>F.cross_entropy</code> 取负对齐</td>
+<td>真 token logprob <span class="arithmatex">\(= -\text{CE}\)</span>，与 <code>-F.cross_entropy</code> 对齐</td>
 </tr>
 <tr>
 <td><code>compute_rewards</code></td>
-<td>actor==ref → KL 恒 0，只剩末位 RM 分，落在最后一个有效 token</td>
+<td>actor==ref 时 KL 恒 0，仅末位有效 token 保留 RM 分</td>
 </tr>
 <tr>
 <td><code>compute_gae</code></td>
-<td><span class="arithmatex">\(\lambda{=}1\)</span> 还原 <span class="arithmatex">\(G_t-V_t\)</span>、<span class="arithmatex">\(\lambda{=}0\)</span> 等于 <span class="arithmatex">\(\delta_t\)</span>；中间与 <span class="arithmatex">\(\sum_l(\gamma\lambda)^l\delta_{t+l}\)</span> 对齐；pad 清零</td>
+<td><span class="arithmatex">\(\lambda{=}1\)</span> 还原 <span class="arithmatex">\(G_t-V_t\)</span>、<span class="arithmatex">\(\lambda{=}0\)</span> 等于 <span class="arithmatex">\(\delta_t\)</span>；中间对齐 <span class="arithmatex">\(\sum_l(\gamma\lambda)^l\delta_{t+l}\)</span>；pad 清零</td>
 </tr>
 <tr>
 <td><code>ppo_loss</code></td>
-<td>ratio 出界朝"继续推"方向梯度 0、"往回修"保留；<span class="arithmatex">\(\rho{=}1\)</span> 退化成 policy gradient</td>
+<td>ratio 出界朝"继续推"梯度为 0、"往回修"保留；<span class="arithmatex">\(\rho{=}1\)</span> 退回 policy gradient</td>
 </tr>
 </tbody>
 </table>
-<p><strong>② 整体看 reward 涨</strong>：拼起来没有可对的参照，只能看它学不学得动——换成确定性的 toy reward 训几百 step，batch 平均 reward 单调涨即整体自洽。</p>
+<p><strong>② 整体 reward 单调上升</strong>：换确定性 toy reward 训数百 step，batch 平均 reward 稳定上升即整体自洽。</p>
 <p><img src="../assets/11-rl-basics/fig-13.png" alt="fig-13" width="60%" /></p>
-<p>CPU 跑通：①②两步检查均 Pass，batch 平均 reward 0.28 → 11.9（warmup → 陡升 → ~11.8 平台）。</p>
+<p>CPU 实测两步均 Pass，batch 平均 reward 从 0.28 升至 11.9（warmup → 陡升 → ~11.8 平台）。</p>
 
 
 
@@ -2883,12 +2699,14 @@ A_t = \delta_t + \gamma\lambda \, A_{t+1}
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/heading-font.js"></script>
+      
+        <script src="../javascripts/lang-switch.js"></script>
       
         <script src="../javascripts/katex.js"></script>
       

@@ -20,10 +20,14 @@
       
       
         
+          <link rel="alternate" href="03_01_Pretrain.html" hreflang="zh">
+        
+          <link rel="alternate" href="../en/03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_01_Pretrain.html" hreflang="en">
+        
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -148,6 +152,32 @@
     
       <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
     
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="03_01_Pretrain.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_01_Pretrain.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
     
     
       
@@ -724,7 +754,7 @@
   <a href="#22" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.2 预处理简单流程
+        2.2 预处理流程
       
     </span>
   </a>
@@ -1475,7 +1505,7 @@
   <a href="#22" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.2 预处理简单流程
+        2.2 预处理流程
       
     </span>
   </a>
@@ -1660,30 +1690,22 @@
 
 <h1 id="01-pretrain">01-预训练 Pretrain</h1>
 <blockquote>
-<p><strong>TL; DR</strong>：完整走一遍预训练 pipeline - 数据 / tokenize / chunk → 模型怎么对齐 label 算 loss → lr 调度 + 训练监控 → 训完的 base model 能做什么</p>
+<p><strong>TL;DR</strong>：完整梳理预训练 pipeline：数据清洗 / tokenize / chunk → 对齐 label 算 loss → lr 调度与监控 → base model 能力边界。</p>
 </blockquote>
 <ul>
-<li><strong>[Quick Ref for 手写code]</strong>：mini-pretrain ｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/04_mini_pretrain.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1VUB1WrZx9KkHBrY9N8E3-Dfmql7aHnjw/view?usp=sharing">Colab</a></li>
-<li><strong>[常考面试点]</strong>：好像只有 tokenize</li>
+<li><strong>[Quick Ref — 手写 code]</strong>：mini-pretrain ｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/04_mini_pretrain.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1VUB1WrZx9KkHBrY9N8E3-Dfmql7aHnjw/view?usp=sharing">Colab</a></li>
+<li><strong>[面试重点]</strong>：主要考 tokenize；流程本身是后续 SFT / RL 训练的基础。</li>
 </ul>
-<p>模型结构和训练策略层面的内容分别见 Transformer 和“训练策略”（并行）系列。面试点不多，但预训练流程是后续所有训练阶段的基础，值得过一遍全貌。</p>
 <h2 id="_1">前言</h2>
-<p>最近被 assign 去做了 SFT 框架迁移。想写SFT，但在进入 SFT 之前，感觉还是要先把预训练简单过一下。</p>
-<p>这篇笔记的范围：</p>
+<p>进入 SFT 前先过一遍预训练全貌。本文不展开模型结构（默认已熟 LLaMA 类 Decoder，见 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md</a>），也不讲并行策略（见“训练策略”系列）。按数据流梳理：<strong>原始数据 → Tensor → 模型 → Loss → 参数更新 → base model</strong>。</p>
 <ul>
-<li><strong>不展开模型结构</strong>：基于Transformer，但默认对以 LLaMA 为代表 Decoder 已经熟悉，想看细节可以去 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md</a></li>
-<li><strong>不展开并行 / 显存切分等训练策略</strong>：这些会在"训练策略"系列里单独写</li>
+<li><strong>§1–§2 位置与数据</strong>：Pretrain 定位、语料来源与清洗管线</li>
+<li><strong>§3 数据转输入</strong>：Tokenize、Concat+Chunk、文档级 mask、Label shift（对比 SFT）</li>
+<li><strong>§4 训练与评估</strong>：logits → cross-entropy loss、lr 调度、Loss/PPL 与 benchmark</li>
+<li><strong>§5–§6 产物与代码</strong>：base model 能力边界 + 50 行可跑 <code>mini-pretrain</code></li>
 </ul>
-<p>只关心 LLM 训练自己的事，按数据流向走：</p>
-<ul>
-<li>数据从哪来、prepared 后长什么样</li>
-<li>数据如何处理成模型 input 并切分送入模型，output 是什么、ground truth 如何定义</li>
-<li>如何衡量 output 和 GT 的距离、更新模型——也就是训练目标</li>
-<li>训完之后的 base model 能做什么</li>
-</ul>
-<p>整体顺序：原始数据 → Tensor → 模型 → Loss → 参数更新 → base model。</p>
 <h2 id="1-pretrain">1. Pretrain 位置</h2>
-<p>LLM 训练经典的三阶段流程：</p>
+<p>LLM 训练经典三阶段：</p>
 <pre class="mermaid"><code>flowchart LR
     P("⭐ &lt;span style=color:#fff&gt;Pretrain&lt;br/&gt;&lt;br/&gt;海量无标注语料&lt;br/&gt;1T ~ 15T tokens&lt;br/&gt;自监督 (next token)&lt;br/&gt;lr ~ 1e-4&lt;br/&gt;训练几个月&lt;/span&gt;")
     S("SFT&lt;br/&gt;&lt;br/&gt;(prompt, response)&lt;br/&gt;1M ~ 10M 条&lt;br/&gt;监督 (response 监督)&lt;br/&gt;lr ~ 1e-5&lt;br/&gt;训练几天 ~ 几周")
@@ -1698,16 +1720,11 @@
     style S fill:#e8eaf6,stroke:#3f51b5,stroke-width:1.5px,color:#1a237e
     style R fill:#e8eaf6,stroke:#3f51b5,stroke-width:1.5px,color:#1a237e
     style O fill:#f5f5f5,stroke:#9e9e9e,stroke-width:1px,color:#424242</code></pre>
-<p>Pretrain 训出来的就是所谓的 <strong>base model</strong>（GPT-3、Llama-3-Base、Qwen2.5-Base）——后面 SFT / RLHF 在它基础上调整行为习惯，不再注入新的世界知识。</p>
-<p>Pretrain 是三阶段中开销最大的一步：</p>
-<ul>
-<li>算力消耗占 LLM 训练总成本的 &gt;99%</li>
-<li>后续能力（聊天、推理、代码）的上限在这一步确定</li>
-</ul>
+<p>Pretrain 产出 <strong>base model</strong>（GPT-3、Llama-3-Base、Qwen2.5-Base），占总训练算力 <strong>&gt;99%</strong>，决定后续聊天、推理、代码能力的上限。后续 SFT / RLHF 只在其上调整行为习惯，不再注入新世界知识。</p>
 <h2 id="2">2. 数据</h2>
-<p>模型结构在各家之间已大体收敛，决定 base model 能力上限的主要变量是<strong>数据质量</strong>。预训练数据的问题，SFT / RLHF 阶段无法弥补。</p>
+<p>各家模型结构已趋同，<strong>数据质量</strong>是决定 base model 上限的主变量；预训练数据缺陷无法在 SFT / RLHF 弥补。</p>
 <h3 id="21">2.1 原始数据来源</h3>
-<p>工业级预训练数据通常以 JSONL 存（每行一条文档），原始字段大致这样：</p>
+<p>工业语料通常存为 JSONL（每行一篇文档），原始字段示例如下：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"中国的传统戏曲在其漫长的发展过程中，主要靠口传心授的传承方式..."</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://example.com/article/12345"</span><span class="p">,</span>
@@ -1716,8 +1733,8 @@
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">"industry_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"文学_情感"</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span>
 </code></pre></div>
-<p><code>text</code> 是核心字段——预训练对 text 做 next-token prediction，没有人工标注、没有 prompt-response 对应关系。这就是"自监督"的含义：标签来自数据自身。</p>
-<p>数据来源大致八大类：</p>
+<p>其中 <code>text</code> 是唯一核心字段——预训练直接对 <code>text</code> 做 next-token prediction，无人工标注与 prompt-response 配对，即<strong>自监督</strong>（标签来自文本自身）。</p>
+<p>数据来源大致八大类（各家混合配比通常不公开）：</p>
 <table>
 <thead>
 <tr>
@@ -1730,7 +1747,7 @@
 <tr>
 <td>网页</td>
 <td>Common Crawl, RefinedWeb</td>
-<td>量大，需要严格清洗</td>
+<td>量大，需严格清洗</td>
 </tr>
 <tr>
 <td>书籍</td>
@@ -1745,7 +1762,7 @@
 <tr>
 <td>代码</td>
 <td>The Stack, GitHub</td>
-<td>编程能力的来源</td>
+<td>编程能力来源</td>
 </tr>
 <tr>
 <td>百科</td>
@@ -1765,13 +1782,12 @@
 <tr>
 <td>多类别混合</td>
 <td>The Pile, Dolma</td>
-<td>开源研究常用baseline</td>
+<td>开源研究 baseline</td>
 </tr>
 </tbody>
 </table>
-<p>混合配比（代码、中文、书籍各占多少）各家通常不公开。</p>
-<h3 id="22">2.2 预处理简单流程</h3>
-<p>主流程：<strong>Collect → Filter → Dedup → Tokenize</strong>。CommonCrawl 原始 ~PB 级，处理完剩约 1/10：</p>
+<h3 id="22">2.2 预处理流程</h3>
+<p>主流程为 <strong>Collect → Filter → Dedup → Tokenize</strong>。CommonCrawl 原始 ~PB 级，清洗后仅留约 1/10（Tokenize 见 §3）：</p>
 <pre class="mermaid"><code>flowchart LR
     C("Collect&lt;br/&gt;&lt;br/&gt;采集&lt;br/&gt;各种来源&lt;br/&gt;原始 ~PB")
     F("Filter&lt;br/&gt;&lt;br/&gt;质量过滤&lt;br/&gt;规则 + 模型分类器&lt;br/&gt;去广告 / 低质 / 敏感")
@@ -1784,45 +1800,35 @@
 
     classDef step fill:#e8eaf6,stroke:#3f51b5,stroke-width:1.5px,color:#1a237e
     class C,F,D,T step</code></pre>
-<p><strong>Filter</strong>（质量过滤）通常两套并用：</p>
 <ul>
-<li><strong>启发式规则</strong>：长度过滤、字符比例过滤、重复 n-gram 过滤、关键词黑名单</li>
-<li><strong>模型分类器</strong>：训一个小模型区分"高质量正文" vs "广告 / 导航栏 / 垃圾内容"，扫全语料</li>
+<li><strong>Filter</strong>：启发式规则（长度、字符比例、重复 n-gram、黑名单）+ 小模型分类器，全量筛除广告、导航栏与垃圾页。</li>
+<li><strong>Dedup</strong>：重复语料浪费算力、拖慢训练效率。工业标配 <strong>MinHash + LSH</strong>——MinHash 将文档压为保留相似度的哈希指纹（近重复文档指纹相近），LSH 再将相近指纹归桶，避免万亿 token 上 <span class="arithmatex">\(O(N^2)\)</span> 两两比较。分三档粒度：<strong>文档级</strong>（整页重复）、<strong>段落级</strong>（导航栏/版权声明）、<strong>n-gram 级</strong>（样板 footer）。</li>
 </ul>
-<p><strong>Dedup</strong>（去重）几乎所有大模型都做：重复数据让同样的算力反复学习相似内容，训练效率下降。工业标配是 <strong>MinHash + LSH</strong>。MinHash 把每篇文档压成一组哈希指纹，近重复的文档指纹也相近；LSH 把相似指纹分进同一个桶，避免在万亿级 token 上做 <span class="arithmatex">\(O(N^2)\)</span> 两两比较。颗粒度有三档：<strong>文档级</strong>（整篇网页重复）、<strong>段落级</strong>（导航栏 / 版权声明被复制粘贴）、<strong>n-gram 级</strong>（样板 footer 这类反复出现的短片段）。</p>
-<p>Tokenize 放到 §3 跟 batch 拼接一起讲。</p>
 <h3 id="23-prepared">2.3 Prepared 后的数据</h3>
-<p>预处理后的 prepared 数据仍是文本形式（还没 tokenize），满足：</p>
-<ul>
-<li>每条记录是一个<strong>清洗过的文档</strong>（一篇网页正文、一本书的一章、一段代码、一个 Reddit 帖子等）</li>
-<li>没有重复文档</li>
-<li>字段精简，通常只剩 <code>text</code>（甚至直接是纯文本流）</li>
-</ul>
+<p>清洗去重后仍是变长纯文本（几十至数万字不等），字段精简至仅剩 <code>text</code>（或纯文本流）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>prepared/
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── shard_0001.jsonl    每行: {"text": "..."}
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── shard_0002.jsonl
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── ...
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>└── shard_9999.jsonl
 </code></pre></div>
-<p>这就是 tokenize 的输入。到这一步文本仍是变长的，每篇从几十字到几万字不等。接下来把它转成模型实际使用的定长 tensor。</p>
 <h2 id="3-input">3. 数据 -&gt; 模型 input</h2>
 <h3 id="31-input">3.1 期望的 input</h3>
-<p>模型每个 step 的输入是一个固定形状的 batch：</p>
+<p>每 step 输入固定形状 <code>[B, T]</code> int tensor：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>input_ids:      shape = [batch_size, seq_len]    元素是 token ID (int)
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>labels:         shape = [batch_size, seq_len]    见 3.4
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>attention_mask: shape = [batch_size, seq_len]    见 3.3
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>position_ids:   shape = [batch_size, seq_len]    [0, 1, ..., seq_len-1]
 </code></pre></div>
-<p>目标：把变长的 prepared 文档变成形状统一的 <code>[B, T]</code> int tensor。分两步：先 tokenize（文本 → token ID），再拼 batch（变长序列 → 定长 tensor）。</p>
+<p>变长文档转 <code>[B, T]</code> 分两步：<strong>Tokenize</strong>（§3.2）+ <strong>Concat &amp; Chunk</strong>（§3.3）。</p>
 <h3 id="32-tokenize-token-id">3.2 Tokenize：文本 -&gt; token ID</h3>
-<p>为什么不能直接用字符或单词？</p>
+<p>粒度选择：</p>
 <ul>
-<li><strong>char-level</strong>：词表很小但序列爆长，long context 推不动</li>
-<li><strong>word-level</strong>：词表会爆炸（英中各种新词、缩写、URL 上百万）；遇到训练时没见过的新词就成了 <strong>OOV</strong>（Out-Of-Vocabulary，未登录词）——词表里查不到，只能映射到 <code>&lt;unk&gt;</code>，信息丢失</li>
-<li><strong>subword tokenization</strong>：折中。词表 30K~150K，常见词整词成 token，罕见词拆成 subword（如 "ChatGPT" → <code>Chat</code> + <code>G</code> + <code>PT</code>），最差也能拆到字节级，<strong>几乎不会 OOV</strong></li>
+<li><strong>char-level</strong>：词表极小但序列过长，长上下文成本高。</li>
+<li><strong>word-level</strong>：词表易破百万，未见词成为 <strong>OOV</strong>（Out-Of-Vocabulary，映射 <code>&lt;unk&gt;</code> 丢信息）。</li>
+<li><strong>subword（主流）</strong>：词表 30K~150K，常见词整词成 token，罕见词拆子词（如 <code>"ChatGPT"</code> → <code>Chat</code> + <code>G</code> + <code>PT</code>），兜底拆至字节，近乎无 OOV。</li>
 </ul>
 <p><strong>[主流算法、词表大小、特殊 token]</strong></p>
-<p>主流算法：</p>
 <table>
 <thead>
 <tr>
@@ -1845,22 +1851,22 @@
 <tr>
 <td><strong>Unigram</strong></td>
 <td>T5, ALBERT</td>
-<td>反向：从大词表删，最大化 likelihood</td>
+<td>反向：从大词表删词，最大化 likelihood</td>
 </tr>
 <tr>
 <td><strong>SentencePiece</strong></td>
 <td>Llama1/2, Baichuan</td>
-<td>BPE / Unigram 的实现框架，原始字节级</td>
+<td>BPE / Unigram 实现框架，支持原始字节级</td>
 </tr>
 <tr>
 <td><strong>tiktoken (BBPE)</strong></td>
 <td>GPT-3.5/4, Qwen</td>
-<td>OpenAI 实现的字节级 BPE，特别快</td>
+<td>OpenAI 实现的字节级 BPE，速度极快</td>
 </tr>
 </tbody>
 </table>
-<p>现代 LLM 主流是 <strong>字节级 BPE (BBPE)</strong>。"字节级"意思是输入按 UTF-8 byte 切，永远不会有 OOV——任何 Unicode 字符最多分解成几个 byte。</p>
-<p>词表大小直接决定了 embedding / lm_head 矩阵的大小：</p>
+<p>现代 LLM 主流为<strong>字节级 BPE（BBPE）</strong>：按 UTF-8 字节切分，任何 Unicode 字符最多拆为数个字节，彻底消除 OOV。</p>
+<p>词表越大单 token 信息密度越高（训推更快），但 embedding 与 <code>lm_head</code> 矩阵同步增大：</p>
 <table>
 <thead>
 <tr>
@@ -1895,8 +1901,7 @@
 </tr>
 </tbody>
 </table>
-<p>权衡：词表越大单 token 信息密度越高（同样的话需要更少 token，训 / 推更快），但 embedding 矩阵和 lm_head 也跟着变大。</p>
-<p>特殊 token（pretrain 阶段一般只用前两个）：</p>
+<p>特殊 token（pretrain 通常只用前两个）：</p>
 <table>
 <thead>
 <tr>
@@ -1911,11 +1916,11 @@
 </tr>
 <tr>
 <td><code>&lt;eos&gt;</code> / <code>&lt;/s&gt;</code></td>
-<td>序列结束（也用作多文档分隔）</td>
+<td>序列结束（也作多文档分隔）</td>
 </tr>
 <tr>
 <td><code>&lt;pad&gt;</code></td>
-<td>padding（pretrain 几乎用不到，因为 packing）</td>
+<td>padding（pretrain 因 packing 几乎不用）</td>
 </tr>
 <tr>
 <td><code>&lt;unk&gt;</code></td>
@@ -1924,9 +1929,9 @@
 </tbody>
 </table>
 <p><strong>[Plus：SFT 阶段的 tokenizer 扩展]</strong></p>
-<p>SFT 会给 tokenizer 加一批特殊 token，如 ChatML 的 <code>&lt;|im_start|&gt;</code> / <code>&lt;|im_end|&gt;</code>、工具调用的 <code>&lt;tool_call&gt;</code>（SFT 篇 §2.2 展开）。原因：预训练 tokenizer 面向纯文本，没有角色概念；对话边界 marker 必须是单个 token，拆成 subword 会让 attention / loss 无法对齐到边界。加完词表从 V 涨到 V+k，model 端 <code>resize_token_embeddings(V+k)</code> 开新行，用现有 embedding 均值初始化，SFT loss 再学到合理位置。</p>
+<p>SFT 需新增角色/工具特殊 token（如 <code>&lt;|im_start|&gt;</code>、<code>&lt;|im_end|&gt;</code>、<code>&lt;tool_call&gt;</code>，详见 SFT 篇 §2.2），确保边界为单 token、不被拆碎导致 attention / loss mask 无法对齐边界。词表由 <span class="arithmatex">\(V\)</span> 扩至 <span class="arithmatex">\(V+k\)</span> 后，模型调用 <code>resize_token_embeddings(V+k)</code> 新增行并以原 embedding 均值初始化，再由 SFT loss 更新。</p>
 <p><strong>[Tokenize Pipeline]</strong></p>
-<p><code>tokenizer.encode("The cat sat.")</code> 内部走的是 4 步（Normalization 现代 LLM 多数跳过）：</p>
+<p><code>tokenizer.encode("The cat sat.")</code> 内部走 4 步（现代 LLM 多跳过 Normalization）：</p>
 <pre class="mermaid"><code>flowchart LR
     R("原始文本&lt;br/&gt;'The cat sat.'")
     N("Normalization&lt;br/&gt;&lt;br/&gt;(可选, 现代多跳过)&lt;br/&gt;清空格 / Unicode")
@@ -1942,9 +1947,9 @@
 
     class R,O io
     class N,P,M,PP step</code></pre>
-<p><strong>[Tokenize 之后的数据是什么样]</strong></p>
-<p>每篇文档经过 tokenize 之后，从字符串变成了<strong>变长的 int 列表</strong>：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>原文档:    "你好，世界！I love LLM."   (15 个字符)
+<p><strong>[Tokenize 之后的数据]</strong></p>
+<p>每篇文档转为变长 int 列表：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>原文档:    "你好，世界！I love LLM."   (17 个字符)
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>   │
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>   ▼ tokenize
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
@@ -1952,16 +1957,17 @@
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>对应 token: ['你好', '，', '世界', '！', 'I', ' love', ' L', 'LM', '.']
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>            ↑ 9 个 token，比字符数少（中文常用词整词成 token）
 </code></pre></div>
-<p>prepared 数据集 tokenize 之后，每篇文档都是一段变长 int 序列。这时还不是定长 batch，下一步把这些变长序列拼接 + 切块。</p>
 <h3 id="33-batch">3.3 切 batch、保持文档连接</h3>
-<p>数据集里是上百万篇变长文档，模型要的是定长 tensor <code>[B, T]</code>。怎么转？</p>
-<p><strong>[Concat + Chunk：最简单的做法]</strong></p>
-<p>把所有 tokenized 文档<strong>首尾拼成一条长流</strong>，每篇尾部补 <code>&lt;eos&gt;</code> 标记边界，然后按 <code>block_size</code> 切——每个 chunk 就是一条训练样本。分两步：</p>
-<p><strong>Step 1</strong>：每篇尾部加 <code>&lt;eos&gt;</code> 作为文档分隔符，再首尾相连成一条<strong>长流</strong>。</p>
+<p><strong>[Concat + Chunk]</strong></p>
+<ol>
+<li>每篇尾部补 <code>&lt;eos&gt;</code> 作分隔，首尾拼成一条连续长流：</li>
+</ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>[ t₁ ... t₁₂  &lt;eos&gt;  t₁₃ ... t₂₀  &lt;eos&gt;  t₂₁ ... t₃₀  &lt;eos&gt;  ...... ]
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  └─── doc_1 ───┘    └─── doc_2 ──┘     └─── doc_3 ──┘
 </code></pre></div>
-<p><strong>Step 2</strong>：在这条长流上按 <code>block_size</code>（比如 2048）等距切块，每块就是一条形如 <code>[2048]</code> 的定长训练样本。</p>
+<ol>
+<li>按 <code>block_size</code>（如 2048）等距切块，每块为一条 <code>[2048]</code> 定长样本：</li>
+</ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>长流:   [ ────────── 一条几亿 token 的长序列 ────────────────── ]
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>            │              │              │              │
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>            ▼              ▼              ▼              ▼
@@ -1969,20 +1975,18 @@
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>        │  2048 tok │ │  2048 tok │ │  2048 tok │ │  2048 tok │
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        └───────────┘ └───────────┘ └───────────┘ └───────────┘
 </code></pre></div>
-<p>这样几乎不需要 padding：结尾不足一个 block 的部分直接丢弃，损失 &lt; BLOCK 个 token，可以忽略。这也是 pretrain 几乎不用 <code>&lt;pad&gt;</code> token 的原因。SFT 不能跨样本拼接，才会大量用 padding。</p>
-<p><strong>[文档边界怎么处理：跨文档 attention 的污染]</strong></p>
-<p>Concat + chunk 之后，一个 chunk 里很可能塞着好几篇毫不相关的文档（前一篇的尾巴 + 几篇完整文档 + 下一篇的开头）：</p>
+<p>结尾不足一块直接丢弃（损失不足一个 <code>block_size</code> 的 token），故 pretrain 几乎不用 <code>&lt;pad&gt;</code>；对比 SFT，样本不能跨边界直接拼接，往往需要 padding。</p>
+<p><strong>[文档边界：跨文档 attention 污染]</strong></p>
+<p>单个 chunk 常混有多篇无关文档：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>chunk_0: [....doc_1 末尾.... &lt;eos&gt; doc_2 全部 &lt;eos&gt; doc_3 开头....]
 </code></pre></div>
-<p><strong>问题</strong>：标准 causal attention 只屏蔽未来，不屏蔽邻居——doc_2 的 token 会 attend 到 doc_1，模型在基于一段无关上文做下一词预测。这是轻微但持续的训练信号污染。</p>
-<p><strong>两种应对</strong>：</p>
+<p>标准 causal attention 只屏蔽未来，导致 <code>doc_2</code> attend 到无关的 <code>doc_1</code>，产生轻微但持续的信号污染。两种处理：</p>
 <ul>
-<li><strong>方式 A（GPT-2 / 3 早期做法）</strong>：不管，靠 <code>&lt;eos&gt;</code> 当软分隔。模型大概能学到 <code>&lt;eos&gt;</code> 之后是新主题。简单、对数据流零改动。</li>
-<li><strong>方式 B（Llama 3 / DeepSeek-V3 等现代做法）</strong>：用 <strong>document-level attention mask</strong> 显式禁止跨 <code>&lt;eos&gt;</code> attend。这样每篇文档在 chunk 内部各自做独立的 causal attention。</li>
+<li><strong>方式 A（GPT-2/3 早期）</strong>：不额外屏蔽，仅靠 <code>&lt;eos&gt;</code> 软分隔，数据流零改动。</li>
+<li><strong>方式 B（Llama 3 / DeepSeek-V3 现代默认）</strong>：加 <strong>document-level attention mask</strong> 显式禁止跨 <code>&lt;eos&gt;</code> attend，形成 per-document <strong>block-diagonal 下三角</strong> mask（左：标准 causal；右：跨文档屏蔽）：</li>
 </ul>
-<p>方式 B 的 mask 形态是 <strong>per-document 下三角、block-diagonal</strong>（左：标准 causal；右：进一步把跨文档的位置也屏蔽掉）：</p>
 <p><img src="../assets/04-pretrain/fig-01.png" alt="fig-01" width="60%" /></p>
-<p><strong>工程实现</strong>：直接存 <code>[T, T]</code> mask 太浪费（T=8192 时 64M 元素）。实践里用 <strong><code>cu_seqlens</code></strong> (cumulative sequence lengths) 这种紧凑表示，传给 FlashAttention 的 varlen kernel：</p>
+<p><strong>工程实现</strong>：直接存 <code>[T, T]</code> mask 开销过大（<span class="arithmatex">\(T=8192\)</span> 达 64M 元素）。实践改传紧凑的 <strong><code>cu_seqlens</code></strong>（cumulative sequence lengths）给 FlashAttention varlen kernel，NeMo 与 TransformerEngine 均原生支持：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>chunk 里 3 篇 doc 的边界:
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>   位置 0    4         7              11
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    │ doc_1  │  doc_2  │     doc_3    │
@@ -1990,13 +1994,9 @@
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
 <a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>cu_seqlens = [0, 4, 7, 11]    ← 累积长度，长度 = num_docs + 1
 </code></pre></div>
-<p>FlashAttention 拿到 <code>cu_seqlens</code> 就知道每篇文档的占位区间，每段内部独立做 causal attention，跨段不交互。NeMo / FlashAttention / TransformerEngine 都原生支持，复杂度从 <span class="arithmatex">\(O(T^2)\)</span> 降到 <span class="arithmatex">\(O(\sum L_i^2)\)</span>，<strong>速度和显存都不退化</strong>。</p>
-<blockquote>
-<p>Llama 3、DeepSeek-V3 等现代大模型默认开 document mask。社区共识：跨文档 attention 是<strong>轻微但可避免的污染</strong>，做了 mask 收益稳定，工程开销几乎为零。</p>
-</blockquote>
+<p>FlashAttention 根据 <code>cu_seqlens</code> 在每篇文档内部（长度 <span class="arithmatex">\(L_i\)</span>）独立执行 causal attention，跨文档不交互，复杂度从 <span class="arithmatex">\(O(T^2)\)</span> 降至 <span class="arithmatex">\(O(\sum L_i^2)\)</span>；既避免跨文档信号污染，速度和显存开销也几乎为零。</p>
 <h3 id="34-labels">3.4 Labels 怎么构造</h3>
-<p>Pretrain 的训练信号是 next-token prediction：<strong>用前 t 个 token 去预测第 t+1 个</strong>。所以"标签"其实就藏在输入序列自己里——把 <code>input_ids</code> 整体往左挪一位就是每个位置的目标。</p>
-<p>把这个 shift 画出来：</p>
+<p>Pretrain 目标为 next-token prediction（前 <span class="arithmatex">\(t\)</span> 个预测第 <span class="arithmatex">\(t+1\)</span> 个），目标序列即 <code>input_ids</code> 左移一位：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>位置:           0    1    2    3    4    5    6    7
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>input_ids:    [t_0, t_1, t_2, t_3, t_4, t_5, t_6, t_7]   ← 模型实际看到的输入
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>                ↓    ↓    ↓    ↓    ↓    ↓    ↓
@@ -2005,16 +2005,15 @@
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>              位置 0 的 logits                  最后一位没有"下一个"
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>              对照 t_1 算 loss                  → -100，跳过 loss
 </code></pre></div>
-<p>工程上容易混的一点：<strong>labels 张量本身和 input_ids 是同一个东西</strong>。<code>DataCollatorForLanguageModeling(mlm=False)</code> 做的就是 <code>labels = input_ids.clone()</code>。"shift by 1" 不是在 collator 里做的，而是在模型 forward 内部计算 loss 时做的。具体地说，HF Transformers 的 <code>ForCausalLMLoss</code> 把 labels 末尾补一位 <code>-100</code>、再整体左移一位，得到错位的 <code>shift_labels</code>，再和 logits 算 cross-entropy：</p>
+<p>工程约定：<code>DataCollatorForLanguageModeling(mlm=False)</code> 直接设 <code>labels = input_ids.clone()</code>，<strong>shift-by-1 留在模型 forward 算 loss 时做</strong>（解耦数据侧与模型侧），如 HF <code>ForCausalLMLoss</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># HF Transformers 内部 (loss_utils.py)</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">labels</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">pad</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">value</span><span class="o">=-</span><span class="mi">100</span><span class="p">)</span>   <span class="c1"># 末尾补 -100</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">shift_labels</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">:]</span>                            <span class="c1"># 左移一位</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">shift_labels</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span>               <span class="c1"># 左移一位（切片非连续，需 contiguous 才能 view）</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">loss</span> <span class="o">=</span> <span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">V</span><span class="p">),</span>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>                     <span class="n">shift_labels</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>                     <span class="n">ignore_index</span><span class="o">=-</span><span class="mi">100</span><span class="p">)</span>
 </code></pre></div>
-<p>这样设计是为了让数据侧和模型侧解耦：dataloader 只负责输出定长 token 序列，谁是 input、谁是 label 由模型按"自回归 next-token"的语义自己去 shift。</p>
-<p><strong>和 SFT 的对比</strong>（后面 SFT 笔记会展开）：</p>
+<p><strong>对比 SFT</strong>（详见 SFT 篇）：数据与 loss 层唯一差异是是否把 prompt mask 为 <code>-100</code>，其余（shift、cross-entropy、optimizer）完全一致。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Pretrain:
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  input_ids: [t_0, t_1, t_2, ..., t_n]
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  labels:    [t_0, t_1, t_2, ..., t_n]                     ← 整段都算 loss
@@ -2024,21 +2023,13 @@
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>                     └─ prompt ─┘  └─ response ─┘
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  labels:    [-100,  -100,  ..., -100, r_1, ..., r_m, &lt;eos&gt;]  ← 仅 response 算 loss
 </code></pre></div>
-<p>两阶段在数据 / loss 层面唯一的差异：是否把 prompt 部分 mask 成 <code>-100</code>。其他（shift、cross-entropy、optimizer）完全一样。</p>
 <h2 id="4-logits">4. 从 logits 到参数更新</h2>
-<p>按照 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md §4 手写Transformer</a> 里 MiniLlama 的实现，模型现在已经能接收 input_ids、输出 logits ∈ ℝ^[B, T, V]——<strong>每个位置都是一个 V 维向量</strong>，代表词表上每个 token 的"得分"（未归一化）。</p>
-<p>剩下要做的事：</p>
-<ul>
-<li>logits 经 softmax 转成概率分布 → 对齐 label 算 cross-entropy 当 loss</li>
-<li>gradient 配上 lr 沿链式法则反向更新各层 weight</li>
-<li>评估训得怎么样</li>
-</ul>
+<p>基于 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">01_01_Transformer.md §4</a> 的 MiniLlama：输入 <code>input_ids</code>，模型输出未归一化词表得分 <code>logits</code> <span class="arithmatex">\(\in \mathbb{R}^{B \times T \times V}\)</span>。</p>
 <h3 id="41-logits-loss-gradient">4.1 logits → loss → gradient</h3>
-<p>拿到 logits ∈ ℝ^[B, T, V] 之后，每个位置 t 上的 V 维向量先过 <strong>softmax</strong> 归一化成合法的概率分布 p_t：</p>
+<p>每个位置 <span class="arithmatex">\(t\)</span> 的 <span class="arithmatex">\(V\)</span> 维 <code>logits</code> 先经 <strong>softmax</strong> 归一化为概率分布 <span class="arithmatex">\(p_t\)</span>（元素 <span class="arithmatex">\(\ge 0\)</span>，总和 <span class="arithmatex">\(= 1\)</span>）：</p>
 <div class="arithmatex">\[
 p_t = \text{softmax}(\text{logits}_t), \quad p_{t,i} = \frac{\exp(\text{logits}_{t,i})}{\sum_j \exp(\text{logits}_{t,j})}
 \]</div>
-<p>直观说就是从 V 维"原始分数"变成 V 维概率分布（元素 ≥ 0，总和 = 1）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>logits[t]:  [-0.2, 1.8, 0.5, ..., 3.2, ..., -1.0]    shape: [V]
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>                                       ↑
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>       │                        假设这位对应真实 token "world"
@@ -2048,26 +2039,22 @@ p_t = \text{softmax}(\text{logits}_t), \quad p_{t,i} = \frac{\exp(\text{logits}_
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>                                       ↑
 <a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>                                  p_t["world"] = 0.45
 </code></pre></div>
-<p>label 这边，等价于一个 V 维 one-hot 向量 q_t（<span class="arithmatex">\(k_t\)</span> 那位为 1，其余为 0）。这样形状一致就能对齐做距离计算了——衡量两个概率分布距离用 <strong>cross-entropy</strong> 交叉熵损失函数：</p>
+<p>真实 label <span class="arithmatex">\(k_t\)</span> 等价于 one-hot 分布 <span class="arithmatex">\(q_t\)</span>（第 <span class="arithmatex">\(k_t\)</span> 位为 1）。用<strong>交叉熵（cross-entropy）</strong>衡量两分布距离，因 <span class="arithmatex">\(q_t\)</span> 仅第 <span class="arithmatex">\(k_t\)</span> 项非零，单步 loss 化简为真实 token 的负对数概率：</p>
 <div class="arithmatex">\[
-\mathcal{L}_t = H(q_t, p_t) = -\sum_i q_{t,i} \log p_{t,i}
+\mathcal{L}_t = H(q_t, p_t) = -\sum_i q_{t,i} \log p_{t,i} = -\log p_t[k_t]
 \]</div>
-<p>q_t 是 one-hot 时只剩 <span class="arithmatex">\(k_t\)</span> 那一项非零，于是化简成：</p>
-<div class="arithmatex">\[
-\mathcal{L}_t = -\log p_t[k_t]
-\]</div>
-<p>也就是 <strong>loss 就是模型给真实 token 分配的概率取 log 取负号</strong>。整段序列再各位置取平均：</p>
+<p>整段序列取平均：</p>
 <div class="arithmatex">\[
 \mathcal{L} = -\frac{1}{T}\sum_{t=1}^{T} \log p_t[k_t]
 \]</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">V</span><span class="p">),</span> <span class="n">labels</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">ignore_index</span><span class="o">=-</span><span class="mi">100</span><span class="p">)</span>
 </code></pre></div>
-<p>这个标量 <span class="arithmatex">\(\mathcal{L}\)</span> 就是反向传播的<strong>起点</strong>。从这里出发按链式法则一层层穿过 lm_head → final norm → 每层 transformer block → embedding，每个参数 W 拿到自己的 <code>W.grad</code>，再交给 <strong>AdamW</strong> 更新一次权重。</p>
+<p>从标量 <span class="arithmatex">\(\mathcal{L}\)</span> 沿链式法则反传（<code>lm_head</code> → final norm → 各层 Transformer block → embedding）算出每个参数的 <code>W.grad</code>，交由 <strong>AdamW</strong> 更新权重。</p>
 <h3 id="42-warmup-cosine-decay">4.2 学习率调度：Warmup + Cosine Decay</h3>
-<p>每个参数 W 已经拿到自己的 <code>W.grad</code>，更新参数时还要乘上一个标量 <strong>lr（学习率）</strong>——大 lr 走得远但易跨过最优点，小 lr 稳但慢。LLM 预训练标配是：</p>
+<p>更新步长由学习率 <code>lr</code> 控制（过大易越过最优点，过小收敛慢）。预训练标配两段调度：</p>
 <ul>
-<li><strong>Warmup</strong>：前 1%~3% steps 线性从 0 爬到 peak_lr</li>
-<li><strong>Cosine Decay</strong>：从 peak_lr 沿余弦曲线降到 end_lr</li>
+<li><strong>Warmup</strong>：前 1%~3% steps 从 0 线性升至 <code>peak_lr</code></li>
+<li><strong>Cosine Decay</strong>：沿余弦曲线从 <code>peak_lr</code> 降至 <code>end_lr</code>（通常 <code>peak/10</code>）</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>lr
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a> │       ╱─────╲
@@ -2084,38 +2071,25 @@ p_t = \text{softmax}(\text{logits}_t), \quad p_{t,i} = \frac{\exp(\text{logits}_
 <a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>        peak_lr                      (peak/10)
 </code></pre></div>
 <h3 id="43">4.3 评估：训得怎么样</h3>
-<p>训练跑起来之后怎么判断模型在持续变好？分两层：(1) <strong>实时的 loss / PPL 曲线</strong>，每 step 都有、开销小，用于监控训练是否健康；(2) <strong>定期的 evaluate 验证</strong>，开销大，反映真实能力。</p>
-<p><strong>[A. 实时监控：loss + PPL 曲线]</strong></p>
-<blockquote>
-<p><strong>Loss 可视化</strong></p>
-</blockquote>
-<p>每个 step 在当前 batch 上算出的 cross-entropy loss，实时记录到 wandb 等工具里画曲线。一个<strong>健康</strong>的 loss 曲线（ML基础，适用于所有训练）大致是：</p>
+<p>监控分两层：<strong>实时 Loss / PPL 曲线</strong>（每 step 低开销判健康）+ <strong>定期 Evaluate</strong>（高开销测真实能力）。</p>
+<p><strong>[A. 实时监控：Loss + PPL 曲线]</strong></p>
 <ul>
-<li><strong>起点高</strong>：随机初始化的模型预测接近瞎猜</li>
-<li><strong>指数下降</strong>：前期下降很快，几千 ~ 几万步内从 ~11 降到 3 ~ 4 左右</li>
-<li><strong>逐渐 flatten</strong>：后期下降放缓，每万步可能只降 0.01 ~ 0.05</li>
-<li><strong>整体平滑</strong>：日常 batch noise ±0.1 以内属于正常波动</li>
+<li><strong>Loss 曲线</strong>（wandb 实时记录）：健康曲线高起点（随机猜 ~11），前几千至数万步指数降至 3~4，后期每万步降 0.01~0.05，单步噪声在 ±0.1 内。若出现突刺（loss spike）、持续震荡或过早在高位停滞，需立即停训排查。</li>
 </ul>
-<p>健康 vs 异常曲线对比（左 healthy 平滑下降 + 收敛；右 erratic 剧烈震荡）：</p>
+<p>左：健康曲线（平滑下降收敛）；右：异常曲线（剧烈震荡）。</p>
 <p align="center">
   <img src="../assets/04-pretrain/fig-02.png" alt="fig-02" width="46%" />
   &nbsp;
   <img src="../assets/04-pretrain/fig-03.png" alt="fig-03" width="46%" />
 </p>
-<p>工程上看到几种异常形态要立刻停训查：突刺 (loss spike)、持续震荡、早早 flatten 在高位。</p>
-<blockquote>
-<p><strong>PPL（Perplexity 困惑度）</strong></p>
-</blockquote>
-<p>光看 loss 数值不直观，所以工业上同时看 PPL，因为它能直接换算成"模型在多少个候选里犹豫"。</p>
-<p>把每个 token 计作 <span class="arithmatex">\(w\)</span>，一段文本共 <span class="arithmatex">\(n\)</span> 个 token，模型生成它的联合概率按链式法则分解：</p>
-<div class="arithmatex">\[
-P(w_1, w_2, \ldots, w_n) = P(w_1) \cdot P(w_2 \mid w_1) \cdot P(w_3 \mid w_1, w_2) \cdots P(w_n \mid w_1, \ldots, w_{n-1}) = \prod_{i=1}^{n} P(w_i \mid w_{&lt;i})
-\]</div>
-<p>每个条件概率 <span class="arithmatex">\(P(w_i \mid w_{&lt;i})\)</span> 就是 §4.1 里 softmax 在真实 token 那一位上的值。PPL 定义为 loss 取指数，几步化简后正好等于这个联合概率的 n 次方根的倒数（也就是模型对每个 token 概率的几何平均的倒数）：</p>
+
+<ul>
+<li><strong>PPL（Perplexity，困惑度）</strong>：直觉上是每步在多少个等概率候选间犹豫。序列联合概率分解为 <span class="arithmatex">\(P(w_1, \ldots, w_n) = \prod_{i=1}^{n} P(w_i \mid w_{&lt;i})\)</span>，每项即 §4.1 的真实 token 概率。PPL 定义为 loss 的指数，等价于单 token 概率几何平均的倒数：</li>
+</ul>
 <div class="arithmatex">\[
 \text{PPL} = \exp(\mathcal{L}) = \frac{1}{\sqrt[n]{P(w_1, w_2, \ldots, w_n)}}
 \]</div>
-<p>直觉上，模型对每个 token 给一个概率分布；如果它<strong>等概率地在 N 个候选里犹豫</strong>，PPL 就是 N。模型越笃定 PPL 越接近 1，完全瞎猜则 ≈ 词表大小 V。</p>
+<p>完美预测时 PPL = 1，完全瞎猜则 <span class="arithmatex">\(\approx V\)</span>。常见 Loss 与 PPL 的对应关系如下：</p>
 <table>
 <thead>
 <tr>
@@ -2138,57 +2112,67 @@ P(w_1, w_2, \ldots, w_n) = P(w_1) \cdot P(w_2 \mid w_1) \cdot P(w_3 \mid w_1, w_
 <tr>
 <td>1.0</td>
 <td>2.7</td>
-<td>大约二选一</td>
+<td>约二选一</td>
 </tr>
 <tr>
 <td>2.0</td>
 <td>7.4</td>
-<td>"在 7 个候选里挑"</td>
+<td>约 7 选 1</td>
 </tr>
 <tr>
 <td>3.0</td>
 <td>20.1</td>
-<td>"在 20 个候选里挑"</td>
+<td>约 20 选 1</td>
 </tr>
 <tr>
 <td>4.0</td>
 <td>54.6</td>
-<td>"在 55 个候选里挑"</td>
+<td>约 55 选 1</td>
 </tr>
 <tr>
 <td>10.0</td>
 <td>22026</td>
-<td>接近瞎猜（几万词词表）</td>
+<td>接近瞎猜（数万词表）</td>
 </tr>
 </tbody>
 </table>
-<p>大模型后期 loss 降 0.5 已是显著改进，常对应几百 B 量级 token 的训练增量。</p>
-<p><strong>[B. Evaluate 验证：两类数据来源]</strong></p>
-<p>当然也要拿一组模型<strong>没参与训练</strong>的数据 evaluate，SFT也是这样。来源分两类，对应不同问题：</p>
-<p><strong>[(a) 同分布 held-out：从原始数据集预先切 1%]</strong></p>
-<ul>
-<li><strong>来源</strong>：训练前从训练语料随机切 0.1% ~ 1% 做 holdout，不参与训练</li>
-<li><strong>跑法</strong>：每 1K ~ 10K steps 在 holdout 上跑 forward 算 loss / PPL</li>
-<li><strong>答什么问题</strong>：<strong>有没有过拟合</strong>——training loss 还在降但 holdout PPL 反弹</li>
-<li><strong>关键</strong>：必须和训练<strong>同分布</strong>，否则不能和 training loss 直接对比</li>
-</ul>
-<p><strong>[(b) 公共 benchmark：业界专门维护的外部测试集]</strong></p>
-<ul>
-<li><strong>来源</strong>：完全独立于训练数据，由其他团队 / 论文整理并公开发布。常见的：</li>
-</ul>
+<p>大模型训练后期，loss 每降 0.5 已是显著提升，常对应数百 B token 的训练增量。</p>
+<p><strong>[B. 定期 Evaluate：两类未见数据]</strong>（SFT / RLHF 沿用同结构，仅换数据集与榜单）</p>
 <table>
 <thead>
 <tr>
-<th>benchmark</th>
-<th>谁造的</th>
-<th>评估什么</th>
+<th>评估来源</th>
+<th>数据与频率</th>
+<th>核心目的与注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) 同分布 Held-out</strong></td>
+<td>训前从训练语料随机切 0.1%~1%；每 1K~10K steps 算 loss / PPL</td>
+<td>查<strong>过拟合</strong>（train loss 降但 holdout PPL 反弹）；须与训练集<strong>同分布</strong>才能直接对比</td>
+</tr>
+<tr>
+<td><strong>(b) 公共 Benchmark</strong></td>
+<td>外部独立测试集；每 10K~100K steps 用 zero/few-shot 跑中间 ckpt</td>
+<td>测<strong>真实能力与跨模型对比</strong>（model card 报告项）；必做 n-gram <strong>decontamination</strong> 剔除泄漏样本</td>
+</tr>
+</tbody>
+</table>
+<p>常见公共 benchmark：</p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>来源</th>
+<th>评估维度</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>MMLU</strong></td>
-<td>UC Berkeley + 学界</td>
-<td>综合知识（57 学科多选题）</td>
+<td>UC Berkeley 等</td>
+<td>综合知识（57 学科多选）</td>
 </tr>
 <tr>
 <td><strong>HellaSwag</strong></td>
@@ -2222,36 +2206,37 @@ P(w_1, w_2, \ldots, w_n) = P(w_1) \cdot P(w_2 \mid w_1) \cdot P(w_3 \mid w_1, w_
 </tr>
 <tr>
 <td><strong>BBH</strong></td>
-<td>Google + 学界</td>
+<td>Google 等</td>
 <td>Big-Bench Hard 综合推理</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li><strong>跑法</strong>：每 10K ~ 100K steps 拿一个中间 checkpoint，套 zero-shot / few-shot 模板跑一批 benchmark</li>
-<li><strong>答什么问题</strong>：<strong>真实能力、跨模型对比</strong>——业界 model card 报的就是这组分数（如 Llama-3-Base / Qwen2.5-Base）</li>
-<li><strong>decontamination 必做</strong>：训练语料几乎必然混入 benchmark 题，用 n-gram 重叠检测剔除重合超过阈值的样本</li>
-</ul>
-<blockquote>
-<p>同样这套 (a) + (b) 结构在 SFT / RLHF 也走一遍，只是换数据 / 换 benchmark。这部分留给后续笔记。</p>
-</blockquote>
 <h2 id="5-base-model">5. 训完的 base model</h2>
-<p>预训练完，<strong>它没有"对话"能力，只能做一件事——continue the text（续写）</strong>。不过从 logits 里挑下一个 token 的策略（greedy / top-k / top-p / temperature / beam search 等）是推理侧的事，留到推理优化系列展开。</p>
-<p><strong>能做什么</strong>：</p>
-<ul>
-<li><strong>续写</strong>："The capital of France is" → " Paris. It is one of..."；给 <code>Q: ... A:</code> 格式它会接着生成 Q&amp;A 对（因为训练数据里见过大量这种格式）</li>
-<li><strong>In-Context Learning</strong>：prompt 里给几个 few-shot 例子（如 <code>apple =&gt; pomme / bread =&gt; pain / cat =&gt;</code>）模型能模仿格式产出 <code>chat</code>，不需要任何梯度更新</li>
-</ul>
-<p><strong>不能做什么</strong>：</p>
-<ul>
-<li>听指令——给"翻译这句"它可能续写出更多指令而不是真去翻译</li>
-<li>多轮对话——不理解 user / assistant 角色</li>
-<li>拒绝不当请求——没有 alignment</li>
-<li>稳定输出特定格式——除非 prompt 里给 few-shot</li>
-</ul>
-<p>这些都是 SFT / RLHF 解决的事。</p>
+<p>预训练产物没有对话能力，只会<strong>续写文本</strong>（从 logits 采样的 greedy / top-k / top-p / temperature / beam search 属推理侧，见“推理优化”系列）。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>具体表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>能做：续写</strong></td>
+<td>输入 <code>"The capital of France is"</code> 续写 <code>" Paris. It is one of..."</code>；给 <code>Q: ... A:</code> 会延续问答格式</td>
+</tr>
+<tr>
+<td><strong>能做：In-Context Learning</strong></td>
+<td>给 few-shot 示例（<code>apple =&gt; pomme / bread =&gt; pain / cat =&gt;</code>）可免梯度更新直接模仿输出 <code>chat</code></td>
+</tr>
+<tr>
+<td><strong>不能做（留给 SFT / RLHF）</strong></td>
+<td>听指令（给“翻译这句”可能继续生成指令）、多轮角色对话、拒绝不当请求、无 few-shot 时稳定按格式输出</td>
+</tr>
+</tbody>
+</table>
 <h2 id="6-pretrain">6. 代码实现：可跑的 pretrain</h2>
-<p>把 §1~§5 的概念串成最小可跑的版本——wikitext-2 + tiny Qwen2 配置（≈ 40M params），单 GPU / CPU 都能跑：</p>
+<p>串联 §1–§5 的最小可跑版本：<code>wikitext-2</code> + tiny Qwen2（~40M params，单卡或 CPU 可跑）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">chain</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dataset</span>
@@ -2303,7 +2288,7 @@ P(w_1, w_2, \ldots, w_n) = P(w_1) \cdot P(w_2 \mid w_1) \cdot P(w_3 \mid w_1, w_
 <a id="__codelineno-14-49" name="__codelineno-14-49" href="#__codelineno-14-49"></a><span class="n">trainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">,</span> <span class="n">data_collator</span><span class="o">=</span><span class="n">collator</span><span class="p">)</span>
 <a id="__codelineno-14-50" name="__codelineno-14-50" href="#__codelineno-14-50"></a><span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
 </code></pre></div>
-<p>不到 50 行跑通整条 pipeline。模型本身没有实用能力（数据量、规模都太小），但流程完整。要直接跑可以下载 <a href="../code/04_mini_pretrain.ipynb"><code>ipynb</code> 文件</a>（或在 <a href="https://drive.google.com/file/d/1VUB1WrZx9KkHBrY9N8E3-Dfmql7aHnjw/view?usp=sharing">Colab</a> 上）直接运行，Colab T4 全流程约 2 分钟。</p>
+<p>不到 50 行跑通全流程（规模过小无实用能力）。完整 notebook 见 <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/04_mini_pretrain.ipynb"><code>ipynb</code></a> 或 <a href="https://drive.google.com/file/d/1VUB1WrZx9KkHBrY9N8E3-Dfmql7aHnjw/view?usp=sharing">Colab</a>（T4 全程约 2 分钟）。</p>
 
 
 
@@ -2362,12 +2347,14 @@ P(w_1, w_2, \ldots, w_n) = P(w_1) \cdot P(w_2 \mid w_1) \cdot P(w_3 \mid w_1, w_
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/heading-font.js"></script>
+      
+        <script src="../javascripts/lang-switch.js"></script>
       
         <script src="../javascripts/katex.js"></script>
       

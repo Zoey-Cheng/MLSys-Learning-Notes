@@ -20,10 +20,14 @@
       
       
         
+          <link rel="alternate" href="03_02_SFT.html" hreflang="zh">
+        
+          <link rel="alternate" href="../en/03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html" hreflang="en">
+        
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -148,6 +152,32 @@
     
       <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
     
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="03_02_SFT.html" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/03_%E8%AE%AD%E7%BB%83%E6%96%B9%E6%B3%95/03_02_SFT.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
     
     
       
@@ -802,7 +832,7 @@
   <a href="#24-full-sft" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.4 full SFT训练
+        2.4 Full SFT 训练
       
     </span>
   </a>
@@ -1625,7 +1655,7 @@
   <a href="#24-full-sft" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.4 full SFT训练
+        2.4 Full SFT 训练
       
     </span>
   </a>
@@ -1853,25 +1883,20 @@
 
 <h1 id="02-sft">02-监督微调 SFT</h1>
 <blockquote>
-<p><strong>TL; DR</strong>：预训练 vs SFT → Full SFT处理流程 → PEFT 三大流派 → LoRA  → Colab T4 实战</p>
+<p><strong>TL;DR</strong>：沿用 Pretrain 模型结构与交叉熵 loss，仅改三处（对话模板 + response-only mask + 小 lr）；算力足走 <strong>Full SFT</strong>，显存紧退到 <strong>LoRA</strong>（零推理开销），末节附 Colab T4 实战。</p>
 </blockquote>
 <ul>
-<li><strong>[Quick Ref for 手写code]</strong>：mini-lora-sft ｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/05_mini_lora_sft.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1NrDWiGrWPoRrk2yszFXIkDe-DeyKW7B0/view?usp=drive_link">Colab</a></li>
-<li><strong>[面试点]</strong>：Tokenize, Reshape, Lora? </li>
+<li><strong>[Quick Ref — 手写 code]</strong>：mini-lora-sft ｜ <a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/05_mini_lora_sft.ipynb">ipynb</a> ｜ <a href="https://drive.google.com/file/d/1NrDWiGrWPoRrk2yszFXIkDe-DeyKW7B0/view?usp=drive_link">Colab</a></li>
+<li><strong>[面试点]</strong>：Tokenizer 扩展、embedding resize、response-only mask、LoRA 原理（手写较少考）。</li>
 </ul>
-<p>手写还没遇到过，可能我简历没什么SFT🤔感觉不是高频面试点</p>
 <h2 id="_1">前言</h2>
-<p><a href="https://zoey-cheng.github.io/MLSys-Learning-Notes/03_训练方法/03_01_Pretrain.html">预训练 Pretrain</a> 训出来的 base model 是"有知识但不会聊天"的状态——给它一句 <code>"你好"</code>，它会按训练分布往下续写 <code>"你好，今天天气不错。我们来聊聊..."</code>，并不理解"用户在和我对话、我应该回答"。要把它变成 ChatGPT / Qwen-Instruct 那种能听指令的助手，下一步靠 <strong>SFT (Supervised Fine-Tuning)</strong>。</p>
-<p>这篇笔记的范围：</p>
+<p><a href="03_01_Pretrain.html">Pretrain</a> 产出的 base model 只会按分布续写，不会按指令作答；<strong>SFT（Supervised Fine-Tuning）</strong>将其对齐为对话助手。架构与通用训练流见 <a href="../01_%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/01_01_Transformer.html">Transformer</a> / <a href="03_01_Pretrain.html">Pretrain</a>，并行策略同 <a href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">分布式训练基础</a>，本篇只讲 SFT 特有部分：</p>
 <ul>
-<li>不展开模型结构和训练通用流程（forward / loss / lr / 评估）：回顾见 <a href="https://zoey-cheng.github.io/MLSys-Learning-Notes/01_模型基础/01_01_Transformer.html">Transformer</a> 和 <a href="https://zoey-cheng.github.io/MLSys-Learning-Notes/03_训练方法/03_01_Pretrain.html">预训练 Pretrain</a> 篇</li>
-<li><strong>不展开并行 / 显存切分等训练策略</strong>：SFT 全量微调时的并行设置和 Pretrain 几乎一致，看 <a href="https://zoey-cheng.github.io/MLSys-Learning-Notes/02_训练策略/02_01_分布式训练基础.html">分布式训练基础</a> 篇</li>
-</ul>
-<p>只关心 SFT 自己特有的事，按数据流向走：</p>
-<ul>
-<li>Full SFT 特殊的数据准备、tokenize 扩展、模型结构修改</li>
-<li>PEFT 微调和 LoRA</li>
-<li>实战</li>
+<li><strong>§1 定位与差异</strong>：相比 Pretrain 的三处增量</li>
+<li><strong>§2 Full SFT 流程</strong>：ChatML 模板 → Tokenizer 扩展 → 模型适配 → mask / 局部冻结</li>
+<li><strong>§3 PEFT 概览</strong>：显存约束、低秩假设与 Prompt / Adapter / LoRA 三流派</li>
+<li><strong>§4 LoRA 详解</strong>：并联低秩结构、初始化与超参、显存收益</li>
+<li><strong>§5 实战</strong>：Qwen2.5-0.5B + LoRA（Colab T4 可跑）</li>
 </ul>
 <h2 id="1-sft">1. SFT 在训练里的位置</h2>
 <p>LLM 训练经典三阶段：</p>
@@ -1885,57 +1910,52 @@
     style S fill:#3f51b5,stroke:#1a237e,stroke-width:2px,color:#fff
     style P fill:#e8eaf6,stroke:#3f51b5,stroke-width:1.5px,color:#1a237e
     style R fill:#e8eaf6,stroke:#3f51b5,stroke-width:1.5px,color:#1a237e</code></pre>
-<p>SFT 是中间层，承上启下：</p>
-<ul>
-<li>在 base 之上把"会语言"训成"会答题"</li>
-<li>在 RLHF 之下提供一个能听话的初始模型——直接对未对齐 base 做 RLHF 很难收敛</li>
-</ul>
+<p>SFT 承上启下：在 base 之上把语言模型训成能答题的助手，并为 RLHF/DPO 提供稳定初始策略（直接对未对齐 base 做 RLHF 难收敛）。</p>
 <h3 id="11-sft">1.1 SFT 想要的</h3>
-<p>SFT 不教模型新的世界知识（那是 Pretrain 的事），只教<strong>怎么把已有的知识按用户期望的方式表达出来</strong>：</p>
+<p>SFT 不教新世界知识（Pretrain 负责），只教模型<strong>按预期方式输出已有知识</strong>：</p>
 <table>
 <thead>
 <tr>
 <th>能力</th>
-<th>例子</th>
-<th>数据怎么体现</th>
+<th>表现</th>
+<th>数据体现</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>指令遵从</strong></td>
-<td>用户说"翻译"就翻译，不会跑偏去续写</td>
-<td>大量 (instruction, output) 对</td>
+<td>要求翻译就翻译，不跑偏续写</td>
+<td><code>(instruction, output)</code> 对</td>
 </tr>
 <tr>
 <td><strong>格式输出</strong></td>
-<td>让你列点就列点、要 JSON 给 JSON、要代码用 markdown</td>
-<td>response 中显式包含目标格式</td>
+<td>按要求输出列表 / JSON / Markdown</td>
+<td>response 显式含目标格式</td>
 </tr>
 <tr>
 <td><strong>多轮一致性</strong></td>
-<td>后一轮能正确引用前一轮内容，"它"指代什么不混</td>
-<td>ShareGPT / WildChat 等多轮对话数据</td>
+<td>跨轮正确解析指代（如"它"）</td>
+<td>ShareGPT / WildChat 多轮对话</td>
 </tr>
 <tr>
 <td><strong>拒绝有害请求</strong></td>
-<td>用户问怎么造毒品，模型礼貌拒绝</td>
-<td>对齐数据集（HH-RLHF、Constitutional 等）</td>
+<td>礼貌拒答危险/违禁请求</td>
+<td>HH-RLHF / Constitutional 对齐数据</td>
 </tr>
 <tr>
 <td><strong>思维链 CoT</strong></td>
-<td>复杂问题先一步步推理，再给最终答案</td>
-<td>reasoning 数据集（含 <code>Let's think...</code>）</td>
+<td>复杂题先逐步推理再给答案</td>
+<td>含 <code>Let's think...</code> 的推理数据</td>
 </tr>
 <tr>
 <td><strong>风格 / 语气</strong></td>
-<td>客服模型的礼貌、专家的严谨、角色扮演的人设</td>
+<td>客服礼貌、专家严谨、角色人设</td>
 <td>风格化 response</td>
 </tr>
 </tbody>
 </table>
 <h3 id="12-sft-vs-pretrain">1.2 SFT vs Pretrain 差异</h3>
-<p>模型结构、loss 函数都一样（自回归 + 交叉熵，参考 <a href="https://zoey-cheng.github.io/MLSys-Learning-Notes/03_训练方法/03_01_Pretrain.html">预训练 Pretrain §4</a>），区别在<strong>数据怎么组织 / loss 算哪一段 / 学习率多大</strong>这三点。</p>
-<p><strong>[数据格式对比]</strong></p>
+<p>相比 <a href="03_01_Pretrain.html">Pretrain §4</a>，模型结构与自回归交叉熵 loss 不变，仅改三处：<strong>数据组织 / loss mask / 学习率</strong>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Pretrain:
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  input_ids: [t_0, t_1, t_2, ..., t_n]
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  labels:    [t_0, t_1, t_2, ..., t_n]                          ← 整段都算 loss
@@ -1945,23 +1965,21 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                     └─ prompt ─┘  └─ response ─┘
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  labels:    [-100,  -100, ..., -100, r_1, ..., r_m, &lt;eos&gt;]    ← 仅 response 算 loss
 </code></pre></div>
-<p><code>-100</code> 是 PyTorch <code>CrossEntropyLoss</code> 的默认 <code>ignore_index</code>，标签为 -100 的位置直接跳过不算。</p>
-<p><strong>[为什么 prompt 不算 loss]</strong></p>
-<p>直觉：模型"读问题"时不需要被惩罚：prompt 是用户给的，不是模型生成的。强迫模型预测 prompt 文本浪费容量，还会损害模型组织答案的自由度。SFT <strong>只让模型为自己产出的部分（response）负责</strong>。</p>
-<p><strong>[为什么学习率差一个量级]</strong></p>
-<p>Pretrain 是从随机权重出发，要大 lr 把权重快速推到合理位置。SFT 是在已经训好的权重上小幅调整，lr 太大会<strong>灾难性遗忘</strong>：模型丢掉预训练学到的世界知识，只剩 SFT 数据分布内的行为。所以 SFT 用 1e-5 ~ 5e-5（仍然是 warmup + cosine decay）。</p>
+<ul>
+<li><strong><code>-100</code> 忽略机制</strong>：PyTorch <code>CrossEntropyLoss</code> 默认 <code>ignore_index=-100</code>，标签为 <code>-100</code> 的位置跳过不计 loss。</li>
+<li><strong>Prompt 不算 loss</strong>：prompt 由用户输入，强迫拟合既浪费容量又干扰回答组织；SFT 只监督模型自产的 response。</li>
+<li><strong>学习率小一个量级</strong>：Pretrain 从随机权重起步需大 lr；SFT 在已训权重上微调，大 lr 会引发<strong>灾难性遗忘</strong>（丢弃预训练知识），故取 <code>1e-5 ~ 5e-5</code>（仍用 warmup + cosine decay）。</li>
+</ul>
 <h2 id="2-full-sft">2. Full SFT 处理流程</h2>
-<p>大厂用开源模型训自家业务模型时，SFT 阶段基本都是 <strong>全量微调 (Full SFT)</strong>，即更新模型的全部权重：算力充足时效果上限最高，资源受限才退到 PEFT（§3）。</p>
-<p>这一节参考了最近工作中看到的一些SFT任务，按 Full SFT 自己的处理流程走：</p>
+<p>算力充足时工业界默认 <strong>Full SFT</strong>（更新全部权重，效果上限最高）；资源受限才退到 PEFT（§3）。按数据流展开：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>原始数据 ──→ (ChatML) 模板 ──→ tokenize 扩展 ──→ 模型结构适配 ──→ 训练 (mask + 冻结)
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>              §2.1             §2.2              §2.3              §2.4
 </code></pre></div>
 <h3 id="21-chatml">2.1 数据处理: ChatML 模板</h3>
 <p><strong>[原始数据形态]</strong></p>
-<p>最简单的单轮形式：</p>
+<p>单轮与多轮（ShareGPT 风格）常见格式：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="nt">"question"</span><span class="p">:</span><span class="w"> </span><span class="s2">"什么是大语言模型？"</span><span class="p">,</span><span class="w"> </span><span class="nt">"answer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"大语言模型 (LLM) 是基于 Transformer 架构的..."</span><span class="p">}</span>
 </code></pre></div>
-<p>多轮对话形式（ShareGPT 风格，OpenAI 通用格式）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"conversations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">{</span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"human"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"你好"</span><span class="p">},</span>
@@ -1971,45 +1989,45 @@
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="p">]</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
 </code></pre></div>
-<p>业界常用 SFT 数据集（SFT 阶段质量比数量重要得多）：</p>
+<p>常用数据集（SFT 阶段质量远重于数量）：</p>
 <table>
 <thead>
 <tr>
 <th>数据集</th>
 <th>规模</th>
-<th>备注</th>
+<th>特点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Alpaca / Alpaca-GPT4</td>
 <td>52K</td>
-<td>self-instruct 鼻祖</td>
+<td>早期 self-instruct 代表</td>
 </tr>
 <tr>
 <td>ShareGPT</td>
 <td>~90K</td>
-<td>用户和 ChatGPT 真实对话</td>
+<td>用户与 ChatGPT 真实对话</td>
 </tr>
 <tr>
 <td>OpenHermes</td>
 <td>~1M</td>
-<td>高质量混合</td>
+<td>高质量多源混合</td>
 </tr>
 <tr>
 <td>BAAI Infinity-Instruct</td>
 <td>~9M</td>
-<td>中英文 + 多任务</td>
+<td>中英文多任务</td>
 </tr>
 <tr>
 <td>LIMA</td>
 <td>1K</td>
-<td>实验质量胜过数量的极端例子</td>
+<td>质量胜过数量的极端案例</td>
 </tr>
 </tbody>
 </table>
-<p><strong>[ChatML 模板：把对话拼成单条文本]</strong></p>
-<p>要让模型理解"谁在说话"，需要在原始对话外面加一层模板。现在主流的是 <strong>ChatML</strong>（OpenAI 提出，Qwen / 多数开源模型采用）：</p>
+<p><strong>[ChatML 模板与业务扩展]</strong></p>
+<p>对话需用模板拼成单条序列，主流为 <strong>ChatML</strong>（OpenAI 提出，Qwen 等采用）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>&lt;|im_start|&gt;system
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>You are a helpful assistant.&lt;|im_end|&gt;
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>&lt;|im_start|&gt;user
@@ -2017,55 +2035,48 @@
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>&lt;|im_start|&gt;assistant
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>大语言模型 (LLM) 是基于 Transformer 架构的...&lt;|im_end|&gt;
 </code></pre></div>
-<p><code>&lt;|im_start|&gt;</code> / <code>&lt;|im_end|&gt;</code> 是预先<strong>加进 tokenizer</strong> 的特殊 token，每个固定占 1 个 token id，用来明确<strong>角色边界</strong>——让 attention / loss 能正确 mask、让模型理解 user / assistant / system 的分界。</p>
-<p><strong>[业务模型的自定义模板]</strong></p>
-<p>ChatML 是通用对话的标准模板，业务上常在它基础上扩展——§2.2 是 token 粒度的扩展，这里是<strong>整段模板结构</strong>的扩展。常见需求：</p>
-<ul>
-<li><strong>System 固定指令</strong>：在 system 段塞固定 prefix，锚定身份和风格</li>
-<li><strong>角色扩展</strong>：Agent 引入 <code>&lt;|tool|&gt;</code> / <code>&lt;|critic|&gt;</code> / <code>&lt;|planner|&gt;</code> 等新角色，loss 可按角色选择性 mask</li>
-<li><strong>领域 wrapper</strong>：代码用 <code>&lt;|code_start|&gt;</code>、多模态用 <code>&lt;|vision_start|&gt;</code>、CoT 用 <code>&lt;|think|&gt;</code> 标推理段</li>
-</ul>
-<p>原则：<strong>尽量靠 ChatML 改、不要完全自创</strong>——base 已经见过 ChatML、下游推理框架（vLLM、HF <code>apply_chat_template</code>）开箱即用；自创格式会让 SFT 收敛慢、推理侧也得手写适配。</p>
-<p>工程上一般训练框架（如 veomni等）都会开放tokenize模板自定义入口，按规定的接口改就行。</p>
+<p><code>&lt;|im_start|&gt;</code> / <code>&lt;|im_end|&gt;</code> 是预注册的特殊 token（各占 1 个 id），用于界定 system / user / assistant 角色边界，供 attention 与 loss 精确 mask。</p>
+<p>业务常在 ChatML 上做模板级扩展（token 级见 §2.2）：固定 system prefix 锚定人设；Agent 增设 <code>&lt;|tool|&gt;</code> / <code>&lt;|critic|&gt;</code> / <code>&lt;|planner|&gt;</code> 按角色 mask；或加 <code>&lt;|code_start|&gt;</code> / <code>&lt;|vision_start|&gt;</code> / <code>&lt;|think|&gt;</code> 等领域标记。</p>
+<p>原则上沿 ChatML 扩展而非自创。Base 已见过 ChatML，vLLM 与 HF <code>apply_chat_template</code> 开箱兼容；VeOmni 等训练框架也提供模板扩展入口。</p>
 <h3 id="22-tokenizer">2.2 Tokenizer 扩展</h3>
-<p>预训练 tokenizer 面向纯文本，词表里没有 <code>&lt;|im_start|&gt;</code> / <code>&lt;|im_end|&gt;</code>、没有"角色"概念。SFT 阶段往 tokenizer 里加新的特殊 token，分两类。</p>
-<p><strong>[ChatML 标准类]</strong></p>
-<p>通用对话所必需的：</p>
-<ul>
-<li>角色边界：<code>&lt;|im_start|&gt;</code> / <code>&lt;|im_end|&gt;</code> / <code>&lt;|user|&gt;</code> / <code>&lt;|assistant|&gt;</code> / <code>&lt;|system|&gt;</code></li>
-<li>工具调用：<code>&lt;tool_call&gt;</code> / <code>&lt;/tool_call&gt;</code> / <code>&lt;tool_response&gt;</code> 等</li>
-</ul>
-<p><strong>[业务自定义类（extend）]</strong></p>
-<p>按下游场景额外加的 token，常见的几种：</p>
+<p>预训练 tokenizer 面向纯文本，缺乏角色与业务控制 token，SFT 需新增两类特殊 token：</p>
 <table>
 <thead>
 <tr>
+<th>类别</th>
 <th>场景</th>
-<th>自定义 token 例子</th>
+<th>示例 token</th>
 <th>用途</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><strong>ChatML 标准</strong></td>
+<td>通用对话 / 工具调用</td>
+<td><code>&lt;|im_start|&gt;</code>, <code>&lt;|im_end|&gt;</code>, <code>&lt;|user|&gt;</code>, <code>&lt;|assistant|&gt;</code>, <code>&lt;|system|&gt;</code>, <code>&lt;tool_call&gt;</code>, <code>&lt;/tool_call&gt;</code>, <code>&lt;tool_response&gt;</code></td>
+<td>界定角色与工具调用边界</td>
+</tr>
+<tr>
+<td><strong>业务自定义</strong></td>
 <td>客服 / 业务</td>
-<td><code>&lt;|product_id|&gt;</code>、<code>&lt;|order_id|&gt;</code></td>
-<td>placeholder 一致替换、防止裂解</td>
+<td><code>&lt;|product_id|&gt;</code>, <code>&lt;|order_id|&gt;</code></td>
+<td>占位符一致替换，防止切碎</td>
 </tr>
 <tr>
+<td><strong>业务自定义</strong></td>
 <td>多模态边界</td>
-<td><code>&lt;|image_pad|&gt;</code> / <code>&lt;|vision_start|&gt;</code></td>
-<td>标记非文本模态的占位区</td>
+<td><code>&lt;|image_pad|&gt;</code>, <code>&lt;|vision_start|&gt;</code></td>
+<td>标记非文本模态占位区</td>
 </tr>
 <tr>
+<td><strong>业务自定义</strong></td>
 <td>Agent / 工具</td>
-<td><code>&lt;|tool_start|&gt;</code> / <code>&lt;|action|&gt;</code></td>
-<td>让模型一致地输出结构化动作</td>
+<td><code>&lt;|tool_start|&gt;</code>, <code>&lt;|action|&gt;</code></td>
+<td>规范结构化动作输出</td>
 </tr>
 </tbody>
 </table>
-<p><strong>[为什么必须是单个 token]</strong></p>
-<p>如果让 tokenizer 把 <code>&lt;|im_start|&gt;</code> 拆成多个subword，模型每次要"组装"一个边界标记，attention mask 也无法精确对齐到边界。所以这些都要作为 <strong>single special token</strong> 加进去。</p>
-<p><strong>[工程实现]</strong></p>
+<p>必须注册为<strong>单个 special token</strong>：若被拆成多个 subword，模型需多步拼装边界，attention / loss mask 也无法精确对齐。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">tokenizer</span><span class="o">.</span><span class="n">add_special_tokens</span><span class="p">({</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="s2">"additional_special_tokens"</span><span class="p">:</span> <span class="p">[</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        <span class="s2">"&lt;|im_start|&gt;"</span><span class="p">,</span> <span class="s2">"&lt;|im_end|&gt;"</span><span class="p">,</span>          <span class="c1"># ChatML 标准</span>
@@ -2074,29 +2085,23 @@
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">})</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># 词表大小从 V 涨到 V + k</span>
 </code></pre></div>
-<p>加完之后还要让模型端跟上——这是下一步要处理的事。</p>
 <h3 id="23">2.3 模型结构适配</h3>
-<p>tokenizer 加了新 token 后，模型端要相应处理。最直接受影响的是 <strong>embedding 矩阵</strong>和 <strong>lm_head</strong>——它们都是按"词表大小 × hidden dim" 形状存的。</p>
-<p><strong>[基础场景：开源 base + ChatML resize]</strong></p>
+<p>扩词表后需同步扩展 <strong>embedding 矩阵</strong>与 <strong><code>lm_head</code></strong>（形状 <code>[V, d]</code> → <code>[V+k, d]</code>）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">model</span><span class="o">.</span><span class="n">resize_token_embeddings</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tokenizer</span><span class="p">))</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># embedding / lm_head 形状 [V, d] → [V+k, d]</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># 新行用现有 embedding 的均值初始化（peft / hf 默认）</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># SFT loss 把这些新 token 学到合理的语义位置</span>
 </code></pre></div>
 <blockquote>
-<p>现代发布的 base model（Qwen2.5-Base、Llama-3-Base 等）通常已经在预训练阶段就<strong>预留好</strong> ChatML 特殊 token 的位置，SFT 时不用 resize——这是最省事的做法。只有用更老的 base（GPT-2 类）或者业务想加自定义 token 时，才需要扩词表 + resize。</p>
+<p>现代 base（Qwen2.5-Base、Llama-3-Base 等）预训练已预留 ChatML 槽位，通常免 resize；仅老模型（如 GPT-2）或新增业务自定义 token 时才需扩表 + resize。</p>
 </blockquote>
-<p><strong>[进阶场景：业务自定义结构]</strong></p>
-<p>业务方未必直接拿最基础的开源 base 做 SFT，有时候也会修改结构，比如先在开源模型上做<strong>结构化剪枝 + 恢复训练</strong>，或者通过其他改造得到一个定制基座，再用这个去 SFT。</p>
-<p>预训练框架（Megatron / NeMo / veomni 等）一般都用 <strong>config 文件</strong>描述实际结构（layer 数、hidden dim、head 数等），不一定是标准开源值。SFT 流程从 config 读模型实际形状即可：</p>
-<ul>
-<li><code>resize_token_embeddings</code> 按 model 实际形状走（hf 默认），自动对齐改造后的维度，不要硬编码标准 d</li>
-<li>新 token 行的均值初始化基于<strong>当前</strong>的 V 行，不要从原始开源模型拷贝向量再截断</li>
-</ul>
-<h3 id="24-full-sft">2.4 full SFT训练</h3>
-<p>数据 / token / 模型都准备好之后，SFT 训练的 forward / loss / optimizer 流程和 Pretrain 几乎一样——区别只在两件事：<strong>labels mask 怎么算</strong>、要不要<strong>冻结部分参数</strong>省显存。</p>
+<p>若基座经结构化剪枝 + 恢复训练等定制改造，实际维度（层数 / hidden dim / head 数）由 Megatron / NeMo / VeOmni 等框架的 config 描述：
+- <code>resize_token_embeddings</code> 跟随模型当前实际维度（HF 默认），勿硬编码标准 <code>d</code>。
+- 新行按<strong>当前</strong> <code>V</code> 行均值初始化，勿拷贝原始开源权重再截断。</p>
+<h3 id="24-full-sft">2.4 Full SFT 训练</h3>
+<p>相比 Pretrain，forward / loss / optimizer 不变，仅两处差异：<strong>labels mask</strong> 与可选的<strong>局部参数冻结</strong>。</p>
 <p><strong>[labels mask（核心）]</strong></p>
-<p>把 ChatML 文本走一遍 tokenizer 得到 input_ids，再构造 labels。<strong>关键：response 起点之前的全部置 -100</strong>：</p>
+<p>构造 labels 时，将 response 起点前全部置 <code>-100</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>拼完的文本:
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>&lt;|im_start|&gt;user\n什么是 LLM？&lt;|im_end|&gt;\n&lt;|im_start|&gt;assistant\nLLM 是...&lt;|im_end|&gt;
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
@@ -2116,11 +2121,11 @@
 <a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>              "LLM",  " 是",  "...",   im_end]
 <a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>              ↑──────── 只有 assistant 的回答参与 loss ────────↑
 </code></pre></div>
-<p>实现：trl 提供 <code>DataCollatorForCompletionOnlyLM</code>，给它 <code>response_template = "&lt;|im_start|&gt;assistant\n"</code>，它会自动定位 response 起点、把前面所有 labels 设为 -100。</p>
+<p>TRL 提供 <code>DataCollatorForCompletionOnlyLM</code>，传入 <code>response_template = "&lt;|im_start|&gt;assistant\n"</code> 即可自动定位。</p>
 <blockquote>
-<p><strong>collator</strong> 就是 dataloader 里把多条样本组装成一个 batch 的小工具——负责 padding、生成 attention_mask、构造 labels 等。SFT collator 多了一步：按模板找 response 起点、把前面 mask 成 -100。</p>
+<p><strong>collator</strong>：dataloader 中把样本组装成 batch（padding / <code>attention_mask</code> / <code>labels</code>）的组件；SFT collator 额外按模板把非回复段 mask 为 <code>-100</code>。</p>
 </blockquote>
-<p><strong>[多轮对话：每轮 assistant 都参与 loss]</strong></p>
+<p>多轮对话中每轮 assistant 回复均参与 loss（TRL 支持 <code>instruction_template</code> + <code>response_template</code> 双模板扫描）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>input_ids:  &lt;im_start&gt;user "你好" &lt;im_end&gt; &lt;im_start&gt;assistant "你好！" &lt;im_end&gt;
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>            &lt;im_start&gt;user "推荐一本书" &lt;im_end&gt; &lt;im_start&gt;assistant "推荐《...》" &lt;im_end&gt;
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
@@ -2128,25 +2133,14 @@
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>            -100 ...prompt 2...           "推荐《...》" &lt;im_end&gt;
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>            ↑ user / 控制 token 都 mask   ↑ 每段 assistant 都参与 loss
 </code></pre></div>
-<p>trl 的 collator 支持双模板（<code>instruction_template</code> + <code>response_template</code>），自动按 user/assistant 对扫描整条序列做 mask。</p>
-<p><strong>[自定义模板 → 自定义 mask]</strong></p>
-<p>如果 §2.1 / §2.2 里加了业务自己的角色或 token，labels mask 也要跟着扩展。比如 Agent 模型加了 <code>&lt;|tool|&gt;</code> 和 <code>&lt;|critic|&gt;</code> 角色后，常见 mask 规则：</p>
+<p><strong>自定义角色 mask</strong>：新增 <code>&lt;|tool|&gt;</code> / <code>&lt;|critic|&gt;</code> 等角色时，工具返回或其他模型的反馈均置 <code>-100</code>，仅保留模型自产段（assistant / <code>&lt;|action|&gt;</code> / <code>&lt;|think|&gt;</code>）。双模板不够用时，自写 collator 按角色 token 分段查表设置 mask 规则。</p>
+<p><strong>[局部参数冻结]</strong></p>
+<p>显存紧张时，可遍历 <code>model.named_parameters()</code> 设 <code>requires_grad = False</code> 只训部分参数（不引入 PEFT 库或新模块，但梯度与优化器显存仍按未冻结参数计，收益弱于 PEFT）：</p>
 <ul>
-<li><code>&lt;|tool|&gt;</code> 段是工具的真实输出、不是模型生成的，要全部 mask 成 -100（同 user）</li>
-<li><code>&lt;|critic|&gt;</code> 段如果是另一个模型给的反馈，也 mask</li>
-<li>只让 assistant 段（外加 <code>&lt;|action|&gt;</code> / <code>&lt;|think|&gt;</code> 这些模型自己产出的）参与 loss</li>
+<li><strong>冻结浅层、只训高层</strong>：浅层偏通用语言特征、高层偏任务行为，冻浅层可省约一半训练显存。</li>
+<li><strong>只训特定模块</strong>：单训 <code>lm_head</code> 仅调输出风格；单训 FFN（参数大头）不动 attention 会限制能力。</li>
 </ul>
-<p>trl 的双模板 collator 不够用时，业务通常自己写衍生的 collator——按角色 token 分段扫描，按角色配置查 mask 规则。</p>
-<p><strong>[冻结部分参数：Full SFT 的简化变体]</strong></p>
-<p>Full SFT 还有一种常见的简化变体——<strong>只训部分层 / 部分参数</strong>，剩余冻结。比起更新全部参数省显存，但本质上仍然在原参数空间里改：</p>
-<ul>
-<li><strong>冻结浅层 / 只训高层</strong>：浅层学的是通用语言特征（语法、tokenization 行为），高层学任务相关行为。SFT 主要想改高层，浅层冻住能省一半显存</li>
-<li><strong>只训特定模块</strong>：比如只训 lm_head（极端，只能学输出风格）、只训 FFN（FFN 是参数大头，但不动 attn 会限制能力）</li>
-</ul>
-<p>实现极简——遍历 <code>model.named_parameters()</code>，对要冻的模块设 <code>requires_grad = False</code> 就行，不需要任何额外 PEFT 库。</p>
-<p>显存收益比 PEFT 弱——梯度和 optimizer state 还是按"未冻结部分的参数量"算，且模型 weight 要全量加载。但实现成本低、不引入新模块，是 Full SFT 显存紧张时的常用手段。</p>
-<p><strong>[一个具体例子：Qwen-VL 系 SFT 的多阶段冻结]</strong></p>
-<p>VLM 的训练通常分多阶段，每阶段冻什么不一样——这是工业级"冻结部分参数"的典型样板：</p>
+<p>工业级示例——Qwen-VL 多阶段冻结：</p>
 <table>
 <thead>
 <tr>
@@ -2161,7 +2155,7 @@
 <td>Stage 1 (alignment)</td>
 <td>LLM + ViT</td>
 <td>projector</td>
-<td>学视觉到语言空间的对齐</td>
+<td>对齐视觉与语言空间</td>
 </tr>
 <tr>
 <td>Stage 2 (vision SFT)</td>
@@ -2179,135 +2173,116 @@
 </table>
 <h2 id="3-peft">3. 从全量到 PEFT</h2>
 <h3 id="31-sft">3.1 全量 SFT 的资源压力</h3>
-<p>显存账（参考 <a href="https://zoey-cheng.github.io/MLSys-Learning-Notes/02_训练策略/02_01_分布式训练基础.html">分布式训练基础</a>）：</p>
+<p>混合精度显存账（详见 <a href="../02_%E8%AE%AD%E7%BB%83%E7%AD%96%E7%95%A5/02_01_%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E5%9F%BA%E7%A1%80.html">分布式训练基础</a>）：</p>
 <table>
 <thead>
 <tr>
 <th>项目</th>
 <th>含义</th>
-<th>7B 模型 占显存（混合精度）</th>
+<th>7B 模型占显存</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Model weight</td>
-<td>参数本身</td>
-<td>14 GB（bf16）</td>
+<td>bf16 参数</td>
+<td>14 GB</td>
 </tr>
 <tr>
 <td>Gradient</td>
-<td>每个参数的梯度</td>
-<td>14 GB（bf16）</td>
+<td>bf16 梯度</td>
+<td>14 GB</td>
 </tr>
 <tr>
 <td>Optimizer state</td>
-<td>AdamW 的 m, v (fp32)</td>
-<td><strong>56 GB</strong>（每参数 8 byte）</td>
+<td>AdamW <code>fp32 master + m + v</code> (12 B/param)</td>
+<td><strong>84 GB</strong></td>
 </tr>
 <tr>
 <td>Activation</td>
 <td>forward 中间值</td>
-<td>几 GB ~ 十几 GB</td>
+<td>几 ~ 十几 GB</td>
 </tr>
 <tr>
 <td><strong>合计</strong></td>
 <td></td>
-<td><strong>~100 GB</strong>（单卡 A100 80G 装不下）</td>
+<td><strong>~120+ GB</strong>（静态即 112 GB，单卡 A100 80G 装不下）</td>
 </tr>
 </tbody>
 </table>
-<p>7B 单卡装不下，70B 要 ~1 TB 显存 + ZeRO-3。SFT 数据量小，计算时间不是主要限制，<strong>显存才是</strong>。这就是 PEFT 的动机：不是为了快，是为了在显存小的卡上能跑。</p>
+<p>7B 单卡 80G 装不下，70B 需 ~1 TB + ZeRO-3。SFT 数据量小，<strong>显存而非算力</strong>是主要限制——PEFT 的目标是让小显存卡能跑，而非提速。</p>
 <h3 id="32-peft">3.2 PEFT 的核心思想</h3>
-<p><strong>[什么是"低秩"]</strong></p>
-<p>矩阵的"秩 (rank)"是它包含的独立信息维度。一个 <span class="arithmatex">\(d \times d\)</span> 的矩阵理论上有 <span class="arithmatex">\(d^2\)</span> 个自由参数，但如果它的秩只有 <span class="arithmatex">\(r\)</span>（<span class="arithmatex">\(r \ll d\)</span>），那它<strong>实际上</strong>可以分解成两个细矩阵的乘积：</p>
+<p>矩阵的<strong>秩（rank）</strong>是其独立信息维度：若 <span class="arithmatex">\(d \times d\)</span> 矩阵秩仅 <span class="arithmatex">\(r\)</span>（<span class="arithmatex">\(r \ll d\)</span>），则有效自由度仅 <span class="arithmatex">\(r\)</span> 维，可分解为两个细矩阵之积：</p>
 <p><img src="https://miro.medium.com/v2/resize:fit:1400/1*yaQlV_PIg8O-OuAArO18wQ.png" alt="LLM Classification Tasks: Best Practices You've Never Heard Of | by Kang Jun Ong | Medium" style="zoom: 25%;" /></p>
-<p><span class="arithmatex">\(\Delta W\)</span> 是低秩的"就是说：微调带来的权重改动虽然形状是 <span class="arithmatex">\(d \times d\)</span>，但实际只有 <span class="arithmatex">\(r\)</span> 维有效自由度，可以用两个细矩阵表示。</p>
-<p><strong>[LoRA 的关键观察]</strong></p>
 <blockquote>
-<p><strong>微调时 <span class="arithmatex">\(\Delta W = W_{\text{finetuned}} - W_{\text{pretrained}}\)</span> 的奇异值衰减很快</strong>——也就是说 <span class="arithmatex">\(\Delta W\)</span> 是低秩的。</p>
+<p><strong>核心观察</strong>：微调增量 <span class="arithmatex">\(\Delta W = W_{\text{finetuned}} - W_{\text{pretrained}}\)</span> 的奇异值衰减很快，即 <span class="arithmatex">\(\Delta W\)</span> <strong>本征低秩</strong>。</p>
 </blockquote>
-<p>直觉：Pretrain 已经把"会语言、有世界知识"这件大事做完了；SFT 只是叠加一个"按格式回答"的行为约束，这个约束在数学上表现为低秩 <span class="arithmatex">\(\Delta W\)</span>。</p>
-<p>如果 <span class="arithmatex">\(\Delta W\)</span> 真的低秩，那直接训整个 <span class="arithmatex">\(W\)</span> 就是浪费。<strong>Parameter-Efficient Fine-Tuning (PEFT)</strong> 的统一思想就是：冻结绝大多数预训练参数，只训<strong>少量新增</strong>或<strong>少量选定</strong>的参数，达到与全量相当的效果。</p>
+<p>Pretrain 已完成语言与世界知识学习，SFT 仅叠加输出行为约束。<strong>PEFT（Parameter-Efficient Fine-Tuning）</strong>冻结绝大多数预训练权重，仅训少量新增或选定参数，即可逼近全量效果。</p>
 <h3 id="33-peft">3.3 PEFT 三大流派</h3>
-<p>按"在哪里加少量参数"，PEFT 分三个流派——<strong>Prompt / Adapter / LoRA</strong>。</p>
-<p>各家都是 冻结主模型 + 只训少量参数，差别在新参数加在哪、是什么形式、推理时有无开销：</p>
-<p><img src="../assets/05-sft/fig-01-peft-overview-1.png" alt="image-20260502220315297" style="zoom:40%;" /></p>
-<p><img src="../assets/05-sft/fig-02-peft-overview-2.png" alt="image-20260502220348008" style="zoom:40%;" /></p>
-<p>下面 3.4 / 3.5 简单过一下 Prompt 和 Adapter，<strong>LoRA 单独放 §4 展开</strong>。</p>
+<p>按新增参数位置分为 <strong>Prompt / Adapter / LoRA</strong> 三类，均冻结主干，差异在参数位置、形式与推理开销（Prompt / Adapter 见 §3.4–§3.5，LoRA 见 §4）：</p>
+<p><img src="../assets/05-sft/fig-01-peft-overview-1.png" alt="image-20260502220315297" style="width: 527px; max-width: 100%;" /></p>
+<p><img src="../assets/05-sft/fig-02-peft-overview-2.png" alt="image-20260502220348008" style="width: 537px; max-width: 100%;" /></p>
 <h3 id="34-prompt">3.4 Prompt 类：输入侧软提示</h3>
-<p>把原 Transformer 完全冻结，只在输入侧（或每层 attention 的 K/V）注入一段可训练的 virtual token——不对应任何真实词汇，是直接学出来的连续向量（"soft" prompt）。代表方法：</p>
+<p>冻结整个 Transformer，仅在输入侧或每层 attention K/V 注入可训练连续向量（virtual token / soft prompt，不对应真实词表）：</p>
 <table>
 <thead>
 <tr>
 <th>方法</th>
-<th>加在哪</th>
-<th>备注</th>
+<th>注入位置</th>
+<th>特点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Soft Prompt</td>
 <td>输入层</td>
-<td>拼一段可训练 embedding 到序列前</td>
+<td>序列前拼可训练 embedding</td>
 </tr>
 <tr>
 <td>Prefix Tuning</td>
-<td>每层 attn 的 K/V</td>
-<td>表达力比 Soft 强</td>
+<td>每层 attn K/V</td>
+<td>表达力强于 Soft Prompt</td>
 </tr>
 <tr>
 <td>P-Tuning V1 / V2</td>
 <td>V1 输入层 / V2 每层</td>
-<td>早期工作</td>
+<td>早期方案</td>
 </tr>
 </tbody>
 </table>
-<p><img src="../assets/05-sft/fig-03-prompt-tuning.png" alt="image-20260502220607893" style="zoom:40%;" /></p>
-<p>新增参数 0.01% ~ 3%、实现极简。但<strong>小模型效果差</strong>（10B 以下基本不如全量），且推理时序列变长更慢。工业上基本被 LoRA 取代，只在 100B+ 大模型、显存极紧的场景偶尔出现。</p>
+<p><img src="../assets/05-sft/fig-03-prompt-tuning.png" alt="image-20260502220607893" style="width: 457px; max-width: 100%;" /></p>
+<p>新增参数 0.01% ~ 3%、实现简单，但 <strong>10B 以下小模型明显弱于全量</strong>，且拉长推理序列。工业界已基本被 LoRA 取代，仅偶见于 100B+ 极紧显存场景。</p>
 <h3 id="35-adapter-block">3.5 Adapter 类：block 内插小模块</h3>
 <blockquote>
 <p>《Parameter-Efficient Transfer Learning for NLP》Houlsby et al. 2019 <a href="https://arxiv.org/abs/1902.00751">[link]</a></p>
 </blockquote>
-<p>每个 Transformer block 内插入两个 Adapter——attention 之后一个、FFN 之后一个，主模型冻结，只训 Adapter。新增参数 0.5% ~ 8%。Adapter 内部是<strong>带残差的瓶颈 MLP</strong>：</p>
+<p>每个 Transformer block 在 attention 与 FFN 后各插一个<strong>带残差的瓶颈 MLP</strong>（主干冻结，新增参数 0.5% ~ 8%）：</p>
 <p><img src="../assets/05-sft/fig-04-adapter.png" alt="image-20260502205456856" style="zoom:50%;" /></p>
-<p><strong>主要缺点</strong>：每个 block 多两次小矩阵乘 + 中间非线性，<strong>无法吸收进原权重</strong>，推理永久多一份开销。这是它被 LoRA 取代的根本原因。</p>
+<p><strong>主要缺点</strong>：每层多两次小矩阵乘 + 非线性，<strong>无法合并进原权重</strong>，推理永久增加开销——这是它被 LoRA 取代的根本原因。</p>
 <h2 id="4-lora">4. LoRA：资源紧时的首选</h2>
 <blockquote>
 <p>《LoRA: Low-Rank Adaptation of Large Language Models》Microsoft 2021 <a href="https://arxiv.org/abs/2106.09685">[link]</a></p>
 </blockquote>
-<p><strong>LoRA 不是工业级 SFT 的首选</strong>——大厂训自家 instruct 模型用的还是 Full SFT。LoRA 的适用场景是<strong>资源受限的 SFT</strong>。</p>
-<p>我问朋友说，还以为lora用的挺多的。楼上做预训练同学答：大多是穷学生用的ovo</p>
-<p>但因为这类用户基数大、生态成熟，LoRA 也算是 PEFT 里被讨论最多的，在面试里也是小重点。</p>
+<p>算力充足的工业级 instruct 模型仍默认 <strong>Full SFT</strong>；LoRA 主要面向<strong>资源受限场景</strong>，但因生态成熟、受众广，是 PEFT 中讨论和考察最多的方案。</p>
 <h3 id="41">4.1 模块结构</h3>
-<p>LoRA 模块本身就是 <strong>两个连续的 Linear 层（中间没有非线性激活）</strong>：</p>
-<p><img src="https://www.mdpi.com/energies/energies-19-00631/article_deploy/html/images/energies-19-00631-g002-550.jpg" alt="Energies 19 00631 g002" style="zoom:78%;" /></p>
-<p>参数：</p>
-<ul>
-<li><span class="arithmatex">\(A \in \mathbb{R}^{r \times d_{\text{in}}}\)</span>：初始化用高斯分布</li>
-<li><span class="arithmatex">\(B \in \mathbb{R}^{d_{\text{out}} \times r}\)</span>：初始化为全 0</li>
-<li>串起来 <span class="arithmatex">\(BA \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}\)</span>，等价于一个新的 Linear 层</li>
-</ul>
-<p><strong>LoRA 故意不加中间非线性</strong>：BA 在数学上就是一个矩阵，可以<strong>合并回原 W</strong>。这是它相对 Adapter / Prefix 的关键优势。</p>
-<p>LoRA 不替换原 Linear、也不串联，而是<strong>并联</strong>——一条 W₀ 主路 + 一条 BA 修正路，两路相加。<strong>单层计算公式</strong>：</p>
+<p>LoRA 由<strong>两个无中间激活的连续 Linear</strong> 组成，与冻结主路 <span class="arithmatex">\(W_0\)</span> 并联。其中 <span class="arithmatex">\(A \in \mathbb{R}^{r \times d_{\text{in}}}\)</span> 高斯初始化，<span class="arithmatex">\(B \in \mathbb{R}^{d_{\text{out}} \times r}\)</span> 全零初始化，乘积 <span class="arithmatex">\(BA \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}\)</span>：</p>
+<p><img src="https://www.mdpi.com/energies/energies-19-00631/article_deploy/html/images/energies-19-00631-g002-550.jpg" alt="Energies 19 00631 g002" style="zoom:78%;" referrerpolicy="no-referrer" /></p>
+<p>单层前向公式（第 0 步因 <span class="arithmatex">\(B=0\)</span> 有 <span class="arithmatex">\(\Delta W = 0\)</span>，行为与基座一致，随后反向传播学出任务残差）：</p>
 <div class="arithmatex">\[
 h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r} BA x
 \]</div>
-<p>其中 <span class="arithmatex">\(\Delta W = \frac{\alpha}{r} BA\)</span> 就是 LoRA 学到的"权重残差"。</p>
-<p>由于 <span class="arithmatex">\(B\)</span> 初始化为 0，<strong>训练第 0 步 <span class="arithmatex">\(\Delta W = 0\)</span></strong>，模型行为和原 base 完全一致；之后 <span class="arithmatex">\(B\)</span> 通过反向传播更新，逐步学到 task-specific 修正。</p>
-<p>部署时把两路合并：</p>
+<p>因省略中间非线性，部署时可将增量直接合回 <span class="arithmatex">\(W_0\)</span>，形状不变、<strong>零额外推理开销</strong>（可直接上 vLLM / TGI / llama.cpp）：</p>
 <div class="arithmatex">\[
 W' = W_0 + \frac{\alpha}{r} BA
 \]</div>
-<p>纯加法、<span class="arithmatex">\(W'\)</span> 形状和 <span class="arithmatex">\(W_0\)</span> 完全一样，推理流程和原模型也一样：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">merge_and_unload</span><span class="p">()</span>  <span class="c1"># W' = W₀ + (α/r)·BA, 丢弃 (A, B)</span>
 </code></pre></div>
-<p>合完后可以直接用 vLLM / TGI / llama.cpp 部署，<strong>零额外推理开销</strong>。</p>
 <blockquote>
-<p><strong>多 LoRA 同时挂载</strong>：合并的线性叠加性允许同时挂载多个 LoRA：<span class="arithmatex">\(W' = W_0 + \sum_i \frac{\alpha_i}{r_i} B_i A_i\)</span>。一份基座 + N 个 LoRA 同时服务，是当前多任务 LLM serving 的主流方案。</p>
+<p><strong>多 LoRA 共存</strong>：线性叠加性允许同一基座同时挂载 <span class="arithmatex">\(N\)</span> 个 LoRA（<span class="arithmatex">\(W' = W_0 + \sum_i \frac{\alpha_i}{r_i} B_i A_i\)</span>），是多任务 serving 主流方案。</p>
 </blockquote>
 <h3 id="42">4.2 设计细节</h3>
 <p><strong>[初始化：A 高斯、B 零]</strong></p>
-<p>A 高斯随机、B 全零的组合是为了<strong>让第 0 步 <span class="arithmatex">\(\Delta W = 0\)</span></strong>，模型从预训练权重平滑出发。其他组合都不行：</p>
+<p>保证第 0 步 <span class="arithmatex">\(\Delta W = 0\)</span>，其他组合均失效（详见 <em>The Impact of Initialization on LoRA Finetuning Dynamics</em> <a href="https://arxiv.org/abs/2406.08447">[link]</a>）：</p>
 <table>
 <thead>
 <tr>
@@ -2322,52 +2297,26 @@ W' = W_0 + \frac{\alpha}{r} BA
 </tr>
 <tr>
 <td>双高斯</td>
-<td>第 0 步 ΔW 是非零随机扰动，等于一开始就破坏预训练权重</td>
+<td>第 0 步随机非零 <span class="arithmatex">\(\Delta W\)</span> 破坏预训练权重</td>
 </tr>
 <tr>
-<td>A=0, B=高斯</td>
-<td>数学等价但实验效果差（前向梯度流不对称影响优化轨迹）</td>
+<td><span class="arithmatex">\(A=0\)</span>, <span class="arithmatex">\(B\)</span> 高斯</td>
+<td>初始数学等价，但前向梯度流不对称导致实测效果差</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>详见 <em>The Impact of Initialization on LoRA Finetuning Dynamics</em> <a href="https://arxiv.org/abs/2406.08447">[link]</a></p>
-</blockquote>
-<p><strong>[r 和 α：表达力 vs 力度]</strong></p>
+<p><strong>[<span class="arithmatex">\(r\)</span> 与 <span class="arithmatex">\(\alpha\)</span>：表达力 vs 缩放力度]</strong></p>
 <ul>
-<li><strong>r（rank）</strong>：A 和 B 中间的瓶颈维度，决定旁路的表达自由度。r 越大表达能力越强，但参数量 / 显存也跟着大</li>
-<li><strong>α（alpha）</strong>：缩放因子，控制旁路在最终输出里的力度。α 越大修正越激进</li>
+<li><strong><span class="arithmatex">\(r\)</span>（rank）</strong>：<span class="arithmatex">\(A/B\)</span> 中间维度，越大表达力与显存开销越高（简单任务 4、通用 SFT 8、多语言/长上下文/数学 16~32）。</li>
+<li><strong><span class="arithmatex">\(\alpha\)</span>（alpha）</strong>：旁路缩放系数。固定 <span class="arithmatex">\(\alpha/r\)</span> 比值后，调整 <span class="arithmatex">\(r\)</span> 无需重调 lr；工程惯例取 <span class="arithmatex">\(\alpha = 2r\)</span>（如 <span class="arithmatex">\(r=8 \to \alpha=16\)</span>），先固定比值调 lr，效果不足再调整 <span class="arithmatex">\(\alpha/r\)</span>。</li>
 </ul>
+<p><strong>[改哪些层：<code>target_modules</code>]</strong></p>
+<p>LoRA 论文 Table 5（GPT-3 175B，相同参数预算）：</p>
 <table>
 <thead>
 <tr>
-<th>任务难度</th>
-<th>r 推荐</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>简单（领域适配 / 格式调整）</td>
-<td>4</td>
-</tr>
-<tr>
-<td>普通（通用 SFT）</td>
-<td>8</td>
-</tr>
-<tr>
-<td>难（多语言 / 长 context / 数学推理）</td>
-<td>16~32</td>
-</tr>
-</tbody>
-</table>
-<p><strong>为什么两个超参共存</strong>：保持 <span class="arithmatex">\(\alpha/r\)</span> 不变（α 跟着 r 翻倍）→ 旁路作用力不变 → r 改变时 lr 不需要重调。<strong>工程惯例 <span class="arithmatex">\(\alpha = 2r\)</span></strong>（r=8 → α=16）。先固定 α/r=2，调 lr；效果不行再动 α/r 比值。</p>
-<p><strong>[改哪些层：Q / K / V / O 怎么选]</strong></p>
-<p>LoRA 论文 Table 5 在 GPT-3 175B 上做了消融实验（<strong>同样的可训练参数预算</strong>下比较）：</p>
-<table>
-<thead>
-<tr>
-<th>target_modules</th>
-<th>r</th>
+<th><code>target_modules</code></th>
+<th><span class="arithmatex">\(r\)</span></th>
 <th>结论</th>
 </tr>
 </thead>
@@ -2375,31 +2324,26 @@ W' = W_0 + \frac{\alpha}{r} BA
 <tr>
 <td>单 <span class="arithmatex">\(W_q\)</span> 或单 <span class="arithmatex">\(W_k\)</span></td>
 <td>8</td>
-<td>较差，K 单独尤其差</td>
+<td>较差，<span class="arithmatex">\(W_k\)</span> 单独最差</td>
 </tr>
 <tr>
-<td><span class="arithmatex">\(W_q\)</span> + <span class="arithmatex">\(W_v\)</span></td>
+<td><span class="arithmatex">\(W_q + W_v\)</span></td>
 <td>4</td>
 <td>接近全配置</td>
 </tr>
 <tr>
-<td><span class="arithmatex">\(W_q\)</span> + <span class="arithmatex">\(W_k\)</span> + <span class="arithmatex">\(W_v\)</span> + <span class="arithmatex">\(W_o\)</span></td>
+<td><span class="arithmatex">\(W_q + W_k + W_v + W_o\)</span></td>
 <td>2</td>
-<td>最优，但和 q+v 几乎打平</td>
+<td>最优，与 <span class="arithmatex">\(W_q+W_v\)</span> 几乎打平</td>
 </tr>
 </tbody>
 </table>
-<p>两个关键结论：</p>
-<ol>
-<li><strong>种类比秩重要</strong>：与其调大 r，不如把预算分给更多种类的矩阵（q+v r=4 ≈ qkvo r=2）</li>
-<li><strong>K 单独最差</strong>：单独训 W_k 收益最小，推荐组合至少包含 W_v</li>
-</ol>
-<p>不同场景的工程惯例：</p>
+<p>结论：<strong>覆盖矩阵种类比调大 <span class="arithmatex">\(r\)</span> 更重要</strong>；单改 <span class="arithmatex">\(W_k\)</span> 收益最低，组合至少含 <span class="arithmatex">\(W_v\)</span>。工程预设：</p>
 <table>
 <thead>
 <tr>
 <th>场景</th>
-<th>target_modules</th>
+<th><code>target_modules</code></th>
 <th>说明</th>
 </tr>
 </thead>
@@ -2407,54 +2351,31 @@ W' = W_0 + \frac{\alpha}{r} BA
 <tr>
 <td>资源紧（论文）</td>
 <td><code>["q_proj", "v_proj"]</code></td>
-<td>最经典配置，参数最少</td>
+<td>经典最小配置</td>
 </tr>
 <tr>
 <td>attention 全开</td>
 <td><code>["q_proj", "k_proj", "v_proj", "o_proj"]</code></td>
-<td>attn 4 个 Linear 都加，比 q+v 稳一点</td>
+<td>比 <code>q+v</code> 略稳</td>
 </tr>
 <tr>
 <td>资源够</td>
 <td><code>"all-linear"</code></td>
-<td>attn 4 + FFN 3 = 7 个 Linear。FFN 占 block 参数 2/3，加上效果普遍更好</td>
+<td>attn 4 + FFN 3 = 7 个 Linear；FFN 占 block 参数 2/3，效果通常最好</td>
 </tr>
 </tbody>
 </table>
-<p><strong>别加 LayerNorm / Embedding / lm_head</strong>——LoRA 设计就是给 Linear 用的；Embedding 太大、lm_head 直接出概率分布会改变模型输出行为。</p>
+<p>勿加在 LayerNorm / Embedding / <code>lm_head</code>（LoRA 仅面向 2D Linear 矩阵，LayerNorm 为 1D 缩放/偏移向量；Embedding 过大，<code>lm_head</code> 直接改变输出概率分布）。</p>
 <p><strong>[基座 + adapter 分离存储]</strong></p>
-<p>LoRA 训完后基座 <span class="arithmatex">\(W_0\)</span> 和增量 <span class="arithmatex">\((A, B)\)</span> <strong>分开保存</strong>——这是多任务部署最大的工程便利。Llama-7B + r=8, q+v 的体量：</p>
-<table>
-<thead>
-<tr>
-<th>存的什么</th>
-<th>大小</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>全量 SFT 后的模型</td>
-<td>14 GB（bf16）</td>
-</tr>
-<tr>
-<td>LoRA adapter</td>
-<td><strong>~8 MB</strong>（4.2M 参数）</td>
-</tr>
-<tr>
-<td>基座 W₀（共享）</td>
-<td>14 GB（一次就好）</td>
-</tr>
-</tbody>
-</table>
-<p><strong>N 个下游任务只需 1 份基座 + N 份小 adapter</strong>，存储成本下降两个数量级。</p>
+<p>训完后基座 <span class="arithmatex">\(W_0\)</span> 与增量 <span class="arithmatex">\((A, B)\)</span> 分离保存。以 Llama-7B、<span class="arithmatex">\(r=8\)</span>、<code>q+v</code> 为例，全量 SFT 占 14 GB（bf16），LoRA adapter 仅 <strong>~8 MB</strong>（4.2M 参数）。<span class="arithmatex">\(N\)</span> 个任务只需 <strong>1 份共享基座 + <span class="arithmatex">\(N\)</span> 份小 adapter</strong>，存储降两个量级。</p>
 <h3 id="43">4.3 显存收益</h3>
-<p>LoRA 的主要收益不在 forward 算量，而在<strong>反向 + 优化器状态的显存</strong>：原 <span class="arithmatex">\(W_0\)</span> 完全冻结，只有 A 和 B 需要梯度和 Adam 状态。这就是单卡 24 GB 也能跑 7B LoRA 的原因。</p>
+<p>核心收益在<strong>梯度与优化器显存</strong>（冻结 <span class="arithmatex">\(W_0\)</span>，仅 <span class="arithmatex">\(A/B\)</span> 存梯度与 Adam 状态），使单卡 24 GB 可跑 7B LoRA：</p>
 <table>
 <thead>
 <tr>
 <th>项目</th>
 <th>全量 SFT (7B)</th>
-<th>LoRA q+v (4.2M trainable)</th>
+<th>LoRA <code>q+v</code> (4.2M trainable)</th>
 </tr>
 </thead>
 <tbody>
@@ -2469,25 +2390,24 @@ W' = W_0 + \frac{\alpha}{r} BA
 <td>~0.008 GB</td>
 </tr>
 <tr>
-<td>Adam m + v (fp32)</td>
-<td>56 GB</td>
-<td>~0.034 GB</td>
+<td>AdamW <code>master + m + v</code> (fp32, 12 B/param)</td>
+<td>84 GB</td>
+<td>~0.05 GB</td>
 </tr>
 <tr>
 <td><strong>额外训练开销</strong></td>
-<td><strong>70 GB</strong></td>
-<td><strong>~0.04 GB</strong></td>
+<td><strong>98 GB</strong></td>
+<td><strong>~0.06 GB</strong></td>
 </tr>
 </tbody>
 </table>
-<p>forward 算量近似不变——加在 Q/K/V 三个矩阵、r=8, E=4096 时 LoRA 多算的部分相对原 forward &lt; 0.4%，可忽略。</p>
+<p>Forward 算量几乎不变（Q/K/V 上 <span class="arithmatex">\(r=8, d=4096\)</span> 增量 &lt; 0.4%）。</p>
 <h2 id="5-mini-lora-sft">5. 实战：mini LoRA SFT</h2>
 <blockquote>
-<p>参考知乎 <a href="https://zhuanlan.zhihu.com/p/650197598">《深入浅出 LoRA》</a> 第四节的 peft 微调流程，针对 Colab T4 GPU 整理成可直接跑的版本。完整 ipynb 见 <a href="../code/05_mini_lora_sft.ipynb">05_mini_lora_sft.ipynb</a> ｜ <a href="https://drive.google.com/file/d/1NrDWiGrWPoRrk2yszFXIkDe-DeyKW7B0/view?usp=drive_link">Colab</a>（T4 实测 ~3.5 min 跑通）
-</p>
+<p>参考知乎 <a href="https://zhuanlan.zhihu.com/p/650197598">《深入浅出 LoRA》</a> §4，适配 Colab T4。完整 notebook：<a href="https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/05_mini_lora_sft.ipynb">05_mini_lora_sft.ipynb</a> ｜ <a href="https://drive.google.com/file/d/1NrDWiGrWPoRrk2yszFXIkDe-DeyKW7B0/view?usp=drive_link">Colab</a>（T4 实测 ~3.5 min 跑通）。</p>
 </blockquote>
 <h3 id="51">5.1 扩词表 + 适配结构</h3>
-<p><strong>模型</strong>：Qwen2.5-0.5B——T4 16GB 装得下、ChatML 特殊 token 预训练就预留好了。</p>
+<p>选用 <strong>Qwen2.5-0.5B</strong>（16 GB T4 装得下，且预留了 ChatML 特殊 token）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForCausalLM</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
@@ -2503,14 +2423,12 @@ W' = W_0 + \frac{\alpha}{r} BA
 <a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="p">)</span>
 </code></pre></div>
 <blockquote>
-<p><strong><code>attn_implementation</code> 三个选项</strong>：
-- <code>"eager"</code>：PyTorch 原生 <code>Q@K^T → softmax → @V</code>，最朴素最慢但<strong>任何 GPU 都能跑</strong>
-- <code>"sdpa"</code>：PyTorch 2.0+ <code>scaled_dot_product_attention</code>，会自动选 backend；Ampere+ 上等价 FlashAttn
-- <code>"flash_attention_2"</code>：显式调 FlashAttn2 库，<strong>需要 Ampere+ (sm_80+) GPU</strong>，T4 (sm_75) 用不了</p>
-<p>T4 上保险起见用 <code>eager</code>。</p>
+<p><strong><code>attn_implementation</code> 选项</strong>：
+- <code>"eager"</code>：原生 <code>Q@K^T → softmax → @V</code>，全 GPU 兼容（T4 选它）
+- <code>"sdpa"</code>：PyTorch 2.0+ 自动选后端，Ampere+ 等价 FlashAttn
+- <code>"flash_attention_2"</code>：需 Ampere+（<code>sm_80+</code>），T4（<code>sm_75</code>）不可用</p>
 </blockquote>
-<p><strong>词表扩展 + reshape</strong>：</p>
-<p>Qwen 的 ChatML 系列 token (<code>&lt;|im_start|&gt;</code> / <code>&lt;|im_end|&gt;</code> 等) 在预训练就预留好了，直接用就行；但业务往往要加自定义 token（§2.2 的 <code>&lt;|product_id|&gt;</code> 等），或者用的 base 没预留 ChatML 时也得手动加——两种情况都走同一套 <code>add_special_tokens</code> + <code>resize_token_embeddings</code>：</p>
+<p><strong>词表扩展 + reshape</strong>（新增业务自定义 token，或 base 未预留 ChatML 时均走此流程）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">extra_tokens</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="s2">"&lt;|product_id|&gt;"</span><span class="p">,</span> <span class="s2">"&lt;|order_id|&gt;"</span><span class="p">,</span>         <span class="c1"># 业务自定义</span>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="c1"># "&lt;|im_start|&gt;", "&lt;|im_end|&gt;",            # 如果 base 没预留 ChatML, 也加这里</span>
@@ -2523,13 +2441,13 @@ W' = W_0 + \frac{\alpha}{r} BA
 <a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="c1"># embedding / lm_head [V, d] → [V+k, d], 新行用现有 embedding 均值初始化</span>
 <a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    <span class="n">model</span><span class="o">.</span><span class="n">resize_token_embeddings</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tokenizer</span><span class="p">))</span>
 </code></pre></div>
-<p><strong>训练前置三件套</strong>：</p>
+<p><strong>训练前置配置</strong>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">model</span><span class="o">.</span><span class="n">gradient_checkpointing_enable</span><span class="p">()</span>    <span class="c1"># 省显存: 不存中间激活, backward 时重算</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">model</span><span class="o">.</span><span class="n">enable_input_require_grads</span><span class="p">()</span>       <span class="c1"># 让 embedding 输出 require_grad, 否则 LoRA 收不到梯度</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">use_cache</span> <span class="o">=</span> <span class="kc">False</span>           <span class="c1"># 训练时关 KV cache (和 checkpoint 冲突, 推理前改回 True)</span>
 </code></pre></div>
 <blockquote>
-<p>这三行常被一起开。<code>enable_input_require_grads</code> 是 PEFT + checkpoint 组合的关键——LoRA 把原 weight 全冻了 (<code>requires_grad=False</code>)，如果输入 embedding 的输出也不 <code>require_grad</code>，backward 链上没有任何带梯度的张量，PyTorch 会跳过整个 graph，LoRA 参数收不到梯度、loss 不降。</p>
+<p>PEFT + gradient checkpointing 组合必须调用 <code>enable_input_require_grads</code>。LoRA 冻结原权重后，若输入 embedding 无 <code>requires_grad</code>，backward 链无梯度张量，PyTorch 会跳过计算图导致 LoRA 无梯度、loss 不降。</p>
 </blockquote>
 <h3 id="52-lora">5.2 LoRA 配置</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">peft</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_peft_model</span><span class="p">,</span> <span class="n">LoraConfig</span><span class="p">,</span> <span class="n">TaskType</span>
@@ -2541,13 +2459,17 @@ W' = W_0 + \frac{\alpha}{r} BA
 <a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="n">lora_alpha</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>                          <span class="c1"># α = 2r 工程惯例</span>
 <a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="n">lora_dropout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
 <a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="n">target_modules</span><span class="o">=</span><span class="p">[</span><span class="s2">"q_proj"</span><span class="p">,</span> <span class="s2">"v_proj"</span><span class="p">],</span>    <span class="c1"># T4 资源紧；够就 "all-linear"</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="p">)</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="n">model</span> <span class="o">=</span> <span class="n">get_peft_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">peft_config</span><span class="p">)</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="n">model</span><span class="o">.</span><span class="n">print_trainable_parameters</span><span class="p">()</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="c1"># trainable params: ~1M, all params: ~500M, trainable%: ~0.2%</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>    <span class="c1"># 若 §5.1 扩了词表 (n_added &gt; 0)，需解冻并保存 embedding/lm_head，否则新 token 零梯度且不会写入 adapter</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>    <span class="c1"># （显存更紧时，PEFT 也支持 trainable_token_indices 只训新增行）</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    <span class="n">modules_to_save</span><span class="o">=</span><span class="p">[</span><span class="s2">"embed_tokens"</span><span class="p">,</span> <span class="s2">"lm_head"</span><span class="p">]</span> <span class="k">if</span> <span class="n">n_added</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="p">)</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="n">model</span> <span class="o">=</span> <span class="n">get_peft_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">peft_config</span><span class="p">)</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="n">model</span><span class="o">.</span><span class="n">print_trainable_parameters</span><span class="p">()</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="c1"># 仅 LoRA (n_added == 0): trainable params: ~0.5M–1M (~0.1%–0.2%)</span>
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="c1"># 启用 modules_to_save (n_added &gt; 0) 时会额外计入 embed_tokens / lm_head 参数</span>
 </code></pre></div>
 <h3 id="53-collator">5.3 数据 + 自定义 collator</h3>
-<p>模拟小数据集 + 手写 <strong>response-only mask collator</strong>（§2.4 的 mask 规则）：</p>
+<p>构造小数据集并手写 <strong>response-only mask collator</strong>（§2.4 规则）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">raw</span> <span class="o">=</span> <span class="p">[</span>
@@ -2574,8 +2496,11 @@ W' = W_0 + \frac{\alpha}{r} BA
 <a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>            <span class="k">if</span> <span class="n">ids</span><span class="p">[</span><span class="n">j</span><span class="p">:</span><span class="n">j</span><span class="o">+</span><span class="nb">len</span><span class="p">(</span><span class="n">assist_ids</span><span class="p">)]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">==</span> <span class="n">assist_ids</span><span class="p">:</span>
 <a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>                <span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:</span><span class="n">j</span><span class="o">+</span><span class="nb">len</span><span class="p">(</span><span class="n">assist_ids</span><span class="p">)]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>
 <a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>                <span class="k">break</span>
-<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>        <span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">enc</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>   <span class="c1"># padding 也 mask</span>
-<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">enc</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="n">labels</span><span class="p">}</span>
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>            <span class="c1"># 样本过长被截断、未出现 assistant 起点时，整条 mask 掉避免把 prompt 算进 loss</span>
+<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a>            <span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>
+<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a>        <span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">enc</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>   <span class="c1"># padding 也 mask</span>
+<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a>    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">enc</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="n">labels</span><span class="p">}</span>
 </code></pre></div>
 <h3 id="54">5.4 训练</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span><span class="p">,</span> <span class="n">TrainingArguments</span>
@@ -2603,20 +2528,20 @@ W' = W_0 + \frac{\alpha}{r} BA
 <a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>    <span class="n">data_collator</span><span class="o">=</span><span class="n">collator</span><span class="p">,</span>
 <a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a><span class="p">)</span>
 <a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a><span class="n">trainer</span><span class="o">.</span><span class="n">save_model</span><span class="p">(</span><span class="s2">"./out/adapter"</span><span class="p">)</span>       <span class="c1"># 只存 LoRA，几 MB</span>
+<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a><span class="n">trainer</span><span class="o">.</span><span class="n">save_model</span><span class="p">(</span><span class="s2">"./out/adapter"</span><span class="p">)</span>       <span class="c1"># 保存 LoRA（以及 modules_to_save 中的新 token 权重）</span>
 </code></pre></div>
 <h3 id="55">5.5 训完合并 + 推理</h3>
-<p>部署时合回基座（合并公式 §4.1）：</p>
+<p>部署时按 §4.1 公式合回基座：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">peft</span><span class="w"> </span><span class="kn">import</span> <span class="n">PeftModel</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">base</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">MODEL_PATH</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">base</span><span class="o">.</span><span class="n">resize_token_embeddings</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tokenizer</span><span class="p">))</span>    <span class="c1"># 基座也要 resize 到扩展后的 V+k</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">base</span><span class="o">.</span><span class="n">resize_token_embeddings</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tokenizer</span><span class="p">))</span>    <span class="c1"># 基座也要 resize 到扩展后的 V+k，随后加载 adapter 中训好的新 token 权重</span>
 <a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">PeftModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="s2">"./out/adapter"</span><span class="p">)</span>
 <a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="n">model</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">merge_and_unload</span><span class="p">()</span>                <span class="c1"># W' = W₀ + (α/r)·BA</span>
 <a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="n">model</span><span class="o">.</span><span class="n">save_pretrained</span><span class="p">(</span><span class="s2">"./out/merged"</span><span class="p">)</span>
 <a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="n">tokenizer</span><span class="o">.</span><span class="n">save_pretrained</span><span class="p">(</span><span class="s2">"./out/merged"</span><span class="p">)</span>
 </code></pre></div>
-<p>合完后是普通 HF 模型，推理 0 额外开销。</p>
+<p>合完即标准 HF 模型，零额外推理开销。</p>
 
 
 
@@ -2675,12 +2600,14 @@ W' = W_0 + \frac{\alpha}{r} BA
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.top", "navigation.expand", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/heading-font.js"></script>
+      
+        <script src="../javascripts/lang-switch.js"></script>
       
         <script src="../javascripts/katex.js"></script>
       
