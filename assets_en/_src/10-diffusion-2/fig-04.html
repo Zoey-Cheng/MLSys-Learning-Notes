@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 680px;
+    height: 150px;
+    background: #FFFFFF;
+    font-family: Georgia, "Times New Roman", serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 680px;
+    height: 150px;
+  }
+  .math-main {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    fill: #0F172A;
+  }
+  .math-it {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 36px;
+    fill: #0F172A;
+  }
+  .math-sub {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 22px;
+    fill: #0F172A;
+  }
+  .annot {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .annot-mono {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14.5px;
+    font-weight: 500;
+    fill: #334155;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg">
+  <rect width="680" height="150" fill="#FFFFFF" />
+
+  <!-- ε = ε_θ( -->
+  <text x="26" y="70" class="math-it">ε</text>
+  <text x="54" y="70" class="math-main">=</text>
+  <text x="86" y="70" class="math-it">ε</text>
+  <text x="103" y="79" class="math-sub">θ</text>
+  <text x="120" y="70" class="math-main">(</text>
+
+  <!-- Argument 1: z_t -->
+  <text x="218" y="70" class="math-it" text-anchor="middle">z<tspan dy="9" class="math-sub">t</tspan></text>
+  <!-- Underbrace 1 -->
+  <path d="M 192 80 C 192 88, 214 84, 218 94 C 222 84, 244 88, 244 80" fill="none" stroke="#0F172A" stroke-width="2.1" stroke-linecap="round" />
+  <text x="218" y="122" class="annot">noisy latent <tspan class="annot-mono">[4, 64, 64]</tspan></text>
+
+  <!-- Comma 1 -->
+  <text x="328" y="70" class="math-main">,</text>
+
+  <!-- Argument 2: t -->
+  <text x="418" y="70" class="math-it" text-anchor="middle">t</text>
+  <!-- Underbrace 2 -->
+  <path d="M 392 80 C 392 88, 414 84, 418 94 C 422 84, 444 88, 444 80" fill="none" stroke="#0F172A" stroke-width="2.1" stroke-linecap="round" />
+  <text x="418" y="122" class="annot">timestep (scalar)</text>
+
+  <!-- Comma 2 -->
+  <text x="502" y="70" class="math-main">,</text>
+
+  <!-- Argument 3: c -->
+  <text x="580" y="70" class="math-it" text-anchor="middle">c</text>
+  <!-- Underbrace 3 -->
+  <path d="M 554 80 C 554 88, 576 84, 580 94 C 584 84, 606 88, 606 80" fill="none" stroke="#0F172A" stroke-width="2.1" stroke-linecap="round" />
+  <text x="580" y="122" class="annot">text <tspan class="annot-mono">[77, 768]</tspan></text>
+
+  <!-- Closing paren -->
+  <text x="646" y="70" class="math-main">)</text>
+</svg>
+</body>
+</html>

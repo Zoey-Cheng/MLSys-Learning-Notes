@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 760px;
+    height: 412px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="412" viewBox="0 0 760 412">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0.5 1.2 L 8.5 5 L 0.5 8.8 z" fill="#334155" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0.5 1.2 L 8.5 5 L 0.5 8.8 z" fill="#059669" />
+    </marker>
+  </defs>
+
+  <rect width="760" height="412" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="380" y="32" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1E293B">Few-Step Sampling: Curved Path Drifts, Straight Line Stays Accurate</text>
+
+  <!-- Vertical Center Divider -->
+  <line x1="358" y1="64" x2="358" y2="378" stroke="#E5E7EB" stroke-width="1.2" />
+
+  <!-- ==================== LEFT PANEL: CURVED PATH ==================== -->
+  <!-- Ideal dashed curve from epsilon (278, 92) to x_0 (36, 300) -->
+  <path d="M 278,92 C 258,218 170,295 36,300" fill="none" stroke="#94A3B8" stroke-width="2.2" stroke-dasharray="6,4.5" />
+  <text x="150" y="216" text-anchor="middle" font-size="12.5" font-style="italic" fill="#94A3B8">Ideal path</text>
+
+  <!-- 3 large Euler tangent steps (starting at (278,92), drifting outside the curve) -->
+  <!-- Step 1: (278, 92) -> (262, 198) -->
+  <line x1="278" y1="92" x2="263" y2="195" stroke="#334155" stroke-width="2.5" marker-end="url(#arr-navy)" />
+  <!-- Step 2: (262, 198) -> (194, 282) -->
+  <line x1="262" y1="198" x2="196" y2="279" stroke="#334155" stroke-width="2.5" marker-end="url(#arr-navy)" />
+  <!-- Step 3: (194, 282) -> (98, 316) -->
+  <line x1="194" y1="282" x2="102" y2="315" stroke="#334155" stroke-width="2.5" marker-end="url(#arr-navy)" />
+
+  <!-- Final landed point (drifted) -->
+  <circle cx="96" cy="317" r="4.5" fill="#334155" />
+
+  <!-- Red dashed drift segment between x_0 (36, 300) and landed point (96, 317) -->
+  <line x1="36" y1="300" x2="96" y2="317" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,3" />
+  <text x="108" y="344" text-anchor="middle" font-size="13" font-weight="700" fill="#DC2626">Drift</text>
+
+  <!-- Start & Target Dots (Left) -->
+  <circle cx="278" cy="92" r="6.5" fill="#D97706" />
+  <text x="291" y="90" font-size="13.5" font-weight="700" fill="#D97706">ε (noise)</text>
+
+  <circle cx="36" cy="300" r="6.5" fill="#2563EB" />
+  <text x="42" y="328" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2563EB">x<tspan dy="2.5" font-size="10">0</tspan><tspan dy="-2.5"> (data)</tspan></text>
+
+  <!-- Annotation beside Step 1 (keep right of divider clean, actually fit neatly left of divider!) -->
+  <text x="275" y="168" font-size="12" font-weight="600" fill="#334155">3 large Euler</text>
+  <text x="275" y="184" font-size="12" font-weight="600" fill="#334155">steps</text>
+  <text x="275" y="200" font-size="10.5" fill="#64748B">(along tangent)</text>
+
+  <!-- Bottom caption (Left) -->
+  <text x="178" y="390" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">Curved path: few steps → drift</text>
+
+  <!-- ==================== RIGHT PANEL: STRAIGHT LINE ==================== -->
+  <!-- Ideal path is identical to the straight line from (672, 92) to (432, 300) -->
+  <!-- 3 equal straight steps:
+       P0 = (672, 92)
+       P1 = (592, 161.3)
+       P2 = (512, 230.7)
+       P3 = (432, 300) -->
+  <line x1="672" y1="92" x2="594" y2="159.5" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-green)" />
+  <line x1="592" y1="161.3" x2="514" y2="228.8" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-green)" />
+  <line x1="512" y1="230.7" x2="437" y2="295.5" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-green)" />
+
+  <!-- Ideal path label -->
+  <text x="536" y="183" text-anchor="middle" font-size="12.5" font-style="italic" fill="#94A3B8">Ideal path</text>
+
+  <!-- Annotation right of line -->
+  <text x="608" y="216" font-size="13" font-weight="600" fill="#047857">Same 3 large steps</text>
+  <text x="608" y="235" font-size="12.5" fill="#047857">Lands right on x<tspan dy="2.5" font-size="9.5">0</tspan></text>
+
+  <!-- Start & Target Dots (Right) -->
+  <circle cx="672" cy="92" r="6.5" fill="#D97706" />
+  <text x="685" y="90" font-size="13.5" font-weight="700" fill="#D97706">ε (noise)</text>
+
+  <circle cx="432" cy="300" r="6.5" fill="#2563EB" />
+  <text x="454" y="325" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2563EB">x<tspan dy="2.5" font-size="10">0</tspan><tspan dy="-2.5"> (data)</tspan></text>
+
+  <!-- Bottom caption (Right) -->
+  <text x="560" y="390" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">Straight line: accurate in few steps</text>
+</svg>
+</body>
+</html>

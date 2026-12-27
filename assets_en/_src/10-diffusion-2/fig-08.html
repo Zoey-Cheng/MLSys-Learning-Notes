@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 625px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 960px;
+    height: 625px;
+  }
+  .main-title {
+    font-size: 18px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .main-sub {
+    font-size: 12px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    text-anchor: middle;
+  }
+  .box-main {
+    font-size: 12px;
+    font-weight: 600;
+    fill: #1E293B;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .box-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .qkv-letter {
+    font-size: 13px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .qkv-src {
+    font-size: 10.5px;
+    font-weight: 500;
+    text-anchor: middle;
+  }
+  .eff-bold {
+    font-size: 10.4px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .eff-sub {
+    font-size: 10px;
+    font-weight: 500;
+    fill: #475569;
+    text-anchor: middle;
+  }
+  .sum-title {
+    font-size: 13px;
+    font-weight: 700;
+    fill: #854D0E;
+    text-anchor: middle;
+  }
+  .sum-head {
+    font-size: 12px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  .sum-body {
+    font-size: 11px;
+    font-weight: 500;
+    fill: #475569;
+    text-anchor: middle;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 625" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#475569" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="625" fill="#FFFFFF" />
+
+  <!-- Header -->
+  <text x="480" y="30" class="main-title">Inside the Transformer Block: Self-Attention + Cross-Attention</text>
+  <text x="480" y="51" class="main-sub">Spatial Transformer in SD U-Net = proj_in → (Self-Attn → Cross-Attn → FFN) × N_layers → proj_out</text>
+
+  <!-- ==================== LEFT CARD: Self-Attention ==================== -->
+  <rect x="34" y="76" width="406" height="418" rx="12" fill="#F0F7FF" stroke="#3B82F6" stroke-width="1.8" />
+  <text x="237" y="106" class="card-title">Self-Attention</text>
+  <text x="237" y="126" class="card-sub" fill="#2563EB">Q / K / V all come from image latent — models global spatial context</text>
+
+  <!-- Image features x -->
+  <rect x="150" y="144" width="174" height="32" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+  <text x="237" y="160" class="box-main">Image features x (H·W, C)</text>
+
+  <!-- 3-way split arrows -->
+  <line x1="237" y1="176" x2="237" y2="217" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 237 196 L 106 196 L 106 217" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 237 196 L 368 196 L 368 217" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- W_Q, W_K, W_V -->
+  <rect x="64" y="221" width="84" height="34" rx="6" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2" />
+  <text x="106" y="233" class="box-main" font-size="11.5">W_Q</text>
+  <text x="106" y="246" class="box-sub" font-size="10">Linear</text>
+
+  <rect x="195" y="221" width="84" height="34" rx="6" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2" />
+  <text x="237" y="233" class="box-main" font-size="11.5">W_K</text>
+  <text x="237" y="246" class="box-sub" font-size="10">Linear</text>
+
+  <rect x="326" y="221" width="84" height="34" rx="6" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2" />
+  <text x="368" y="233" class="box-main" font-size="11.5">W_V</text>
+  <text x="368" y="246" class="box-sub" font-size="10">Linear</text>
+
+  <!-- Down arrows to Q, K, V -->
+  <line x1="106" y1="255" x2="106" y2="273" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <line x1="237" y1="255" x2="237" y2="273" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <line x1="368" y1="255" x2="368" y2="273" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Q, K, V labels -->
+  <text x="106" y="291" class="qkv-letter">Q</text>
+  <text x="106" y="306" class="qkv-src" fill="#2563EB">← image</text>
+
+  <text x="237" y="291" class="qkv-letter">K</text>
+  <text x="237" y="306" class="qkv-src" fill="#2563EB">← image</text>
+
+  <text x="368" y="291" class="qkv-letter">V</text>
+  <text x="368" y="306" class="qkv-src" fill="#2563EB">← image</text>
+
+  <!-- Converging bracket into Attn -->
+  <path d="M 106 314 L 106 330 L 368 330 L 368 314" fill="none" stroke="#475569" stroke-width="1.3" />
+  <line x1="237" y1="314" x2="237" y2="344" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Attn box -->
+  <rect x="128" y="348" width="218" height="38" rx="6" fill="#BFDBFE" stroke="#2563EB" stroke-width="1.3" />
+  <text x="237" y="361" class="box-main" fill="#1E3A8A" font-size="11.8">Attn = softmax(QKᵀ / √d) · V</text>
+  <text x="237" y="376" class="box-sub" fill="#1D4ED8" font-size="10">Image pixels attend to one another</text>
+
+  <line x1="237" y1="386" x2="237" y2="401" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Linear -> + residual -->
+  <rect x="156" y="405" width="162" height="28" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+  <text x="237" y="419" class="box-main" font-size="11.5">Linear → + residual</text>
+
+  <!-- Effect box -->
+  <rect x="48" y="446" width="378" height="36" rx="6" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.1" />
+  <text x="237" y="460" class="eff-bold">Effect: Every pixel position can attend to all pixels</text>
+  <text x="237" y="475" class="eff-sub">Overcomes CNN's local receptive field → captures global structure</text>
+
+  <!-- ==================== RIGHT CARD: Cross-Attention ==================== -->
+  <rect x="520" y="76" width="406" height="418" rx="12" fill="#FAF5FF" stroke="#9333EA" stroke-width="1.8" />
+  <text x="723" y="106" class="card-title">Cross-Attention</text>
+  <text x="723" y="126" class="card-sub" fill="#7E22CE">Q ← image latent, K/V ← text c — injects text semantics</text>
+
+  <!-- Top two boxes: Image features x & Text c -->
+  <rect x="574" y="144" width="124" height="32" rx="6" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="636" y="160" class="box-main">Image features x</text>
+
+  <rect x="748" y="144" width="128" height="32" rx="6" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.3" />
+  <text x="812" y="160" class="box-main" fill="#581C87">Text c (77, 768)</text>
+
+  <!-- Arrows from Image -> W_Q, and Text -> W_K, W_V -->
+  <line x1="636" y1="176" x2="636" y2="217" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 786 176 L 746 196 L 746 217" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 838 176 L 858 196 L 858 217" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- W_Q (blue), W_K (purple), W_V (purple) -->
+  <rect x="594" y="221" width="84" height="34" rx="6" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2" />
+  <text x="636" y="233" class="box-main" font-size="11.5">W_Q</text>
+  <text x="636" y="246" class="box-sub" font-size="10">Linear</text>
+
+  <rect x="704" y="221" width="84" height="34" rx="6" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.2" />
+  <text x="746" y="233" class="box-main" fill="#581C87" font-size="11.5">W_K</text>
+  <text x="746" y="246" class="box-sub" font-size="10">Linear</text>
+
+  <rect x="816" y="221" width="84" height="34" rx="6" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.2" />
+  <text x="858" y="233" class="box-main" fill="#581C87" font-size="11.5">W_V</text>
+  <text x="858" y="246" class="box-sub" font-size="10">Linear</text>
+
+  <!-- Down arrows -->
+  <line x1="636" y1="255" x2="636" y2="273" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <line x1="746" y1="255" x2="746" y2="273" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <line x1="858" y1="255" x2="858" y2="273" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Q, K, V labels -->
+  <text x="636" y="291" class="qkv-letter">Q</text>
+  <text x="636" y="306" class="qkv-src" fill="#2563EB">← image</text>
+
+  <text x="746" y="291" class="qkv-letter" fill="#581C87">K</text>
+  <text x="746" y="306" class="qkv-src" fill="#7E22CE">← text</text>
+
+  <text x="858" y="291" class="qkv-letter" fill="#581C87">V</text>
+  <text x="858" y="306" class="qkv-src" fill="#7E22CE">← text</text>
+
+  <!-- Converging bracket into Attn -->
+  <path d="M 636 314 L 636 330 L 858 330 L 858 314" fill="none" stroke="#475569" stroke-width="1.3" />
+  <line x1="746" y1="314" x2="746" y2="344" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Attn box -->
+  <rect x="637" y="348" width="218" height="38" rx="6" fill="#E9D5FF" stroke="#9333EA" stroke-width="1.3" />
+  <text x="746" y="361" class="box-main" fill="#581C87" font-size="11.8">Attn = softmax(QKᵀ / √d) · V</text>
+  <text x="746" y="376" class="box-sub" fill="#7E22CE" font-size="10">Each image position queries text</text>
+
+  <line x1="746" y1="386" x2="746" y2="401" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Linear -> + residual -->
+  <rect x="665" y="405" width="162" height="28" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+  <text x="746" y="419" class="box-main" font-size="11.5">Linear → + residual</text>
+
+  <!-- Effect box -->
+  <rect x="534" y="446" width="378" height="36" rx="6" fill="#F3E8FF" stroke="#A855F7" stroke-width="1.1" />
+  <text x="723" y="460" class="eff-bold">Effect: Each image position aggregates semantics by text relevance</text>
+  <text x="723" y="475" class="eff-sub">"a cat" → cat region attends most strongly to the "cat" token</text>
+
+  <!-- ==================== BOTTOM SUMMARY CARD ==================== -->
+  <rect x="96" y="514" width="768" height="96" rx="10" fill="#FEFCE8" stroke="#EAB308" stroke-width="1.5" />
+  <text x="480" y="538" class="sum-title">Self-Attention vs. Cross-Attention: The Only Difference Is Where Q / K / V Come From</text>
+
+  <line x1="480" y1="548" x2="480" y2="598" stroke="#D1D5DB" stroke-width="1.2" />
+
+  <text x="288" y="560" class="sum-head" fill="#2563EB">Self-Attention</text>
+  <text x="288" y="578" class="sum-body">Q, K, V all come from image x</text>
+  <text x="288" y="594" class="sum-body">→ pixels attend to each other → global context</text>
+
+  <text x="672" y="560" class="sum-head" fill="#7E22CE">Cross-Attention</text>
+  <text x="672" y="578" class="sum-body">Q comes from image x; K/V come from text c</text>
+  <text x="672" y="594" class="sum-body">→ image queries text → injects semantic condition</text>
+</svg>
+</body>
+</html>

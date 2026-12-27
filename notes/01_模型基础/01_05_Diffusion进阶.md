@@ -4,147 +4,87 @@ title: "05-Diffusion (下): 从 Latent Diffusion 到 DiT / FLUX"
 
 # 05-Diffusion (下): 从 Latent Diffusion 到 DiT / FLUX
 
-> **TL; DR**：给 diffusion 补 backbone → 走两代 real-world 文生图产品：**U-Net 时代**（LDM / SD1.x / SDXL = U-Net + latent + cross-attn + CFG）→ **Transformer 时代**（DiT → MMDiT，SD3 / FLUX 再换训练目标 ε → v）
+> **TL;DR**：补齐 diffusion 的噪声网络 backbone，串起两代文生图产品：**U-Net 时代**（LDM / SD1.x / SDXL = U-Net + latent + cross-attn + CFG）→ **Transformer 时代**（DiT → MMDiT，SD3 / FLUX 再把训练目标从 $\epsilon$ 换成 $v$）。
 
-- **[Quick Ref for 手写 code]**：MiniSD (§2.5) + MiniFLUX (§4.2) ｜ [ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/10_mini_sd_flux.ipynb) ｜ [colab](https://drive.google.com/file/d/1f3LFn-5BRBN_ED6DBPwcMd81wxUtSf-G/view?usp=sharing)
-  - MiniSD = 框架 (BasicDDIM + 三处 diff)，主干 U-Net 只 call 不展开
-  - MiniFLUX = MiniSD 换 v-prediction + 手写 Transformer backbone（DiT / MMDiT block）
-- **[可能会考的面试点]**：text 注入/ DiT & MMDiT（没面过我猜的）
-- 原理地基
-  - Diffusion 框架 DDPM / DDIM：[01_04_Diffusion基础.md](01_04_Diffusion基础.md)
-  - Transformer / LLama：[01_01_Transformer.md](01_01_Transformer.md)
-  - ViT / Llava：[01_03_VLM.md](01_03_VLM.md)
-
-
-
+- **[Quick Ref — 手写 code]**：MiniSD (§2.5) + MiniFLUX (§4.2) ｜ [ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/10_mini_sd_flux.ipynb) ｜ [colab](https://drive.google.com/file/d/1f3LFn-5BRBN_ED6DBPwcMd81wxUtSf-G/view?usp=sharing)
+  - MiniSD = `BasicDDIM` + 三处框架 diff（U-Net 主干只调用不展开）；MiniFLUX = 换 $v$-prediction + 手写 DiT / MMDiT block
+- **[面试重点]**：文本条件注入演化（cross-attn → 拼接）、DiT & MMDiT 结构、Flow Matching 直线路径
+- **前置地基**：DDPM / DDIM（[01_04_Diffusion基础.md](01_04_Diffusion基础.md)）｜ Transformer / LLaMA（[01_01_Transformer.md](01_01_Transformer.md)）｜ ViT / LLaVA（[01_03_VLM.md](01_03_VLM.md)）
 
 ## 前言
 
-Diffusion 的实现分两层。上篇只动了框架层，本篇两层都动：
+Diffusion 的实现分两层。上篇 [01_04_Diffusion基础.md](01_04_Diffusion基础.md) 只做了框架层最小核 **BasicDDIM**，把噪声网络 $\epsilon_\theta$ 当黑盒；本篇两层同步演进，组合成两代产品：
 
-- **框架**（idea 层）：加噪设计、训练目标。上篇 [01_04_Diffusion基础.md](01_04_Diffusion基础.md) 在这层实现了最小核 **BasicDDIM**，本篇往上叠 3 个产品化增量。
-- **噪声网络 $\epsilon_\theta$**（计算层）：框架每步调用的网络，上篇一直当黑盒。本篇补上实现：U-Net（§1）、DiT → MMDiT（§3）。
+- **U-Net 时代（SD1.x / SDXL）**：§1 U-Net backbone + §2 LDM 框架三增量（latent + cross-attn + CFG）
+- **Transformer 时代（SD3 / FLUX）**：§3 DiT → MMDiT backbone + §4 Flow Matching 目标（$\epsilon \to v$）
 
-两层增量按时间线组合成两代产品，这也是本篇的章节安排：
+主干怎么换，网络签名始终是三输入函数 $\epsilon_\theta(z_t, t, c)$：带噪图 $z_t$（U-Net 为空间 tensor，Transformer 经 conv 切 patch 为 token）、时间步标量 $t$、文本条件 $c$（§2.2 起引入）。
 
-- **U-Net 时代**：§1 U-Net + §2 LDM 框架（latent + cross-attn + CFG）→ **SD1.x / SDXL**
-- **Transformer 时代**：§3 DiT → MMDiT + §4 flow matching（ε → v）→ **SD3 / FLUX**
-
-之后是 §5 代际对照表、§6 两篇总结、§7 端到端代码。
-
-**[贯穿全篇的线索]**
-
-backbone 无论怎么换，$\epsilon_\theta$ 都是同一个**三输入函数** $\epsilon_\theta(z_t, t, c)$：
-
-- 图像 $z_t$：$t$ 时刻的带噪图。U-Net 里是空间 Tensor，Transformer 里过 conv 切 patch 变 token
-- 时间步 $t$：标量，当前噪声程度
-- 文本条件 $c$：§2.2 起加入
-
-**符号约定**：$x$ = 像素图；$z$ = VAE latent，$z=\text{VAE.encode}(x)$（§2.1）。下标是时刻：$z_0$ 干净图、$t$ 最大时纯噪声。
-
-
+**符号约定**：$x$ 为像素图；$z = \text{VAE.encode}(x)$ 为 VAE latent（§2.1）；下标为时刻（$z_0$ 干净图，最大 $t$ 纯噪声）。
 
 ## 1. 基础 backbone: U-Net
 
-BasicDDIM 是框架层，把**噪声预测网络 $\epsilon_\theta$** 当黑盒调用。本节补上它的具体实现。
+SD1.x / SDXL 沿用医学图像分割架构 **U-Net**（Ronneberger et al., 2015）作为噪声预测网络 $\epsilon_\theta$。
 
-SD1.x / SDXL 用的是 **U-Net**。它原是医学图像分割架构，由 Ronneberger 等人在 2015 年提出。diffusion 沿用它做噪声预测网络。
-
-本节顺序：原版 U-Net（§1.1）→ SD 怎么改它（§1.2–§1.3）→ 为什么 2023 起被换掉（§1.4）。
-
-> 只想懂 FLUX 一系的话，SD U-Net 的细节（§1.2–§1.3）可以跳过
+> 只关注 FLUX / SD3 一系可跳过 §1.2–§1.3 的 U-Net 细节。
 
 ### 1.1 原始 U-Net
 
-题外话：这是主包本科毕设时候的模型。死去的记忆它袭击我
+原始 U-Net 是纯 CNN 对称 Encoder–Decoder + 同层 skip connection（外形呈 U 形），**无 attention、无归一化层（BN/GN）、无任何条件注入**：
 
-原始 U-Net 是个很简洁的纯 CNN：对称的 Encoder–Decoder，加上同层 skip connection。整体形状像字母 U。
+<img src="../assets/10-diffusion-2/fig-01.png" alt="image-20260705195021031" style="width: 621px; max-width: 100%;" />
 
-<img src="../assets/10-diffusion-2/fig-01.png" alt="image-20260705195021031" style="zoom:40%;" />
+- **每层两步**：两次 `Conv 3×3 + ReLU`（valid padding 每次空间 `-2`：`572→570→568`）；encoder 用 `Max Pool 2×2`（空间 `÷2`），decoder 用 `Up-Conv 2×2`（空间 `×2`）。
+- **Skip connection（copy & crop）**：encoder 第 $i$ 层特征图中心裁剪后沿通道 concat 到 decoder 第 $i$ 层，让高分辨率细节绕过底部直达解码端、与底部全局语义融合。valid padding 下两端尺寸不同（`568×568` vs `392×392`），故需 crop；SD 改 same padding 后直接 concat。
+- **通道规律**：encoder 逐级翻倍（`64→128→256→512→1024`），decoder 逐级减半，空间换语义深度。
 
-**每一层只做两件事**：
-
-1. **两次 Conv 3×3 + ReLU**：提取特征。valid padding 不填充，每次卷积空间缩小 2：`572→570→568`。
-2. **下采样 / 上采样**：encoder 用 Max Pool 2×2，空间 ÷ 2；decoder 用 Up-Conv 2×2，空间 × 2。
-
-<img src="../assets/10-diffusion-2/fig-02.png" alt="image-20260710155447599" style="zoom:50%;" />
-
-**关键设计是 skip connection（copy & crop）**。encoder 第 $i$ 层的特征图拷贝一份，裁剪后沿通道拼接（concat）到 decoder 第 $i$ 层。
-
-高分辨率细节由此直接跳到 decoder 同层，不必经过 U 型底部绕一圈。decoder 在这个基础上，再融合来自底部的全局语义。
-
-为什么要 crop？valid padding 下，encoder 同层特征图比 decoder 的大一圈：`568×568` vs `392×392`。所以要从中心裁剪对齐。SD 改用 same padding 后两边尺寸一致，直接 concat。
-
-**通道变化规律**：encoder 逐级通道翻倍（64→128→256→512→1024），decoder 逐级减半。这是 CNN 的经典设计：空间缩小、通道增大。更多通道用来编码更抽象的语义。
-
-要注意：**原版 U-Net 没有 attention、没有归一化层（BatchNorm / GroupNorm）、也没有任何条件注入**。它完全是朴素的卷积堆叠。后面 diffusion 的改造，都是往这个骨架上加东西。
+<img src="../assets/10-diffusion-2/fig-02.png" alt="image-20260710155447599" style="width: 626px; max-width: 100%;" />
 
 ### 1.2 从原版到 SD 的改造
 
-diffusion 沿用了 U-Net 的骨架（Encoder Decoder + skip），但**每层内部**做了大幅改造。改造后它是一个 **CNN + Transformer 混合体**。改动可以分成两类：「替换现有组件」和「新增模块」。
+SD 保留 U 形 Encoder–Decoder + skip 骨架，只改造每层内部单元：将「两次普通卷积」升级为 **ResNet + Transformer + 双条件注入** 的 CNN/Transformer 混合体。
 
-<img src="../assets/10-diffusion-2/fig-03.png" alt="image-20260705190818147" style="zoom:40%;" />
-
-骨架（U 形 encoder-decoder + skip）完全不变。改的全是每层内部的处理单元：从"两次普通卷积"变成"ResNet + Transformer + 双条件注入"。
+<img src="../assets/10-diffusion-2/fig-03.png" alt="image-20260705190818147" style="width: 920px; max-width: 100%;" />
 
 ### 1.3 SD U-Net 详细结构
 
-> 还是有点复杂的，花活儿太多感觉容易被时代淘汰，不建议扣细节，直接去看 Transformer backbone 也可以
+网络保持三输入一输出签名，三路信号分流注入，使每层同时整合去噪幅度（$t$）与生成语义（$c$）：
 
-先明确整个网络的**函数签名**。SD U-Net 是一个三输入、一输出的函数：
+<img src="../assets/10-diffusion-2/fig-04.png" alt="image-20260706153008434" style="width: 318px; max-width: 100%;" />
 
-<img src="../assets/10-diffusion-2/fig-04.png" alt="image-20260706153008434" style="zoom:50%;" />
+- **主数据流 $z_t$**：图像特征贯穿全网
+- **时间 $t$**：注入每个 **ResNet Block**
+- **文本 $c$**：注入每个 **Transformer Block**
 
-三路输入的注入位置各不相同：
-
-- **主数据流 $z_t$**：图像特征，贯穿全网
-- **时间 $t$**：噪声程度，注入每个 **ResNet Block**
-- **文本 $c$**：文字 prompt，注入每个 **Transformer Block**
-
-<img src="../assets/10-diffusion-2/fig-05.png" alt="image-20260706235704241" style="zoom:50%;" />
-
-效果：每一层的输出都同时整合两路信息。时间步给出"该去多大噪声"，文本给出"该生成什么内容"。下面分别看两种 block 怎么接收各自的条件。
+<img src="../assets/10-diffusion-2/fig-05.png" alt="image-20260706235704241" style="width: 742px; max-width: 100%;" />
 
 **[① ResNet Block：注入时间步 $t$]**
 
-<img src="../assets/10-diffusion-2/fig-06.png" alt="sd_resnet_block_shared_vs_perblock" style="zoom:15%;" />
+<img src="../assets/10-diffusion-2/fig-06.png" alt="sd_resnet_block_shared_vs_perblock" style="width: 713px; max-width: 100%;" />
 
-注入链路分四步，对应图中左侧旁路。$t$ 从输入起就是一个标量，即噪声程度；batch 维上 shape 是 `[B]`。处理方式：
+标量 $t$（shape `[B]`）经四步注入第一次卷积的输出 `[C, H, W]`：
 
-- **映射到通道数 `[C]`**：对每个 $t$ 做三步
+1. **Sinusoidal 位置编码**：标量 $t \to$ `[320]`
+2. **全网共享 MLP**：`Linear → SiLU → Linear` $\to$ `[1280]`（维度借鉴主干 channel 数，非硬约束）
+3. **逐 block 独立 Linear**：`[1280] → [C]`，对齐本层通道数
+4. **Broadcast 相加**：reshape 成 `[C, 1, 1]` 加到 `[C, H, W]`
 
-  - **位置编码**：标量 $t$ 做 **sinusoidal encoding** → `[320]` 向量
-
-  - **共享 MLP**：过一个全网共享的 MLP（Linear → SiLU → Linear）→ `[1280]`
-
-    > 这两步的维度其实是借鉴了 SD U-Net 主干的 channel 数，但实际没有硬性约束
-
-  - **逐 block 投影**：把 `[1280]` 投到自己的通道数 `[C]`，即对上各 block 的 "hidden"
-
-- **broadcast 加**：reshape 成 `[C, 1, 1]`，加到第一次卷积的输出 `[C, H, W]` 上
-
-逐通道看，第 $i$ 个通道的整张 H×W 特征图加的是同一个标量。噪声程度是全局量，所以刻意不带空间信息。
-
-为什么需要 time embedding？同一套参数要在 $t$ 大时输出粗略轮廓，去大噪声；在 $t$ 小时输出精细纹理，去小噪声。time embedding 告诉网络"现在走到第几步了"，让它自适应调整去噪粒度。
-
-注意共享 / 独立的分工。sinusoidal PE + MLP 全网只有一份，把 $t$ 编码成通用表示。每个 block 的投影 Linear 则是独立的，每层按需从中提取自己要的信息。
+噪声程度是全局量，同通道内所有空间位置加同一标量。共享 PE + MLP 提取通用时间表示，各 block 独立投影按层适配去噪粒度（大 $t$ 出粗轮廓，小 $t$ 修细纹理）。
 
 **[② Transformer Block（Spatial Transformer）：Self-Attention + Cross-Attention]**
 
-Transformer Block 在 SD 源码中叫 **Spatial Transformer**。"Spatial" 指它的输入是 2D 空间特征图。处理流程是"flatten 展平 → attention → 折回"三段式：
+面向 2D 特征图走「flatten → attention → 折回」三段式，思路同 §3.1 DiT patchify。先把 `[C, H, W]` flatten 为 `[H·W, C]`（如 `32×32 → 1024` tokens），attention 后再折回 `[C, H, W]` 接回 CNN。
 
-<img src="../assets/10-diffusion-2/fig-07.png" alt="image-20260706235949658" style="zoom:40%;" />
+<img src="../assets/10-diffusion-2/fig-07.png" alt="image-20260706235949658" style="width: 655px; max-width: 100%;" />
 
-关键是首尾两次 **reshape**（图中黄色高亮）。attention 只认序列、不认 2D 网格，所以先把 `[C, H, W]` flatten 成 `[H·W, C]`。每个空间位置变成一个 token：`32×32` 的特征图 → 1024 个 token。attention 做完再折回 `[C, H, W]`，接回 CNN 主干。DiT 的 patchify（§3.1）是同一思路。
+内部两层 attention 仅 **Q/K/V 来源**不同：
 
-**中间的 attention 层**和普通 attention 只有一个区别：**Q/K/V 的来源**。
+- **Self-Attention**：Q/K/V 全来自图像 token
+- **Cross-Attention**：Q 来自图像 token，**K/V 来自 CLIP 文本条件 $c$**（`[77, 768]`）
 
-<img src="../assets/10-diffusion-2/fig-08.png" alt="image-20260705191835739" style="zoom:40%;" />
+<img src="../assets/10-diffusion-2/fig-08.png" alt="image-20260705191835739" style="width: 725px; max-width: 100%;" />
 
-- **普通 Self-Attention**：Q、K、V 全来自图像 token
-- **此处 Cross-Attention**：Q 来自图像 token，**K/V 来自文本条件 $c$**。$c$ 是 CLIP text encoder 的输出，`[77, 768]`
-
-**[SD 1.5 各层具体配置]**：
+**[SD 1.5 各层配置]**
 
 | 层级    | 空间分辨率 | 通道数 | Down Block         | Up Block           | 有 Transformer？            |
 | ------- | ---------- | ------ | ------------------ | ------------------ | --------------------------- |
@@ -154,138 +94,93 @@ Transformer Block 在 SD 源码中叫 **Spatial Transformer**。"Spatial" 指它
 | Level 4 | 8×8        | 1280   | ResNet×2           | ResNet×3           | ✗                           |
 | Mid     | 8×8        | 1280   | —                  | —                  | ✓ (ResNet + Trans + ResNet) |
 
-两个细节：
-
-- **Up Block 比 Down Block 多一个 ResNet**（3 vs 2）：skip connection concat 后通道翻倍，需要多一层来融合
-- **Level 4 没有 Transformer Block**：在最低分辨率（`8×8`）不接文本 cross-attention
+- **Up 比 Down 多 1 个 ResNet（3 vs 2）**：用于融合 skip concat 后翻倍的通道。
+- **Level 4 无 Transformer**：最低分辨率 `8×8` 不接文本 cross-attention。
 
 ### 1.4 短板
 
-SD1.x / SDXL 用得住，但 U-Net 有三个短板，2023 起被换掉：
+2023 年起 U-Net 被标准 Transformer（DiT，§3.1）替换，原因有三：
 
-- **CNN 归纳偏置在 latent 上收益小**：局部性 / 平移等变这些先验是为像素设计的，latent 已是压缩过的特征。
-- **结构不规则**：每层几个 ResNet、几个 Transformer、哪层有没有 cross-attn，全是启发式调参。没有 Transformer 那种干净的 scaling law：加 $N$ 层就是加 $N$ 层。
-- **扩展性差**：要更高分辨率、更多参数量时，U-Net 的多分辨率金字塔结构让放大变得复杂。SDXL 做到 ~2.6B 已经很勉强，不如 Transformer 堆 block 直接。
-
-DiT (2023) 就是这个替换（§3.1）：整个 U-Net 换成标准 Transformer。
-
-
+- **CNN 先验在 latent 上收益小**：局部性与平移等变针对像素设计，而 latent 已是压缩特征。
+- **结构不规则**：各层 ResNet/Transformer 数量与 cross-attn 分布全靠启发式，缺少 Transformer 式的统一 scaling law。
+- **难扩展**：多分辨率金字塔放大成本高（SDXL ~2.6B 已达实用上限），不如 Transformer 直接堆 block。
 
 ## 2. Latent Diffusion / Stable Diffusion
 
-> Latent / Stable Diffusion 是使用 U-Net 作为 backbone 的代表模型线
+> U-Net 时代代表产品线；Latent Diffusion（Rombach et al., 2021.12）开源版即 **Stable Diffusion**。
 
-**直接在 512×512×3 的像素空间做 diffusion，成本过高**。U-Net 每一步要处理几十万维的张量，T 步下来，训练和推理成本都难以接受。
+直接在 `512×512×3` 像素空间跑 $T$ 步 diffusion 算力过高。基于 [01_04](01_04_Diffusion基础.md) `BasicDDIM` + U-Net，产品化只需补齐三处增量：
 
-从 BasicDDIM + U-Net 到产品级文生图，还缺三样东西，对应 §2.1–§2.3 三个增量：
-
-| 缺什么     | 增量                 | 一句话                             |
-| ---------- | -------------------- | ---------------------------------- |
-| **算力** | §2.1 搬进 VAE latent | 数据维度降到 ~1/48，消费级显卡可跑 |
-| **文本输入** | §2.2 文本条件        | CLIP 编码文本 → cross-attn 注入    |
-| **服从度** | §2.3 CFG             | 条件/无条件差分外推，放大服从度    |
-
-Latent Diffusion（Rombach et al., 2021.12）开源后即 **Stable Diffusion**。它的第一个增量是一条通用的省算力思路：真正有用的信号是低维的，就**到低维空间里做运算**。
+| 缺什么   | 增量                 | 核心作用                           |
+| -------- | -------------------- | ---------------------------------- |
+| **算力** | §2.1 搬进 VAE latent | 维度降至 ~1/48，消费级显卡可跑     |
+| **文本** | §2.2 文本条件        | CLIP 编码文本 → cross-attn 注入    |
+| **服从度** | §2.3 CFG           | 条件/无条件差分外推，放大文本服从度 |
 
 ### 2.1 搬进 VAE latent 空间
 
-上篇 §2.3 的 VAE 在这里再次用上。但不用它一步生成，只用 encoder/decoder 做「像素 ↔ 低维特征」的压缩和还原。生成交给 diffusion。
+复用上篇 §2.3 的 VAE，但**只用编解码器做像素 ↔ 低维特征压缩，生成交给 diffusion**：
 
-<img src="../assets/10-diffusion-2/fig-09.png" alt="image-20260711114650024" style="zoom:40%;" />
+<img src="../assets/10-diffusion-2/fig-09.png" alt="image-20260711114650024" style="width: 703px; max-width: 100%;" />
 
-- **diffusion 过程整个搬到 latent 上**：图像语义远比像素维度低，所以从 `512×512×3` 的像素搬到 `64×64×4` 的 VAE latent。本质是特征降维，数据维度降到约 1/48，计算量大幅下降。
-- **职责分离**：VAE 负责像素细节的压缩和还原，预训练后冻结。diffusion 只在 latent 层面建模分布，高频纹理交给 VAE decoder。
-- **这个 VAE 不是上篇的 vanilla VAE**：loss 有额外改造，让重建更清晰、保住高频纹理。encoder 是卷积网络：ResNet block + stride-2 Conv 下采样 ×3，瓶颈处带 attention。其余结构细节本篇略过。
+- **维度降至 ~1/48**：从 `512×512×3` 像素搬到 `64×64×4` latent，算力大降，直接让 SD 可在消费级显卡运行。
+- **职责分离**：VAE 预训练后冻结，负责高频像素细节重建；diffusion 只在 latent 空间建模分布。
+- **改进版 VAE**：loss 额外强化重建清晰度（保高频纹理）；encoder 为 `ResNet + 3× stride-2 Conv + bottleneck attention`。
 
-这是 SD 能在消费级显卡上跑文生图的直接原因。
-
-> 同一条「到低维空间里做运算」的思路，LDM 是空间版，LoRA 是权重版。权重更新的有效秩很低，所以 LoRA 用低秩子空间 $A\cdot B$ 替代全秩 $\Delta W$。实现上用的是简单 `nn.Linear`。
+> 同一「低维空间计算」思路：LDM 压缩空间维，LoRA 用低秩 `nn.Linear` 乘积 $A\cdot B$ 压缩权重更新维。
 
 ### 2.2 文本条件：cross-attention
 
-到这里还是无条件生成。让文本控制生成分两步：(1) 文本怎么变成向量 $c$；(2) $c$ 怎么进网络。思路和 VLM 篇很像。
+**[两步接线]**
 
-**[主线：两步接线]**
+- **文本 → $c$**：prompt 过 **CLIP text encoder** 得 `[T, 768]` 向量序列。因 CLIP 经图文对比预训练（[01_03](01_03_VLM.md) §1.3），文本嵌入天然对齐视觉语义，diffusion 无需从头学图文映射（SD1.x 用 CLIP ViT-L/14，SD2.x 换 OpenCLIP，SDXL 拼双编码器）。
+- **$c$ → 网络**：按 §1.3 ② 经 U-Net cross-attention 注入（Q 来自图像 latent，K/V 来自 $c$）。签名变为 $\epsilon_\theta(z_t, t, c)$，训练与采样循环不变。
 
-- **第一步，文本 → $c$**：prompt 过 **CLIP text encoder**，得到 token × 768 维的向量序列 $c$
+**[为什么是 cross-attention]**
 
-  为什么用 CLIP 的 text encoder？CLIP 是图文对比学习预训练的，**文本嵌入天生和视觉语义对齐**。"cat" 的嵌入已经带着"猫长什么样"的信息，diffusion 不用从头学文字到视觉概念的映射。
+Cross-attention 即 2017 原版 Transformer 的 encoder–decoder 注意力（decoder-only LLM 无此层）。同是图文融合，VLM 主流与 SD 路径不同：
 
-  SD1.x 用的是 CLIP ViT-L/14。SD2.x 换成 OpenCLIP，SDXL 用双 text encoder 拼接，思路不变。
+|          | VLM 主流（[01_03](01_03_VLM.md) LLaVA 范式 C） | SD (LDM)                              |
+| -------- | ---------------------------------------------- | ------------------------------------- |
+| 主干     | Decoder-only LLM（token 序列）                 | SD U-Net（2D spatial latent，图像即主干） |
+| 图文交互 | Vision → MLP → **拼接进文本序列**做 self-attn  | U-Net 内插 **cross-attention 层**     |
+| 选型原因 | 序列拼接信息无损、训练稳、数据省               | 空间 tensor 无自然拼接位，只能 cross-attn |
 
-- **第二步，$c$ → 网络**：接线在 §1.3 ② 已经讲过，这里不重复展开。U-Net 每个 Transformer Block 里有 cross-attention 层，Q 来自图像 latent、K/V 来自 $c$。图像每个位置按相关性汇聚文本语义。
+VLM 早期（Flamingo、Qwen-VL v1，见 [01_03_VLM.md](01_03_VLM.md) §1.4 范式 A）也曾尝试 cross-attn 但最终淘汰。**SD1.x / SDXL 沿用 cross-attn 仅受限于 U-Net 无法做序列拼接**；到 §3 主干换成 Transformer 后，序列拼接重新可行。
 
-于是噪声预测网络从 $\epsilon_\theta(x_t,t)$ 变成 $\epsilon_\theta(x_t,t,c)$：**多一个输入，训练/采样逻辑不变**。
+### 2.3 CFG（Classifier-Free Guidance）
 
-**[副线：为什么是 cross-attention——idea来源]**
-
-> **Cross-attention 的本质**：就是 2017 原始 Transformer 里 encoder-decoder 之间的那一层。Q 来自一个序列，即生成端；K/V 来自另一个序列，即条件端。Decoder-only LLM（LLaMA / GPT）不带 encoder，也就没有这一层。
-
-同样是图文一起处理，VLM 主流和 SD 的架构选择不一样：
-
-|              | VLM 主流（LLaVA 范式）                                | SD (LDM)                                      |
-| ------------ | ----------------------------------------------------- | --------------------------------------------- |
-| 主干         | LLM（decoder-only，处理 token 序列）                  | SD U-Net（处理 spatial latent）               |
-| 图像怎么进   | Vision encoder → MLP 投影 → **拼接进文本 token 序列** | 图像本身是 diffusion 的主体，不"进入"外部网络 |
-| 图文交互     | LLM 内部 self-attention（图文混在初始序列里）         | U-Net 里显式插 **cross-attention 层**         |
-| 为什么这么选 | LLM 处理 token 序列，拼接最直接                       | U-Net 处理 spatial tensor，**没有自然拼接位** |
-
-VLM 早期也试过 cross-attention 注入，例如 Flamingo、Qwen-VL v1（见 [01_03_VLM.md](01_03_VLM.md) §1.5 "范式 A"）。但主流最终收敛到 MLP + 拼接，即 LLaVA 范式。原因是信息无损、训练稳定、数据高效。
-
-SD1.x / SDXL 一直用 cross-attention：U-Net 里"拼接进 token 序列"这条路走不通，必须显式引入 cross-attn。
-
-> **⚠️ 这个论证只对 U-Net 成立**：§3 主干换成 Transformer 后，"拼接进 token 序列"重新可行。
-
-### 2.3 CFG（classifier-free guidance）
-
-只把 $c$ 加进去，模型对文本的服从度往往不够。CFG（Ho & Salimans, 2021）手动放大服从度，几乎所有条件 diffusion 都用它。
-
-网络每步做两次预测：有文本的 $\epsilon(c) $，没文本的 $\epsilon(\varnothing) $。两者的差
+单靠注入 $c$ 对 prompt 的服从度偏弱。CFG（Ho & Salimans, 2021）每步做有条件 $\epsilon(c)$ 与无条件 $\epsilon(\varnothing)$ 两次预测，取差分（文本修正方向）并放大 $w$ 倍外推：
 
 $$
 d = \epsilon_\theta(x_t,t,c) - \epsilon_\theta(x_t,t,\varnothing)
 $$
 
-就是**文本对预测的全部影响**，相当于一个"朝文本方向"的修正向量。CFG 把这个修正向量放大 $w$ 倍，再加回无条件预测：
-
 $$
 \tilde\epsilon = \epsilon_\theta(x_t,t,\varnothing) + w\cdot d
 $$
 
-$w=1$ 时还原成普通条件预测 $\epsilon(c) $。$w>1$ 时沿文本方向**过量外推**，服从度随之增加。$w$ 就是 SD 里的 guidance scale，默认 7.5 左右。取值越大越贴 prompt，太大会过饱和、丢多样性。
+$w=1$ 退回普通条件预测；$w>1$ 沿文本方向过量外推（SD 默认 `w ≈ 7.5`，过高会过饱和、降多样性）。
 
-**具体做法**：
-
-- **训练时**：以约 10% 概率把条件 $c $ 换成空条件 $\varnothing $。同一个网络两种模式一起训，这样它才会算 $\epsilon(\varnothing) $
-- **采样时**：每步跑两次前向（有条件 + 无条件），按上式外推
-- **代价**：每步两次前向，推理成本 ×2
-
-**negative prompt 就是同一条公式**。把无条件分支的 $\varnothing$ 换成负面提示词 $c_{\text{neg}}$，例如 "blurry, low quality, extra fingers"。修正向量 $d $ 的方向，从"朝向 $c$"变成"远离 $c_{\text{neg}}$、朝向 $c$"。数学上没有新东西。
+- **训练**：约 10% 概率把 $c$ 置空为 $\varnothing$，同一网络同时学会两种模式。
+- **采样与代价**：每步跑两次前向，**推理开销 ×2**。
+- **Negative prompt**：同一公式，将 $\varnothing$ 换成负面词 $c_{\text{neg}}$（如 `"blurry, low quality, extra fingers"`），$d$ 即指向「远离 $c_{\text{neg}}$、朝向 $c$」。
 
 ### 2.4 整体结构
 
-§1 的 U-Net，加上 §2.1~§2.3 的 latent + 文本 + CFG，就是 SD1.x 的全貌：
+整合 §1 U-Net 与 §2.1–§2.3 三增量即 SD1.x 全貌，**只有 U-Net 从零训练**：
 
-<img src="../assets/10-diffusion-2/fig-10.png" alt="image-20260707150103221" style="zoom:45%;" />
+<img src="../assets/10-diffusion-2/fig-10.png" alt="image-20260707150103221" style="width: 878px; max-width: 100%;" />
 
-三个模块的分工和训练状态如下，**只有 U-Net 是从零训的**：
-
-| 模块              | 参数量 | 职责                                             | 训练状态     |
-| ----------------- | ------ | ------------------------------------------------ | ------------ |
-| CLIP Text Encoder | ≈123M  | 文本 → 语义向量 $c$（§2.2）                      | 预训练冻结   |
-| U-Net             | ≈860M  | latent 空间迭代去噪，使用 $t$ + $c$ 双条件（§1） | **从零训练** |
-| VAE               | ≈84M   | 像素 ↔ latent 压缩（§2.1）；推理只用 decoder     | 预训练冻结   |
-
-SD3 / FLUX 后来把 U-Net 换成 MMDiT，backbone 侧的变化见 §3。训练目标也换了，见 §4。所有代际的差异汇总见 §5。
+| 模块              | 参数量 | 职责                                     | 训练状态     |
+| ----------------- | ------ | ---------------------------------------- | ------------ |
+| CLIP Text Encoder | ≈123M  | 文本 → 语义向量 $c$（§2.2）              | 预训练冻结   |
+| U-Net             | ≈860M  | latent 空间双条件（$t, c$）去噪（§1）    | **从零训练** |
+| VAE               | ≈84M   | 像素 ↔ latent（§2.1）；推理仅用 decoder  | 预训练冻结   |
 
 ### 2.5 简化代码：MiniSD
 
-和上篇 §7 BasicDDIM 的关系：
-
-- **框架层**：BasicDDIM 加了 3 处 diff，对应 §2.1–§2.3 的 VAE latent、文本条件 c、CFG
-- **噪声网络 $\epsilon_\theta$ 内部**：即 SD U-Net，**只 call 不展开**
-
-代码注释约定（本篇通用）：`# ←` 开头 = 相对 baseline 的**新增行**，此处基线为上篇 BasicDDIM。普通注释 = 照搬部分的说明。
+相比上篇 §7 `BasicDDIM`：框架层叠 3 处 diff（§2.1–§2.3），噪声网络 $\epsilon_\theta$（SD U-Net）只调不展开。全篇代码约定 `# ←` 为相对基线的新增行：
 
 ```python
 # ---- 训练 step (vs 上篇 §4.1) ----
@@ -310,8 +205,9 @@ def sample_sd(model, vae, text_enc, prompt, shape, w=7.5):
     c = text_enc(prompt)                         # ← 条件: 文本 → 条件向量
     z = torch.randn(shape)                       # 同上篇，只是起点在 latent 空间
     for t in reversed(range(T)):
-        eps_c  = model(z, t, c)                  # ← 条件: 条件预测（多接 c）
-        eps_un = model(z, t, null_c)             # ← CFG: 无条件预测（多一次前向）
+        t_batch = torch.full((shape[0],), t, dtype=torch.long)
+        eps_c  = model(z, t_batch, c)            # ← 条件: 条件预测（多接 c）
+        eps_un = model(z, t_batch, null_c)       # ← CFG: 无条件预测（多一次前向）
         eps    = eps_un + w * (eps_c - eps_un)   # ← CFG: 外推（§2.3 公式）
         # 之后 mean / 方差项和上篇 §4.2 完全一样
         mean = (z - (1 - alphas[t]) / (1 - abar[t]).sqrt() * eps) / alphas[t].sqrt()
@@ -319,74 +215,55 @@ def sample_sd(model, vae, text_enc, prompt, shape, w=7.5):
     return vae.decode(z)                          # ← latent: latent → 像素
 ```
 
-相对 BasicDDIM 三处改动（按代价 / 收益顺序）：
+相对 `BasicDDIM` 三处改动：
 
-- **搬进 latent**：`z0 = vae.encode(x0)`；数据流从 `(B, 3, 512, 512)` 变成 `(B, 4, 64, 64)`。省算力，不改公式。
-- **注入文本**：$\epsilon_\theta(z_t, t, c)$。$\epsilon_\theta$ 内部 U-Net 每个 block 插入 cross-attention 层，Q 来自图像 latent、K/V 来自 c。文本编码沿用 CLIP（[01_03_VLM.md](01_03_VLM.md)）。
-- **CFG**：训练加条件 dropout，采样每步跑两次前向、按 $w$ 外推。**推理成本 ×2**，三处里最贵，但换来对文本的服从度。
+- **搬进 latent**：`(B, 3, 512, 512) → (B, 4, 64, 64)`，省算力、公式不变。
+- **注入文本**：$\epsilon_\theta(z_t, t, c)$，U-Net 每块插 CLIP cross-attn（[01_03](01_03_VLM.md)）。
+- **CFG**：训练 10% drop + 采样双前向外推，**推理开销 ×2** 换取服从度。
 
-$\epsilon_\theta$ 内部用 U-Net 还是 Transformer，和上篇 §4.1 / §5.2 的训练采样逻辑解耦。§3 换成 Transformer，就是替换这一个 `model`。端到端可跑的 toy 版见 §7 ipynb。
-
-
+训练/采样循环与 `model` 内部解耦，§3 换 Transformer 仅需替换 `model`。
 
 ## 3. 进阶 backbone: Transformer 系列
 
-> 还是 Transformer 结构更具有简化的数学之美！
+针对 §1.4 的 U-Net 短板，2023 起 backbone 分两步迁至 Transformer：
 
-§2 走完了 U-Net 时代。因为 §1.4 的三个短板，2023 起 backbone 换成 Transformer，分两步：
-
-- **§3.1 DiT**：U-Net 换成标准 Transformer，加 conv patchify，用 adaLN-Zero 注入条件
-- **§3.2 MMDiT**：文本注入也换掉，cross-attn 改成"文本图像拼一条序列做联合 self-attn"。架构由此和 VLM 主流合流
-
-SD3 / FLUX 这一代在 backbone 之外还换了训练目标，那是 §4。
+- **§3.1 DiT**：U-Net → 标准 Transformer（conv patchify + adaLN-Zero）
+- **§3.2 MMDiT**：文本 cross-attn → 序列拼接 + 联合 self-attn（与 VLM 主流合流）
 
 ### 3.1 DiT
 
-DiT 由 Peebles & Xie 在 2023 年提出，把噪声网络 $\epsilon_\theta$ 整个换成标准 Transformer。生成模型的工程栈从此和 LLM 对齐。[01_01_Transformer.md](01_01_Transformer.md) 里的 Transformer、[01_03_VLM.md](01_03_VLM.md) 里的 ViT，几乎可以直接复用。
+DiT（Peebles & Xie, 2023）把 $\epsilon_\theta$ 整体换成标准 Transformer。生成工程栈由此与 LLM / ViT 对齐，可直接复用 [01_01_Transformer.md](01_01_Transformer.md) 与 [01_03_VLM.md](01_03_VLM.md)。
 
-先看整体。DiT 跑在 §2 的 latent 上，相当于 LDM + Transformer。**函数签名不变，还是三输入 $\epsilon_\theta(z_t, t, c)$**，内部从 U 形变成一条流水线。
+DiT 仍跑在 §2 latent 上，三输入签名 $\epsilon_\theta(z_t, t, c)$ 不变，仅**原论文针对 ImageNet 1000 类生成**（$c$ 为类别标签、无 text encoder；文生图见 §3.2）：
 
-**但注意 $c$ 的内容变了**。DiT 原论文不是文生图，是 ImageNet **类别**生成。$c$ 从 §2 的文本 prompt 换成类别标签，1000 类选一；整个模型没有 text encoder。文生图怎么搬回 DiT 上，是 §3.2 的事。
+- **$z_t$**：VAE latent（如 `32×32×4`）经 conv patchify + 2D sin-cos PE 变 token（同 ViT；注意 VAE 只做压缩，不做 token 化也不带 PE）。
+- **$t$ 与 $c$**：$t$ 沿用 §1.3 sinusoidal + MLP，$c$ 查类别 embedding 得单向量，两者相加合成条件向量走 adaLN-Zero。
 
-三路输入的处理，只有注入方式是新的：
+<img src="../assets/10-diffusion-2/fig-11.png" alt="image-20260707161929279" style="width: 750px; max-width: 100%;" />
 
-- **主数据流 $z_t$**：图像特征。VAE latent 过 conv 切 patch 变 token，patchify 同 ViT，只是对象从像素换成 latent
-- **时间 $t$**：噪声程度。先沿用 §1.3 前两步（sinusoidal + MLP）变成向量
-- **条件 $c$**：类别标签。查 embedding 表得到**单个向量**，和 $t$ 向量相加合成一个条件向量，走 adaLN-Zero 注入
+对照 LLaMA / ViT / DiT（均将输入转为 `[B, T, d]` 过 $N$ 层 Transformer block）：
 
-<img src="../assets/10-diffusion-2/fig-11.png" alt="image-20260707161929279" style="zoom:40%;" />
+| 阶段 | LLaMA（[01_01](01_01_Transformer.md)） | ViT（[01_03](01_03_VLM.md)） | DiT |
+| --- | --- | --- | --- |
+| **入口** | tokenizer → id 查 embedding | 像素图 conv patchify | **VAE latent** conv patchify + 2D sin-cos PE |
+| **主干** | $N$ 层 causal block | $N$ 层双向 block | $N$ 层双向 block + **adaLN-Zero** |
+| **出口** | LM head 逐位出 logits | 取 `[CLS]` 过分类头 | Final Layer 逐 patch 投回 latent（$\hat\epsilon$ / $\hat v$） |
 
-对着图从左到右过一遍：
-
-- **编码入口**：三者都要先把原始输入变成 token 序列 `[B, T, d]`，起点不同
-  - **LLaMA**：文本过 tokenizer 词表得到离散 id，再查 embedding 表变成 d 维向量
-  - **ViT**：像素图直接过 conv patchify 切不重叠 patch，conv 一步兼做「切词 + embedding」
-  - **DiT**：入口和 ViT 完全一样，conv 切 patch + 投影 + 2D sin-cos 位置编码。区别只在输入：不是像素，是 §2.1 已压好的 VAE latent（如 `32×32×4`）
-  - **注意**：VAE 只负责压缩。输出仍是 2D 特征图，不做 token 化、不带位置编码
-- **主干**：N 个 Transformer block（self-attention + FFN）。空间关系靠位置编码 + attention
-- **出口**：
-  - **ViT 做分类**：取 BERT 沿用来的 [CLS] 分类位，过分类头
-  - **DiT 做逐 patch 预测**：Final Layer 把 hidden dim 投影回 latent 形状，输出还是 ε̂ 或 §4 的 v̂
-  - **LLaMA**：LM head 逐位置出 next-token logits
-
-> 所以唯一真正新的东西，是噪声等级 $t$ 和条件 $c$ 怎么注入，即 adaLN-Zero
+<img src="../assets/10-diffusion-2/fig-12.png" alt="image-20260707162035606" style="width: 832px; max-width: 100%;" />
 
 **[adaLN-Zero]**
 
-- **U-Net 时代**：$t$ 靠编码 + MLP 后 broadcast 加法，$c$ 靠 cross-attn（§1.3）
-- **DiT**：两者合成一个向量，用 **adaLN-Zero**（自适应 LayerNorm，零初始化）从旁路注入每个 block
+U-Net 时代 $t$ 走 broadcast 加法、$c$ 走 cross-attn；DiT 将合成条件向量通过 **adaLN-Zero**（自适应 LayerNorm + 零初始化）注入每个 block：
 
-把 DiT block 和已熟的 ViT block 摆在一起对比：
+1. 从条件向量 $c$ 回归 6 组调制参数（`shift / scale / gate` × 2）。
+2. 无仿射 LayerNorm 输出经 `shift / scale` 做仿射调制。
+3. Attention / FFN 输出乘 `gate` 后残差相加。
 
-<img src="../assets/10-diffusion-2/fig-12.png" alt="image-20260707162035606" style="zoom:40%;" />
+**Zero** 指将 adaLN 末层零初始化，训练起步 `gate = 0`（每层退化为恒等映射），稳定深网络优化。
 
-机制分三步。① adaLN 从 $c$ 回归出 shift / scale / gate。② LayerNorm 去掉自带仿射后，用 shift / scale 做仿射调制。③ attention / FFN 的输出乘 gate，再残差相加。
+<img src="../assets/10-diffusion-2/fig-13.png" alt="image-20260711133032048" style="width: 334px; max-width: 100%;" />
 
-Zero 指 gate 零初始化。训练起点每个 block 都是恒等映射，深网络训练更稳。
-
-<img src="../assets/10-diffusion-2/fig-13.png" alt="image-20260711133032048" style="zoom:40%;" />
-
-下面是一个 DiT block 的代码，条件 $c$ 已经合成好。代码和机制三步逐行对应。`# ←` 标出相对 ViT block 的改动，其余行就是标准 Transformer block：
+相对 ViT block 的逐行改动（`# ←` 标出）：
 
 ```python
 def modulate(x, shift, scale):                       # ← 新增: adaLN 的仿射调制，LN 之后做
@@ -412,118 +289,77 @@ class DiTBlock(nn.Module):
 
 ### 3.2 MMDiT
 
-本节只讲一件事：**文本 prompt $c$ 怎么进 Transformer backbone**。§3.1 DiT 的 $c$ 还是类别标签。
+如何把文本 prompt 接入 DiT 经历两代方案：
 
-分两代：过渡期的 PixArt 沿用 cross-attn；MMDiT（SD3 / FLUX）换成拼接。
+**[过渡期：PixArt-α（2023.10）]**
 
-**[过渡期：文本先加回 cross-attn（PixArt 一代）]**
+adaLN 只接单个全局向量，直接 pool 文本会丢细节。PixArt 拆两路：$t$ 走 adaLN，逐 token 文本在每层加回 §2.2 的 cross-attn。局限在于 cross-attn 下文本仅被图像**单向查询**，彼此不交互也看不到图像。
 
-- **难点**：§3.1 的 DiT 是类别条件，文生图要把 $c$ 换成文本。但 adaLN 只接收单个全局向量，文本序列 pool 成一个向量会丢信息
-- **过渡方案**：PixArt-α（2023.10）等把条件拆两路。$t$ + 类别照旧走 adaLN；逐 token 文本序列在每个 block 里加回 §2.2 的 cross-attention
-- **局限**：同 §2.2 结尾 caveat。cross-attn 里文本 token 每层只被图像**单向查询**，自己不交互、也看不到图像
+**[MMDiT（SD3 / FLUX, 2024）：两套独立权重，仅在 attention 处拼接]**
 
-**[MMDiT：两个独立 Transformer，仅在 attention 处拼接]**
+<img src="../assets/10-diffusion-2/fig-14.png" alt="image-20260711213851867" style="width: 801px; max-width: 100%;" />
 
-2024 年的 SD3 / FLUX 用的是 **MMDiT (Multi-Modal DiT)**。SD3 论文的自我概括是一句话：**两套独立权重、两个独立 Transformer，仅在 attention 处拼接序列**。
-
-<img src="../assets/10-diffusion-2/fig-14.png" alt="image-20260711213851867" style="zoom:50%;" />
-
-对着图（左 cross-attn，右 MMDiT）把这句话展开：
-
-- **入口**（进 backbone 前）：文本和图像各自变成 token 序列
-  - **文本**：过 text encoder（CLIP / T5）。T5 是纯文本 encoder-decoder 模型，这里只用其 encoder
-  - **图像**：过 VAE + patchify
-- **block 内**：
-  - **各自调制**：两路先各用自己的 adaLN（$t$ + pooled 文本注入）+ QKV 投影
-  - **Attention 是唯一合并点**：两路 Q/K/V 沿序列维拼接，softmax 在整条混合序列上算一次。每个 token 都双向看到两个模态
-  - **切回两路**：attention 输出按位置切开，各自过自己的输出投影 + FFN
-
-分开还是合并，判定标准是**有没有参数**。带权重的组件每模态一套：adaLN / QKV / 输出投影 / FFN。合并的只有 softmax(QKᵀ)V 这一步**无参数**运算。「合流」合的是信息流，不是参数。
+- **入口**：文本过 CLIP / T5（仅用 T5 encoder），图像过 VAE + patchify，各成 token 序列。
+- **Block 内**：两路各自走独立 adaLN（$t$ + pooled 文本）和 QKV 投影 → Q/K/V 沿序列维拼接，执行一次联合 `softmax(QKᵀ)V`（跨模态双向可见）→ 按位置切回，各过独立输出投影与 FFN。
+- **分合准则**：有参组件按模态独立（adaLN / QKV / 输出投影 / FFN），仅**无参数**的 attention 合并信息流。
 
 **[对照 VLM 主流：双流 vs 单流]**
 
-拼接思路和 VLM 主流相同，即 LLaVA 范式 C（见 [01_03_VLM.md](01_03_VLM.md) §1.5）。差别在几套权重：
+思路类比 [01_03_VLM.md](01_03_VLM.md) §1.4 LLaVA 范式 C，差异在权重份数（对应 FLUX 代码的 `DoubleStreamBlock` / `SingleStreamBlock`）：
 
-|                  | VLM 主流（LLaVA 范式 C）                   | MMDiT (SD3 / FLUX)                         |
-| ---------------- | ------------------------------------------ | ------------------------------------------ |
-| 几个 Transformer | 一个，图文共用权重（**单流**）             | 两个独立，图文各一套权重（**双流**）       |
-| 拼接发生在哪     | 入口拼一次，之后全程一条序列               | 每个 block 的 attention 处拼，算完切回两路 |
-| 图像侧怎么进     | vision encoder → MLP → 拼接进 LLM 序列     | VAE + patchify → 进自己的图像流            |
+|              | VLM 主流（LLaVA 范式 C）           | MMDiT（SD3 / FLUX）                        |
+| ------------ | ---------------------------------- | ------------------------------------------ |
+| Transformer 数 | 1 套，图文共享权重（**单流**）     | 2 套独立，图文各一套权重（**双流**）       |
+| 拼接位置     | 入口拼一次，全程一条序列           | 每块 attention 处拼接，算完切回两路        |
+| 图像入口     | Vision encoder → MLP → 拼进 LLM 序列 | VAE + patchify → 进独立图像流            |
 
-「双流 / 单流」即 FLUX 官方代码里的类名：`DoubleStreamBlock` / `SingleStreamBlock`。
-
-backbone 的演化到 MMDiT 为止：**图像生成和 VLM 收敛到同一架构范式**。SD3 / FLUX 最后一处改动是训练目标，见 §4。
-
-
+至此，图像生成与 VLM 收敛到同一序列拼接范式。
 
 ## 4. Flow Matching
 
-> 积分路径从曲线换成直线（导数恒定了）
+> 积分路径由曲线换直线（导数恒定）。
 
-§3 换完 backbone 后，SD3 / FLUX（2024）还做了最后一件事：**换训练目标**。目标从 DDPM 的噪声 ε，换成 flow matching 的速度场 v，即 ε → v。
-
-到这里 SD3 / FLUX 的三块全齐了。latent + 文本 + CFG 来自 §2，从上一代继承；backbone 是 §3.2 的 MMDiT；训练目标是本节的 flow matching。
+SD3 / FLUX（2024）在 MMDiT 之外还将训练目标从 DDPM 噪声 $\epsilon$ 换成速度场 $v$（$\epsilon \to v$）。
 
 ### 4.1 直线路径
 
-**[问题：DDPM 的路径是弯的]**
+**[问题：DDPM 路径弯曲]**
 
-回看上篇 §3.1 的 DDPM 前向公式：$x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon$。这里用的是像素空间记号，在 latent 里把 $x$ 换成 $z$，形式相同。
+上篇 [01_04](01_04_Diffusion基础.md) §3.1 前向公式 $z_t=\sqrt{\bar\alpha_t}\,z_0+\sqrt{1-\bar\alpha_t}\,\epsilon$ 的两个系数均非线性，$z_t$ 轨迹弯曲。采样方向随 $t$ 变化，大步易偏离曲线，只能小步多走。
 
-两个系数都是 $t$ 的非线性函数，所以 $x_t$ 从数据走到噪声，走的是一条**弯曲**路径。采样要沿这条曲线积分。方向随 $t$ 一直在变，步子大了就偏离曲线，只能小步多走。这是采样慢的几何原因。
+<img src="../assets/10-diffusion-2/fig-15.png" alt="image-20260712014321028" style="width: 507px; max-width: 100%;" />
 
-<img src="../assets/10-diffusion-2/fig-15.png" alt="image-20260712014321028" style="zoom:40%;" />
+**[直线插值 + 速度目标 $v$]**
 
-**[改动一：路径换成直线]**
-
-flow matching 直接把数据和噪声之间的路径定义成**直线插值**。约定 $t\in[0,1]$ 连续，不再是 1000 个离散步。$z_0$ 是干净数据（latent，见前言符号约定），$\epsilon$ 是纯噪声：
+约定连续时间 $t\in[0,1]$（$t=0$ 干净 latent $z_0$，$t=1$ 纯噪声 $\epsilon$），用线性插值替代弯曲加噪：
 
 $$
 z_t = (1-t)\,z_0 + t\,\epsilon
 $$
 
-$t=0$ 在数据端，$t=1$ 在噪声端。两个系数 $(1-t)$ 和 $t$ 都是 $t$ 的线性函数。这就是「直」的含义。
-
-**[改动二：学的量换成速度 v]**
-
-直线上是匀速运动，速度 = 终点 − 起点，处处相同：
+匀速直线运动的速度恒为「终点 − 起点」：
 
 $$
 v = \frac{dz_t}{dt} = \epsilon - z_0,\qquad L = \mathbb E\;\big\|\,v_\theta(z_t,t) - (\epsilon - z_0)\,\big\|^2
 $$
 
-训练仍是纯 MSE，只是 target 从「噪声 ε」换成「速度 v」。$z_0 / \epsilon / v$ 三种 target 靠前向公式线性互换。它们是参数化选择，不是不同模型；之前只用了 ε。
+训练仍是纯 MSE；$z_0 / \epsilon / v$ 由前向公式线性互换，属于参数化选择。
 
-**[采样：沿速度场倒着走]**
+**[Euler ODE 采样]**
 
-> 简单来说：求 v，然后由终点反解起点
+- **ODE**（常微分方程）：形如 $\frac{dz}{dt}=v(z,t)$。训好的 $v_\theta$ 给出每刻导数，**采样即解 ODE**。
+- **Euler 法**：沿当前导数直走一小步（上篇 §5 DDIM 跳步也是在解 ODE）。从 $t=1$ 纯噪出发，每步更新 $z \leftarrow z - v_\theta(z,t)\,\Delta t$。
 
-计算本身只是匀速直线运动，但涉及两个术语。
+路径直故大步不偏：20 步质量接近 DDIM 50 步，也更易蒸馏到 1~4 步。
 
-**ODE**（Ordinary Differential Equation，常微分方程）是形如 $\frac{dz}{dt}=v(z,t)$ 的方程。它给出每一时刻的导数，从初值出发就能把整条轨迹积出来。训好的 $v_\theta$ 正好就是这个导数，所以**采样 = 解一个 ODE**，即求 v。
+<img src="../assets/10-diffusion-2/fig-16.png" alt="image-20260712015300611" style="width: 570px; max-width: 100%;" />
 
-**Euler 法**是解 ODE 最朴素的数值方法：沿当前导数直走一小步 $z \leftarrow z + v\,\Delta t$，重复 N 步。上篇 §5 的 DDIM 跳步本质也是在解 ODE，只是解法写成了"反解 $\hat x_0$ 再合成"。
-
-具体到 flow matching：从 $t=1$ 的纯噪声出发，每步问网络"当前速度是多少"。然后逆着速度走一小步：$z \leftarrow z - v_\theta(z,t)\,\Delta t$，代码见 §4.2。路径是直的，大步走也不偏。所以 20 步质量接近 DDIM 50 步，也更容易蒸馏到 1~4 步。
-
-<img src="../assets/10-diffusion-2/fig-16.png" alt="image-20260712015300611" style="zoom:50%;" />
-
-两条补充：
-
-- **按 logit-normal 分布采样 $t$**：SD3 的配套做法，中间时刻采得更密。采法是标准高斯过 sigmoid，压进 $(0,1)$，见 §4.2 代码。
-
-  为什么中间难？和选哪个 target 无关。由上面的线性互换，预测 ε / v 都等价于「从混合物 $z_t$ 估出干净图 $\mathbb E[z_0|z_t]$」。$t\approx0$ 时答案几乎就在输入里；$t\approx1$ 时最优猜测退化成数据集均值。中间图噪幅度相当，必须真正推断图像内容。这里最难，训练预算集中在这里。
-
-- **命名**：「直线插值」这个具体方案的原始论文叫 **Rectified Flow**，SD3 论文沿用此名。**flow matching** 是包含它的一般框架。两者在本篇语境下可当同义词，统一用 flow matching。
+- **Logit-normal 采样 $t$**（SD3）：标准高斯过 sigmoid 压进 $(0,1)$，使中间时刻采样更密。无论选 $\epsilon$ 还是 $v$，均等价于估计 $\mathbb E[z_0|z_t]$：$t\approx0$ 答案近在输入中，$t\approx1$ 退化为数据集均值，中间时刻图像与噪声幅度相当、最难推断，故集中训练预算。
+- **命名**：直线插值原论文称 **Rectified Flow**（SD3 沿用），**flow matching** 是更一般框架，本篇统一称后者。
 
 ### 4.2 简化代码：MiniFLUX
 
-和 §2.5 MiniSD 的关系有两层：
-
-- **训练/采样框架**：diff 在训练 target（ε → v）和采样方式
-- **主干 `model`**：从"只 call 的 U-Net"换成**手写的双流 MMDiT block**，即 FLUX 实际用的结构（§3.2）
-
-主干代码不在本节展开。每条流的参数就是一个 §3.1 的 DiTBlock，双流版 = 两套 DiTBlock 参数 + 每层拼一次联合 attention。完整实现见 §7 ipynb。
+相对 §2.5 `MiniSD`：框架换目标（$\epsilon \to v$）与 Euler ODE 采样；`model` 换手写双流 MMDiT（两套 §3.1 `DiTBlock` + 每层一次联合 attention，完整实现见 §7）。
 
 ```python
 # ---- 训练 step (vs §2.5 MiniSD: 只换 t 采样 + target) ----
@@ -550,73 +386,60 @@ def sample_fm(model, vae, text_enc, prompt, shape, steps=20, w=7.5):
     z  = torch.randn(shape)                       # 从 t=1（纯噪）起
     dt = 1.0 / steps
     for i in range(steps):                        # ← FM: 20 步就够
-        t     = 1.0 - i * dt
-        v_c   = model(z, t, c)
-        v_un  = model(z, t, null_c)
+        t       = 1.0 - i * dt
+        t_batch = torch.full((shape[0],), t)
+        v_c     = model(z, t_batch, c)
+        v_un    = model(z, t_batch, null_c)
         v     = v_un + w * (v_c - v_un)           # CFG 公式和 §2.3 一字不差
         z     = z - v * dt                        # ← FM: Euler 一阶 ODE，dz/dt = v
     return vae.decode(z)
 ```
 
-相对 §2.5 MiniSD 的改动：
+相对 `MiniSD` 四处改动：
 
-- **训练 target: ε → v**：MSE 形式一样，v = ε − z₀ 只是前向公式的另一种线性组合
-- **t 连续 + logit-normal**：中间时刻采得更密，噪声较大 / 较小的两端相对稀
-- **采样换成 Euler 解 ODE**：直线路径 dz/dt = v 恒定（§4.1）。20 步质量接近 DDIM 50 步，对 1~4 步蒸馏也更友好
-- **主干换成手写 Transformer**：DiT block 见 §3.1 代码；双流 MMDiT block + patchify/unpatchify 全套见 §7 ipynb
-
-
+- **训练 target $\epsilon \to v$**：纯 MSE 不变，$v = \epsilon - z_0$。
+- **连续 $t$ + logit-normal**：中间时刻更密，两端稀疏。
+- **Euler 解 ODE**：直线路径 $dz/dt = v$ 恒定，20 步≈DDIM 50 步，利于 1~4 步蒸馏。
+- **手写 Transformer 主干**：`DiTBlock` 见 §3.1，完整双流 MMDiT + patchify/unpatchify 见 §7。
 
 ## 5. 代际对照
 
-从 SD（Stable Diffusion）第一代到当前 SOTA，主要是 SD1.x / SDXL / SD3 / FLUX 这几代。下表把两个维度映射到具体产品：backbone 对应 §1 → §3，训练目标对应 §4。
+| 模型             | 上市    | Backbone                   | 训练目标              | 关键 diff                            |
+| ---------------- | ------- | -------------------------- | --------------------- | ------------------------------------ |
+| **SD 1.4 / 1.5** | 2022.08 | U-Net                      | $\epsilon$ (DDPM)     | LDM 开源版（~0.9B）                  |
+| **SD 2.x**       | 2022.11 | U-Net                      | $\epsilon$            | 换开源 OpenCLIP，规模不变            |
+| **SDXL**         | 2023.07 | U-Net 做大 + refiner       | $\epsilon$            | ~2.6B，U-Net 路线实用上限            |
+| **SD3**          | 2024.03 | **MMDiT**（双流）          | **flow matching ($v$)** | 换 backbone + 换目标（0.8B~8B）      |
+| **FLUX.1**       | 2024.08 | **MMDiT + 后段单流 block** | flow matching ($v$)   | SD3 路线规模化（~12B）               |
 
-| 模型             | 上市    | Backbone                    | 训练目标              | 关键 diff                             |
-| ---------------- | ------- | --------------------------- | --------------------- | ------------------------------------- |
-| **SD 1.4 / 1.5** | 2022.08 | U-Net                       | ε (DDPM)              | LDM 论文的开源版（~0.9B）             |
-| **SD 2.x**       | 2022.11 | U-Net                       | ε                     | 换开源 CLIP，规模不变                 |
-| **SDXL**         | 2023.07 | U-Net 做大 + refiner        | ε                     | ~2.6B，U-Net 路线的极限               |
-| **SD3**          | 2024.03 | **MMDiT**（双流）           | **flow matching (v)** | 换 backbone + 换目标（0.8B~8B 多档）  |
-| **FLUX.1**       | 2024.08 | **MMDiT + 后段单流 block**  | flow matching (v)     | SD3 路线的规模化（~12B）              |
+> **Refiner**（SDXL）：可选的第二个 U-Net，对 base 输出 latent 在低噪声区间做精修去噪。
 
-> **refiner**（SDXL 行）：第二个 U-Net，是可选组件。它对 base 输出的 latent，在低噪声区间再做一遍去噪精修。
-
-三条演化主线：
-
-- **框架不变**：五代都用同一个骨架（§2）。骨架 = 最小核（MSE 回归 + 迭代采样）+ latent 空间 + 文本条件 + CFG
-- **Backbone 演化**：U-Net (§1) → U-Net 做大 → MMDiT 双流 → MMDiT + 单流后段（§3）
-- **训练目标演化**：ε (DDPM) → v (flow matching)，从 SD3 起换（§4）
-
-命名说明：SD = Stable Diffusion，是 Stability AI 的产品线（SD1 → SD3）。FLUX 出自 Black Forest Labs，由 Stability 核心成员离职创立，其中含 LDM 原作者。FLUX 走 SD3 同一路线，所以 SD3 和 FLUX 是同代不同家。
-
-
+- **框架不变**：五代共享 §2 骨架（MSE 回归 + 迭代采样 + latent + 文本条件 + CFG）。
+- **Backbone 演化**：U-Net（§1）→ 放大 U-Net → 双流 MMDiT → MMDiT + 后段单流（§3）。
+- **目标演化**：$\epsilon$（DDPM）→ $v$（flow matching，SD3 起，§4）。
+- **命名**：SD 为 Stability AI 产品线（SD1→SD3）；FLUX 出自 Black Forest Labs（含 LDM 原作者），与 SD3 同代同路线。
 
 ## 6. 总结（两篇合起来）
 
-上下两篇 = 一个公共最小核 + 逐层增量，对应前言的两层：
-
-- **框架层最小核（上篇）**：VAE 一步生成糊 → DDPM 拆成 T 步去噪，DDIM 路径压缩。网络当黑盒 → BasicDDIM
-- **框架层增量（本篇 §2、§4）**：搬进 VAE latent 省算力，加文本注入，CFG 让服从度++。SD3 / FLUX 再把训练目标 ε 换成 v
-- **网络层增量（本篇 §1、§3）**：U-Net → Transformer（DiT、MMDiT）
-- **产品对号（本篇 §5）**：SD1.x / SD2.x / SDXL = U-Net + ε；SD3 / FLUX = MMDiT + v
-
-
+- **框架最小核（上篇）**：VAE 一步生成糊 → DDPM 拆 $T$ 步去噪、DDIM 压缩路径，网络黑盒即 `BasicDDIM`。
+- **框架增量（本篇 §2、§4）**：进 VAE latent 省算力 + 文本条件 + CFG 提服从度；SD3 / FLUX 再把目标 $\epsilon \to v$。
+- **网络增量（本篇 §1、§3）**：U-Net → Transformer（DiT、MMDiT）。
+- **产品对号（本篇 §5）**：SD1.x / SD2.x / SDXL = U-Net + $\epsilon$；SD3 / FLUX = MMDiT + $v$。
 
 ## 7. 代码实现
 
-覆盖本篇两个简化模型，MNIST 上端到端可跑：[10_mini_sd_flux.ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/10_mini_sd_flux.ipynb) ｜ [colab](https://drive.google.com/file/d/1f3LFn-5BRBN_ED6DBPwcMd81wxUtSf-G/view?usp=sharing)（T4 单卡 ≈ 7 分钟）。
+MNIST 端到端可跑：[10_mini_sd_flux.ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/10_mini_sd_flux.ipynb) ｜ [colab](https://drive.google.com/file/d/1f3LFn-5BRBN_ED6DBPwcMd81wxUtSf-G/view?usp=sharing)（T4 单卡 ≈ 7 分钟）：
 
-- **基座**：上篇 BasicDDIM 的组件原样搬运
-- **MiniSD（§2）**：框架加 VAE latent（tiny AE）、类别标签当"Text"、CFG 三增量。网络 U-Net 只 call 不展开
-- **MiniFLUX（§3 + §4）**：框架目标换成 v。主干手写双流 MMDiT，含 patchify + adaLN-Zero + 联合 attention
+- **MiniSD（§2）**：复用 `BasicDDIM` + tiny AE latent + 类别标签条件 + CFG；U-Net 只调用不展开。
+- **MiniFLUX（§3 + §4）**：目标换 $v$ + 手写双流 MMDiT（patchify + adaLN-Zero + 联合 attention）。
 
-**结果**：
+**实验结果**：
 
-**① MiniSD**（1.14M，训 2min）：DDIM 50 步、CFG w=3，即"听文字的话"。约八成可辨。
+- **MiniSD**（1.14M，训 2min）：DDIM 50 步、CFG `w=3`，约八成数字可辨。
 
 <img src="../assets/10-diffusion-2/fig-17.png" style="zoom:50%;" />
 
-**② MiniFLUX**（2.45M，训 3min）：按 §4.1 的方式采样 20 步，数字全部按标签对齐、字形清晰。步数减到 8，质量几乎不降：直线路径大步走不偏，少步优势在 toy 上即可复现。出图好于 MiniSD，但参数量未对齐，只能当个趋势看。
+- **MiniFLUX**（2.45M，训 3min）：Euler 20 步全部按标签对齐、字形清晰，减到 8 步质量几乎不降（复现直线路径少步优势）；整体出图好于 MiniSD，但两者参数量未对齐（2.45M vs 1.14M），跨模型对比仅作趋势参考。
 
 <img src="../assets/10-diffusion-2/fig-18.png" style="zoom:50%;" />
 

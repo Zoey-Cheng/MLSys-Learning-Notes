@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1020px;
+    height: 380px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="1020" height="380" viewBox="0 0 1020 380" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-sm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4A6FA5" />
+    </marker>
+  </defs>
+
+  <rect width="1020" height="380" fill="#FFFFFF" />
+
+  <!-- Header -->
+  <text x="510" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">ViT-B/16 Pipeline · Image to Tokens</text>
+  <text x="510" y="51" text-anchor="middle" font-size="12.5" fill="#64748B">224×224×3 input · patch size 16 · hidden dim d = 768 · N = 12 layers</text>
+
+  <!-- ==================== STAGE 1: Patchify + [CLS] + PE ==================== -->
+  <rect x="18" y="68" width="276" height="242" rx="10" fill="#FAFAF8" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="156" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#9A3412">① Patchify + [CLS] + PE</text>
+
+  <!-- 1a. Input Image -->
+  <rect x="34" y="106" width="244" height="46" rx="6" fill="#F3EFE6" stroke="#8C8577" stroke-width="1.15" />
+  <text x="156" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E293B">Input Image</text>
+  <text x="156" y="143" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#475569">[B, 3, 224, 224]</text>
+  <line x1="156" y1="152" x2="156" y2="169" stroke="#64748B" stroke-width="1.3" marker-end="url(#arrow-sm)" />
+
+  <!-- 1b. Conv2d Patchify -->
+  <rect x="34" y="172" width="244" height="50" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.3" />
+  <text x="156" y="192" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0F172A">Conv2d (k=s=16) → Flatten</text>
+  <text x="156" y="211" text-anchor="middle" font-size="10.8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#475569">14×14 patches → [B, 196, 768]</text>
+  <line x1="156" y1="222" x2="156" y2="239" stroke="#64748B" stroke-width="1.3" marker-end="url(#arrow-sm)" />
+
+  <!-- 1c. [CLS] + PE -->
+  <rect x="34" y="242" width="244" height="52" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.3" />
+  <text x="156" y="263" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0F172A">Prepend [CLS] + Learnable PE</text>
+  <text x="156" y="282" text-anchor="middle" font-size="11" fill="#475569">added once elementwise before backbone</text>
+
+  <!-- ==================== ARROW 1 -> 2 ==================== -->
+  <line x1="298" y1="189" x2="380" y2="189" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="340" y="176" text-anchor="middle" font-size="10.8" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#334155">[B, 197, 768]</text>
+  <text x="340" y="206" text-anchor="middle" font-size="10.8" fill="#64748B">197 tokens</text>
+
+  <!-- ==================== STAGE 2: N x Transformer Block ==================== -->
+  <rect x="386" y="68" width="258" height="242" rx="10" fill="#EFF5FC" stroke="#4A6FA5" stroke-width="1.5" />
+  <text x="515" y="90" text-anchor="middle" font-size="13.2" font-weight="700" fill="#1E3A5F">② N × Transformer Block</text>
+  <text x="515" y="107" text-anchor="middle" font-size="11.2" fill="#475569">Pre-LN · stack N = 12 layers</text>
+
+  <!-- Main spine into Block 1 -->
+  <line x1="521" y1="115" x2="521" y2="127" stroke="#4A6FA5" stroke-width="1.3" marker-end="url(#arrow-blue)" />
+  <!-- Residual 1 skip path -->
+  <path d="M 521 120 L 401 120 L 401 196 L 510 196" fill="none" stroke="#4A6FA5" stroke-width="1.2" marker-end="url(#arrow-blue)" />
+
+  <!-- Sub-block 2a: LN + MHA -->
+  <rect x="416" y="129" width="210" height="48" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.15" />
+  <text x="521" y="149" text-anchor="middle" font-size="12.4" font-weight="700" fill="#0F172A">LN → Bidirectional MHA</text>
+  <text x="521" y="167" text-anchor="middle" font-size="10.8" fill="#475569">all patches attend · no mask</text>
+
+  <!-- Spine into Residual 1 circle -->
+  <line x1="521" y1="177" x2="521" y2="188" stroke="#4A6FA5" stroke-width="1.3" />
+  <circle cx="521" cy="196" r="8" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.3" />
+  <text x="521" y="200.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">+</text>
+
+  <!-- Spine into Block 2 -->
+  <line x1="521" y1="204" x2="521" y2="218" stroke="#4A6FA5" stroke-width="1.3" marker-end="url(#arrow-blue)" />
+  <!-- Residual 2 skip path -->
+  <path d="M 521 211 L 401 211 L 401 285 L 510 285" fill="none" stroke="#4A6FA5" stroke-width="1.2" marker-end="url(#arrow-blue)" />
+
+  <!-- Sub-block 2b: LN + FFN -->
+  <rect x="416" y="220" width="210" height="46" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.15" />
+  <text x="521" y="240" text-anchor="middle" font-size="12.4" font-weight="700" fill="#0F172A">LN → FFN (GELU)</text>
+  <text x="521" y="257" text-anchor="middle" font-size="10.8" fill="#475569">Linear → GELU → Linear</text>
+
+  <!-- Spine into Residual 2 circle -->
+  <line x1="521" y1="266" x2="521" y2="277" stroke="#4A6FA5" stroke-width="1.3" />
+  <circle cx="521" cy="285" r="8" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.3" />
+  <text x="521" y="289.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">+</text>
+
+  <!-- ==================== ARROW 2 -> 3 ==================== -->
+  <line x1="648" y1="189" x2="730" y2="189" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="690" y="176" text-anchor="middle" font-size="10.8" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#334155">[B, 197, 768]</text>
+  <text x="690" y="206" text-anchor="middle" font-size="10.8" fill="#64748B">final LN out</text>
+
+  <!-- ==================== STAGE 3: Output Branches ==================== -->
+  <rect x="736" y="68" width="266" height="242" rx="10" fill="#FAFAF8" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="869" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">③ Output · Two Branches</text>
+
+  <!-- Branch A: [CLS] Classification Head -->
+  <rect x="752" y="106" width="234" height="84" rx="7" fill="#F3EFE6" stroke="#8C8577" stroke-width="1.2" />
+  <text x="869" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">[CLS] Classification Head</text>
+  <text x="869" y="150" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#475569">take [:, 0] → Linear(d, K)</text>
+  <text x="869" y="172" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">→ Class Logits [B, K]</text>
+
+  <!-- Subtle "or" divider -->
+  <line x1="766" y1="203" x2="848" y2="203" stroke="#CBD5E1" stroke-width="1" />
+  <text x="869" y="207" text-anchor="middle" font-size="11" font-weight="500" fill="#94A3B8">or</text>
+  <line x1="890" y1="203" x2="972" y2="203" stroke="#CBD5E1" stroke-width="1" />
+
+  <!-- Branch B: VLM Visual Tokens -->
+  <rect x="752" y="216" width="234" height="80" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <text x="869" y="238" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">VLM Visual Tokens ★</text>
+  <text x="869" y="259" text-anchor="middle" font-size="11.2" fill="#334155">Drop head · keep patch tokens</text>
+  <text x="869" y="279" text-anchor="middle" font-size="10.6" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1E40AF">[B, 196, 768] → Connector (§1.4)</text>
+
+  <!-- ==================== FOOTER BAR: vs. LLaMA ==================== -->
+  <rect x="18" y="326" width="984" height="38" rx="7" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2" />
+  <text x="510" y="350" text-anchor="middle" font-size="12.2" fill="#334155">
+    <tspan font-weight="700" fill="#C2410C">vs. LLaMA:</tspan>
+    <tspan>  LayerNorm (not RMSNorm)  ·  GELU (not SwiGLU)  ·  Bidirectional attn (no causal mask)  ·  1-time PE (not per-layer RoPE)</tspan>
+  </text>
+</svg>
+</body>
+</html>

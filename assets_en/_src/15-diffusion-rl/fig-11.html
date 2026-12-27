@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 430px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="430" viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow-vec" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#8C8880" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-bias" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 1 1.5 L 8.2 5 L 1 8.5" fill="none" stroke="#B36B12" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="430" fill="#FFFFFF" />
+
+  <!-- Top caption -->
+  <text x="38" y="30" font-size="12.5" fill="#737069">
+    Each arrow = one sample's score vector, pointing from target mean &#x03BC;<tspan dy="2.5" font-size="9.5">&#x03B8;</tspan><tspan dy="-2.5"> to the realized sample</tspan>
+  </text>
+
+  <!-- Vertical divider -->
+  <line x1="480" y1="54" x2="480" y2="386" stroke="#E2DED5" stroke-width="1.2" />
+
+  <!-- LEFT PANEL: On-policy -->
+  <text x="240" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1A1A">
+    On-policy: sampled by training policy
+  </text>
+  <text x="240" y="86" text-anchor="middle" font-size="12" fill="#737069">
+    Samples scatter symmetrically around &#x03BC;<tspan dy="2.5" font-size="9">&#x03B8;</tspan>
+  </text>
+
+  <!-- Center = (260, 230) -->
+  <!-- Sample points around (260, 230):
+       P1: (225, 174)  dx=-35, dy=-56
+       P2: (275, 168)  dx=+15, dy=-62
+       P3: (315, 195)  dx=+55, dy=-35
+       P4: (204, 265)  dx=-56, dy=+35
+       P5: (245, 292)  dx=-15, dy=+62
+       P6: (295, 286)  dx=+35, dy=+56
+       Note: exact vector sum = (0, 0)! -->
+  <g id="on-policy">
+    <!-- Arrows from (260, 230) stopping 8px before each dot -->
+    <line x1="260" y1="230" x2="229.5" y2="181.2" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="260" y1="230" x2="273.0" y2="176.2" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="260" y1="230" x2="307.9" y2="199.5" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="260" y1="230" x2="211.1" y2="260.5" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="260" y1="230" x2="247.0" y2="283.8" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="260" y1="230" x2="290.5" y2="278.8" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+
+    <!-- Sample dots -->
+    <circle cx="225" cy="174" r="4.5" fill="#6B8AB8" />
+    <circle cx="275" cy="168" r="4.5" fill="#6B8AB8" />
+    <circle cx="315" cy="195" r="4.5" fill="#6B8AB8" />
+    <circle cx="204" cy="265" r="4.5" fill="#6B8AB8" />
+    <circle cx="245" cy="292" r="4.5" fill="#6B8AB8" />
+    <circle cx="295" cy="286" r="4.5" fill="#6B8AB8" />
+
+    <!-- Center dot -->
+    <circle cx="260" cy="230" r="6" fill="#135CA5" />
+    <!-- Label with crisp white halo -->
+    <text x="260" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#135CA5"
+          paint-order="stroke" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round">
+      &#x03BC;<tspan dy="2.5" font-size="9.5">&#x03B8;</tspan><tspan dy="-2.5"> = &#x03BC;</tspan><tspan dy="2.5" font-size="9.5">q</tspan>
+    </text>
+  </g>
+
+  <text x="240" y="344" text-anchor="middle" font-size="13.8" font-weight="700" fill="#1A1A1A">
+    Mean arrow = 0
+  </text>
+  <text x="240" y="365" text-anchor="middle" font-size="12" fill="#737069">
+    Directions cancel out; only reward differences remain in the gradient
+  </text>
+
+  <!-- RIGHT PANEL: Off-policy -->
+  <text x="720" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#8A520B">
+    Off-policy: sampled by inference engine
+  </text>
+  <text x="720" y="86" text-anchor="middle" font-size="12" fill="#8A520B">
+    Samples scatter around &#x03BC;<tspan dy="2.5" font-size="9">q</tspan>
+  </text>
+
+  <!-- mu_theta = (620, 230), mu_q = (700, 230) (shift = +80) -->
+  <!-- Sample points around mu_q = (700, 230):
+       P1: (665, 174)
+       P2: (715, 168)
+       P3: (755, 195)
+       P4: (644, 265)
+       P5: (685, 292)
+       P6: (735, 286) -->
+  <g id="off-policy">
+    <!-- Thin gray score arrows from mu_theta (620, 230) to each sample -->
+    <line x1="620" y1="230" x2="659.7" y2="180.6" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="620" y1="230" x2="707.8" y2="172.7" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="620" y1="230" x2="746.9" y2="197.1" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="620" y1="230" x2="639.1" y2="257.9" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="620" y1="230" x2="678.7" y2="286.0" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+    <line x1="620" y1="230" x2="727.4" y2="282.3" stroke="#8C8880" stroke-width="1.35" marker-end="url(#arrow-vec)" />
+
+    <!-- Thick amber mean bias arrow from mu_theta to mu_q -->
+    <line x1="627" y1="230" x2="690" y2="230" stroke="#B36B12" stroke-width="2.8" marker-end="url(#arrow-bias)" />
+
+    <!-- Sample dots -->
+    <circle cx="665" cy="174" r="4.5" fill="#6B8AB8" />
+    <circle cx="715" cy="168" r="4.5" fill="#6B8AB8" />
+    <circle cx="755" cy="195" r="4.5" fill="#6B8AB8" />
+    <circle cx="644" cy="265" r="4.5" fill="#6B8AB8" />
+    <circle cx="685" cy="292" r="4.5" fill="#6B8AB8" />
+    <circle cx="735" cy="286" r="4.5" fill="#6B8AB8" />
+
+    <!-- Hollow blue circle for mu_theta -->
+    <circle cx="620" cy="230" r="6" fill="#FFFFFF" stroke="#135CA5" stroke-width="2.2" />
+    <text x="600" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#135CA5">
+      &#x03BC;<tspan dy="2.5" font-size="9.5">&#x03B8;</tspan>
+    </text>
+
+    <!-- Solid amber dot for mu_q -->
+    <circle cx="700" cy="230" r="6" fill="#B36B12" />
+    <text x="700" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#8A520B"
+          paint-order="stroke" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round">
+      &#x03BC;<tspan dy="2.5" font-size="9.5">q</tspan>
+    </text>
+  </g>
+
+  <text x="720" y="344" text-anchor="middle" font-size="13.8" font-weight="700" fill="#8A520B">
+    Mean arrow = &#x03BC;<tspan dy="2.5" font-size="10">q</tspan><tspan dy="-2.5"> &#x2212; &#x03BC;</tspan><tspan dy="2.5" font-size="10">&#x03B8;</tspan>
+  </text>
+  <text x="720" y="365" text-anchor="middle" font-size="12" fill="#8A520B">
+    A reward-unrelated bias direction leaks into the gradient
+  </text>
+
+  <!-- Bottom footnote -->
+  <text x="38" y="408" font-size="12" fill="#737069">
+    Score centering: subtract this mean direction from every sample. When on-policy (&#x03BC;<tspan dy="2.5" font-size="9">q</tspan><tspan dy="-2.5"> = &#x03BC;</tspan><tspan dy="2.5" font-size="9">&#x03B8;</tspan><tspan dy="-2.5">), the subtracted term is 0.</tspan>
+  </text>
+</svg>
+</body>
+</html>

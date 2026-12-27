@@ -58,7 +58,7 @@ queen（皇后）= king（国王）- man（男人）+ woman（女人）
 
 
 
-### 1.1 注意力机制 Self-Attention
+### 1.2 注意力机制 Self-Attention
 
 在处理序列数据时，传统方法如 RNN 由于**顺序计算**的特性，难以并行加速，计算效率较低。
 
@@ -94,8 +94,8 @@ $$
 
 - $b_1$ 的实际意义来源于 $a_1$ 和 $a_2,a_3,a_4$ 之间的关联。
 
-- 因此我们需要用 $q_1$ 和 $k_2,k_3,k_4$ 进行匹配计算注意力分数。
-- $d$ 是之前的embedding纬度度，除以 $\sqrt(d)$是为了避免数值过大影响计算。
+- 因此我们需要用 $q_1$ 和 $k_1, k_2, k_3, k_4$ 进行匹配计算注意力分数。
+- $d$ 是之前的 embedding 维度，除以 $\sqrt{d}$ 是为了避免数值过大影响计算。
 
 <img src="../assets/01-transformer/fig-04.png" alt="fig-04" width="40%" />
 
@@ -125,7 +125,7 @@ $v$ 表示当前 Token 的特征表示，它和 $k$ 具有一一对应关系。�
 
 $$
 \begin{aligned}
-A &= QK^T \\
+A &= \frac{QK^T}{\sqrt{d}} \\
 \hat{A} &= Softmax(A) \\
 O &= \hat{A}V
 \end{aligned}
@@ -139,7 +139,7 @@ $$
 
 
 
-### 1.2 多头注意力机制 MHA
+### 1.3 多头注意力机制 MHA
 
 Multi-head Attention (MHA) 在设计层可以理解为，多个head各自计算一部分Embedding Feature。
 
@@ -248,7 +248,7 @@ Feed Forward 层比较简单，就是一个两层全连接MLP，其中第一层�
 
 **【Encoder Block 的整体结构**
 
-每个 **Encoder Block** 的输入是一个 **word  embedding** 矩阵 $[seq_len, d_{model}]$，多个 Block 叠加后，最终生成 **编码信息矩阵 C**，这一矩阵会被 **Decoder** 进一步利用。
+每个 **Encoder Block** 的输入是一个 **word  embedding** 矩阵 `[seq_len, d_model]`，多个 Block 叠加后，最终生成 **编码信息矩阵 C**，这一矩阵会被 **Decoder** 进一步利用。
 
 <img src="../assets/01-transformer/fig-18.png" alt="fig-18" width="40%" />
 
@@ -319,7 +319,7 @@ Decoder 侧 **最终的目标：预测下一个单词**。
 
 - $O$ 的形状：$R^{L×d_{model}}$​
 - $W$ 的形状：$R^{V×d_{model}}$
-- $b$ 的形状：$R^{L}$
+- $b$ 的形状：$R^{V}$
 - $Z$ 的形状：$R^{L×V}$
 
 
@@ -414,7 +414,7 @@ LLaMA是目前为止，效果最好的开源 LLM 之一。它采用 **Decoder-On
 
 LLaMA 使用 **SwiGLU** 替代 ReLU 作为激活函数。论文《Swish: a Self-Gated Activation Function》提出了Swish，SwiGLU 是其增强版。相比 ReLU，SwiGLU **梯度更平滑**，可以改善训练稳定性。
 
-<img src="https://pic4.zhimg.com/v2-0d644ecd419bbdfdae9be5a8c076b9f7_1440w.jpg" alt="img" width="40%" />
+<img src="https://pic4.zhimg.com/v2-0d644ecd419bbdfdae9be5a8c076b9f7_1440w.jpg" alt="img" width="40%" referrerpolicy="no-referrer" />
 
 **【 旋转位置编码RoPE】**
 
@@ -424,7 +424,7 @@ RoPE 的 **核心思想** 是”通过**绝对位置编码**的方式实现**相
 
 不同于原始 Transformers 论文中，将 pos embedding 和 token embedding 进行相加，RoPE 是将位置编码和 query （或者 key） 进行相乘。具体如下：
 
-<img src="https://pic1.zhimg.com/v2-befa6058db4177c657538775446ebfc8_1440w.jpg" alt="img" width="50%" />
+<img src="https://pic1.zhimg.com/v2-befa6058db4177c657538775446ebfc8_1440w.jpg" alt="img" width="50%" referrerpolicy="no-referrer" />
 
 同时值得注意的是，RoPE 在LLaMa中位于MHA中。
 
@@ -492,8 +492,8 @@ class MultiHeadAttention(nn.Module):
         v = v.view(B, T, self.num_heads, self.head_dim).transpose(1, 2)  # [B, num_heads, T, head_dim]
         
         # 直接应用 RoPE - LLaMa
-        q = self.rope(q)[:, :, :, :, 0]
-        k = self.rope(k)[:, :, :, :, 0]
+        q = self.rope.rotate_queries_or_keys(q)
+        k = self.rope.rotate_queries_or_keys(k)
         
         # QK计算，使用BMM，只对后两个维度做乘法
         attn_scores = (q @ k.transpose(-2, -1)) / (self.head_dim ** 0.5)  # [B, num_heads, T, T]
@@ -523,7 +523,7 @@ class MultiHeadAttention(nn.Module):
 
 但LLama版使用 **SwiGLU** 替代了 ReLU，SwiGLU 可以调用 **SiLU** 函数实现，它们的关系如下：
 
-**SiLU（Swish Linear Unit）的形式**
+**SiLU（Sigmoid Linear Unit）的形式**
 
 <img src="../assets/01-transformer/fig-27.png" alt="fig-27" width="20%" />
 
@@ -582,7 +582,7 @@ LLaMA 的 Decoder 侧与传统 Transformer 的主要区别：
 
 ```python
 class DecoderBlock(nn.Module):
-    # Attention -> RMSNorm -> Residual -> MLP -> RMSNorm -> Residual 
+    # Pre-Norm: RMSNorm -> Attention -> Residual -> RMSNorm -> MLP -> Residual
     def __init__(self, dim=512, num_heads=8):
         super().__init__()
         self.attn = MultiHeadAttention(dim, num_heads)
@@ -599,11 +599,9 @@ class DecoderBlock(nn.Module):
 
 
 
-### 4.6 LLama的整体实现
+### 4.4 LLama的整体实现
 
-标准 Transformer（如 GPT、BERT）采用 `final_proj -> LayerNorm` 结构。
-
-LLaMA 采用 `RMSNorm -> final_proj`，先归一化，再投影。
+由于每个 Pre-Norm block 末尾都是未经归一化的残差相加，LLaMA 在最终输出时采用 `RMSNorm -> final_proj`，先做一次最终 `RMSNorm`，再投影到词汇表。
 
 ```python
 class MiniLlama(nn.Module):
@@ -626,7 +624,7 @@ class MiniLlama(nn.Module):
 
 ### **测试实现**
 
-可以运行测试代码，确保 `MiniLLaMA` 的输出形状正确！我写了一个test函数，你可以下载 [`ipynb` 文件](../code/01-mini-llama.ipynb)（或在 [Colab](https://drive.google.com/file/d/1_R9oORTHsXZTkbW9OEUmRz8azSxLGtmW/view?usp=drive_link) 上）直接运行。
+可以运行测试代码，确保 `MiniLLaMA` 的输出形状正确！我写了一个test函数，你可以下载 [`ipynb` 文件](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/01-mini-llama.ipynb)（或在 [Colab](https://drive.google.com/file/d/1_R9oORTHsXZTkbW9OEUmRz8azSxLGtmW/view?usp=drive_link) 上）直接运行。
 
 好了！今天的内容就到这里，下期再见👋
 

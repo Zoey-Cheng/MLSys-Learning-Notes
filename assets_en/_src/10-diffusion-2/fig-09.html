@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 880px;
+    height: 230px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="230" viewBox="0 0 880 230">
+  <defs>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#C45B28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="880" height="230" fill="#FFFFFF" />
+
+  <!-- Left Pixel Image -->
+  <rect x="20" y="45" width="130" height="130" rx="10" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.6" />
+  <text x="85" y="115" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4477">Pixel Image</text>
+  <text x="85" y="199" text-anchor="middle" font-size="13.5" font-weight="500" fill="#555555">512×512×3</text>
+  <text x="85" y="218" text-anchor="middle" font-size="12.5" fill="#777777">≈790K dims</text>
+
+  <!-- VAE Encoder Trapezoid -->
+  <polygon points="150,50 262,82 262,138 150,170" fill="#EEEEEE" stroke="#8A8A8A" stroke-width="1.4" stroke-linejoin="round" />
+  <text x="205" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="#3B3B3B">VAE Encoder</text>
+  <text x="205" y="124" text-anchor="middle" font-size="10.5" fill="#777777">Conv downsample</text>
+  <text x="205" y="193" text-anchor="middle" font-size="12.5" fill="#777777">Downsample f=8</text>
+
+  <!-- Center Dashed Box: Diffusion runs here -->
+  <rect x="266" y="24" width="340" height="169" rx="12" fill="none" stroke="#C45B28" stroke-width="1.3" stroke-dasharray="6,4" />
+  <text x="436" y="47" text-anchor="middle" font-size="14.5" font-weight="700" fill="#9A4018">Diffusion runs here</text>
+
+  <!-- Left Latent Box -->
+  <rect x="273" y="83" width="56" height="56" rx="8" fill="#EBF4FD" stroke="#5B8EC9" stroke-width="1.4" />
+  <text x="301" y="115" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B5C9B">latent</text>
+  <text x="301" y="159" text-anchor="middle" font-size="12" font-weight="500" fill="#555555">64×64×4</text>
+  <text x="301" y="177" text-anchor="middle" font-size="11.5" fill="#777777">≈16K dims</text>
+
+  <!-- Arrow between latents -->
+  <line x1="336" y1="111" x2="537" y2="111" stroke="#C45B28" stroke-width="1.6" marker-end="url(#arrow-orange)" />
+
+  <!-- Right Latent Box -->
+  <rect x="544" y="83" width="56" height="56" rx="8" fill="#EBF4FD" stroke="#5B8EC9" stroke-width="1.4" />
+  <text x="572" y="115" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B5C9B">latent</text>
+
+  <!-- VAE Decoder Trapezoid -->
+  <polygon points="611,82 723,50 723,170 611,138" fill="#EEEEEE" stroke="#8A8A8A" stroke-width="1.4" stroke-linejoin="round" />
+  <text x="668" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="#3B3B3B">VAE Decoder</text>
+  <text x="668" y="124" text-anchor="middle" font-size="10.5" fill="#777777">Conv upsample</text>
+  <text x="668" y="193" text-anchor="middle" font-size="12.5" fill="#777777">Decode details</text>
+
+  <!-- Right Pixel Image -->
+  <rect x="726" y="45" width="130" height="130" rx="10" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.6" />
+  <text x="791" y="115" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4477">Pixel Image</text>
+  <text x="791" y="199" text-anchor="middle" font-size="13.5" font-weight="500" fill="#555555">512×512×3</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1000px;
+    height: 642px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="642" viewBox="0 0 1000 642">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#4B5563" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-brown" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#9A6B32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="1000" height="642" fill="#FFFFFF" />
+
+  <!-- ==================== LEFT CARD: ViT block ==================== -->
+  <rect x="20" y="16" width="236" height="556" rx="10" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1.3" />
+  <text x="138" y="40" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1F2937">ViT block</text>
+  <text x="138" y="58" text-anchor="middle" font-size="10.5" fill="#6B7280">03 篇 · 编码器基础款</text>
+
+  <!-- x [B, T, d] -->
+  <rect x="64" y="74" width="132" height="36" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="130" y="89" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F2937">x [B, T, d]</text>
+  <text x="130" y="103" text-anchor="middle" font-size="9.5" fill="#6B7280">T = patch + [CLS]</text>
+
+  <!-- Down arrow & Residual 1 -->
+  <line x1="130" y1="110" x2="130" y2="128" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 130,118 L 234,118 L 234,300 L 143,300" fill="none" stroke="#4B5563" stroke-width="1.2" marker-end="url(#arr-dark)" />
+
+  <!-- LayerNorm 1 -->
+  <rect x="64" y="132" width="132" height="34" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="130" y="153" text-anchor="middle" font-size="11" font-weight="500" fill="#1F2937">LayerNorm（带仿射）</text>
+  <line x1="130" y1="166" x2="130" y2="192" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Self-Attention -->
+  <rect x="64" y="196" width="132" height="38" rx="6" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.3" />
+  <text x="130" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4A2B6B">Self-Attention</text>
+  <text x="130" y="226" text-anchor="middle" font-size="9.5" fill="#6D4C8A">双向 · 无 mask</text>
+  <line x1="130" y1="234" x2="130" y2="286" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Plus 1 -->
+  <circle cx="130" cy="300" r="11" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3" />
+  <text x="130" y="304.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">+</text>
+
+  <!-- Down arrow & Residual 2 -->
+  <line x1="130" y1="311" x2="130" y2="328" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 130,319 L 234,319 L 234,500 L 143,500" fill="none" stroke="#4B5563" stroke-width="1.2" marker-end="url(#arr-dark)" />
+
+  <!-- LayerNorm 2 -->
+  <rect x="64" y="332" width="132" height="34" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="130" y="353" text-anchor="middle" font-size="11" font-weight="500" fill="#1F2937">LayerNorm（带仿射）</text>
+  <line x1="130" y1="366" x2="130" y2="392" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- MLP -->
+  <rect x="64" y="396" width="132" height="38" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="130" y="412" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4477">MLP</text>
+  <text x="130" y="426" text-anchor="middle" font-size="9.5" fill="#3B6291">GELU · 4d</text>
+  <line x1="130" y1="434" x2="130" y2="486" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Plus 2 -->
+  <circle cx="130" cy="500" r="11" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3" />
+  <text x="130" y="504.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">+</text>
+  <line x1="130" y1="511" x2="130" y2="525" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Output x′ -->
+  <rect x="64" y="528" width="132" height="30" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="130" y="547" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F2937">x′ [B, T, d]</text>
+
+  <!-- ==================== CENTER CARD: DiT block ==================== -->
+  <rect x="276" y="16" width="448" height="556" rx="10" fill="#FFFFFF" stroke="#9A6B32" stroke-width="1.8" />
+  <text x="500" y="40" text-anchor="middle" font-size="14.5" font-weight="700" fill="#85531B">DiT block = ViT + adaLN-Zero</text>
+  <text x="500" y="58" text-anchor="middle" font-size="10.5" font-weight="600" fill="#9A6B32">棕色 = 唯一新增部分</text>
+
+  <!-- Left Branch inside DiT: adaLN-Zero -->
+  <rect x="296" y="128" width="142" height="44" rx="6" fill="#F4E4CE" stroke="#9A6B32" stroke-width="1.3" />
+  <text x="367" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#704412">条件 c [B, d]</text>
+  <text x="367" y="162" text-anchor="middle" font-size="9.5" fill="#8C5920">t_emb + 类别 / 池化文本</text>
+  <line x1="367" y1="172" x2="367" y2="200" stroke="#9A6B32" stroke-width="1.4" marker-end="url(#arr-brown)" />
+
+  <rect x="296" y="204" width="142" height="44" rx="6" fill="#F4E4CE" stroke="#9A6B32" stroke-width="1.3" />
+  <text x="367" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#704412">SiLU → Linear</text>
+  <text x="367" y="238" text-anchor="middle" font-size="9.5" font-weight="600" fill="#A62B1F">最后一层零初始化</text>
+  <line x1="367" y1="248" x2="367" y2="276" stroke="#9A6B32" stroke-width="1.4" marker-end="url(#arr-brown)" />
+
+  <rect x="296" y="280" width="142" height="44" rx="6" fill="#F4E4CE" stroke="#9A6B32" stroke-width="1.3" />
+  <text x="367" y="298" text-anchor="middle" font-size="11" font-weight="700" fill="#704412">6 组调制参数</text>
+  <text x="367" y="314" text-anchor="middle" font-size="9.8" fill="#704412">γ₁ β₁ α₁  /  γ₂ β₂ α₂</text>
+
+  <!-- Zero-init callout text -->
+  <text x="367" y="366" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A62B1F">零初始化 ⇒ 初始 α = 0</text>
+  <text x="367" y="383" text-anchor="middle" font-size="10" fill="#A62B1F">每个 block 从恒等映射起步</text>
+
+  <!-- Main Stream inside DiT (Right side of center card) -->
+  <rect x="522" y="74" width="144" height="36" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="594" y="89" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F2937">x [B, T, d]</text>
+  <text x="594" y="103" text-anchor="middle" font-size="9.5" fill="#6B7280">T = latent patch（无 CLS）</text>
+
+  <line x1="594" y1="110" x2="594" y2="124" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 594,117 L 700,117 L 700,300 L 607,300" fill="none" stroke="#4B5563" stroke-width="1.2" marker-end="url(#arr-dark)" />
+
+  <!-- LayerNorm (无仿射) + 调制 1 -->
+  <rect x="522" y="128" width="144" height="25" rx="5" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="594" y="144.5" text-anchor="middle" font-size="10.5" fill="#1F2937">LayerNorm（无仿射）</text>
+  <rect x="522" y="153" width="144" height="25" rx="5" fill="#F4E4CE" stroke="#9A6B32" stroke-width="1.2" />
+  <text x="594" y="169.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#704412">×(1+γ₁)+β₁ 调制</text>
+
+  <line x1="594" y1="178" x2="594" y2="193" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Self-Attention -->
+  <rect x="522" y="196" width="144" height="38" rx="6" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.3" />
+  <text x="594" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4A2B6B">Self-Attention</text>
+  <text x="594" y="226" text-anchor="middle" font-size="9.5" fill="#6D4C8A">双向 · 与 ViT 相同</text>
+
+  <line x1="594" y1="234" x2="594" y2="248" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Gate alpha_1 (generous clearance above & below) -->
+  <rect x="548" y="251" width="92" height="23" rx="5" fill="#F4E4CE" stroke="#9A6B32" stroke-width="1.2" />
+  <text x="594" y="266.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#704412">× α₁ 门控</text>
+
+  <line x1="594" y1="274" x2="594" y2="286" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Plus 1 -->
+  <circle cx="594" cy="300" r="11" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3" />
+  <text x="594" y="304.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">+</text>
+
+  <line x1="594" y1="311" x2="594" y2="324" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 594,318 L 700,318 L 700,500 L 607,500" fill="none" stroke="#4B5563" stroke-width="1.2" marker-end="url(#arr-dark)" />
+
+  <!-- LayerNorm (无仿射) + 调制 2 -->
+  <rect x="522" y="328" width="144" height="25" rx="5" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="594" y="344.5" text-anchor="middle" font-size="10.5" fill="#1F2937">LayerNorm（无仿射）</text>
+  <rect x="522" y="353" width="144" height="25" rx="5" fill="#F4E4CE" stroke="#9A6B32" stroke-width="1.2" />
+  <text x="594" y="369.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#704412">×(1+γ₂)+β₂ 调制</text>
+
+  <line x1="594" y1="378" x2="594" y2="393" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- MLP -->
+  <rect x="522" y="396" width="144" height="38" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="594" y="412" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4477">MLP</text>
+  <text x="594" y="426" text-anchor="middle" font-size="9.5" fill="#3B6291">GELU · 4d · 与 ViT 相同</text>
+
+  <line x1="594" y1="434" x2="594" y2="448" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Gate alpha_2 (generous clearance above & below) -->
+  <rect x="548" y="451" width="92" height="23" rx="5" fill="#F4E4CE" stroke="#9A6B32" stroke-width="1.2" />
+  <text x="594" y="466.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#704412">× α₂ 门控</text>
+
+  <line x1="594" y1="474" x2="594" y2="486" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Plus 2 -->
+  <circle cx="594" cy="500" r="11" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3" />
+  <text x="594" y="504.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">+</text>
+  <line x1="594" y1="511" x2="594" y2="525" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Output x′ -->
+  <rect x="522" y="528" width="144" height="30" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="594" y="547" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F2937">x′ [B, T, d]</text>
+
+  <!-- 4 Dashed Brown Modulation Arrows (wide 84px routing lane, zero collisions) -->
+  <path d="M 438,292 C 474,274 476,174 519,165.5" fill="none" stroke="#9A6B32" stroke-width="1.35" stroke-dasharray="4,3" marker-end="url(#arr-brown)" />
+  <path d="M 438,300 C 482,296 494,262.5 545,262.5" fill="none" stroke="#9A6B32" stroke-width="1.35" stroke-dasharray="4,3" marker-end="url(#arr-brown)" />
+  <path d="M 438,308 C 476,316 480,362 519,365.5" fill="none" stroke="#9A6B32" stroke-width="1.35" stroke-dasharray="4,3" marker-end="url(#arr-brown)" />
+  <path d="M 438,316 C 472,356 474,462.5 545,462.5" fill="none" stroke="#9A6B32" stroke-width="1.35" stroke-dasharray="4,3" marker-end="url(#arr-brown)" />
+
+  <!-- ==================== RIGHT CARD: LLaMA block ==================== -->
+  <rect x="744" y="16" width="236" height="556" rx="10" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1.3" />
+  <text x="862" y="40" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1F2937">LLaMA block</text>
+  <text x="862" y="58" text-anchor="middle" font-size="10.5" fill="#6B7280">01 篇 · LLM 对照</text>
+
+  <!-- x [B, T, d] -->
+  <rect x="788" y="74" width="132" height="36" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="854" y="89" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F2937">x [B, T, d]</text>
+  <text x="854" y="103" text-anchor="middle" font-size="9.5" fill="#6B7280">T = 文本 token</text>
+
+  <line x1="854" y1="110" x2="854" y2="128" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 854,118 L 958,118 L 958,300 L 867,300" fill="none" stroke="#4B5563" stroke-width="1.2" marker-end="url(#arr-dark)" />
+
+  <!-- RMSNorm 1 -->
+  <rect x="788" y="132" width="132" height="34" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="854" y="153" text-anchor="middle" font-size="11" font-weight="500" fill="#1F2937">RMSNorm</text>
+  <line x1="854" y1="166" x2="854" y2="192" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Self-Attn + RoPE -->
+  <rect x="788" y="196" width="132" height="38" rx="6" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.3" />
+  <text x="854" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4A2B6B">Self-Attn + RoPE</text>
+  <text x="854" y="226" text-anchor="middle" font-size="9.5" fill="#6D4C8A">causal mask · 单向</text>
+  <line x1="854" y1="234" x2="854" y2="286" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Plus 1 -->
+  <circle cx="854" cy="300" r="11" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3" />
+  <text x="854" y="304.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">+</text>
+
+  <line x1="854" y1="311" x2="854" y2="328" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <path d="M 854,319 L 958,319 L 958,500 L 867,500" fill="none" stroke="#4B5563" stroke-width="1.2" marker-end="url(#arr-dark)" />
+
+  <!-- RMSNorm 2 -->
+  <rect x="788" y="332" width="132" height="34" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="854" y="353" text-anchor="middle" font-size="11" font-weight="500" fill="#1F2937">RMSNorm</text>
+  <line x1="854" y1="366" x2="854" y2="392" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- SwiGLU FFN -->
+  <rect x="788" y="396" width="132" height="38" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="854" y="412" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4477">SwiGLU FFN</text>
+  <text x="854" y="426" text-anchor="middle" font-size="9.5" fill="#3B6291">≈ 8/3 d</text>
+  <line x1="854" y1="434" x2="854" y2="486" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Plus 2 -->
+  <circle cx="854" cy="500" r="11" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3" />
+  <text x="854" y="504.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">+</text>
+  <line x1="854" y1="511" x2="854" y2="525" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Output x′ -->
+  <rect x="788" y="528" width="132" height="30" rx="6" fill="#EFEFEF" stroke="#9CA3AF" stroke-width="1.2" />
+  <text x="854" y="547" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F2937">x′ [B, T, d]</text>
+
+  <!-- ==================== 1-LINE TAKEAWAY BAR ==================== -->
+  <rect x="20" y="586" width="960" height="40" rx="8" fill="#F4EFFA" stroke="#9B7BB8" stroke-width="1.2" />
+  <text x="500" y="610" text-anchor="middle" font-size="11.5" fill="#4A2B6B">
+    <tspan font-weight="700">核心结论：</tspan>
+    <tspan>三者 Transformer 主干完全一致；DiT 仅在 ViT 上新增 adaLN-Zero 旁路，可直接复用 LLM 工程栈。</tspan>
+  </text>
+</svg>
+</body>
+</html>

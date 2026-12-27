@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 310px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1A1D21;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310">
+  <rect width="960" height="310" fill="#FFFFFF"/>
+
+  <!-- Top Row: Image path (Blue) -->
+  <!-- Box 1: Noisy latent x_t -->
+  <rect x="30" y="44" width="102" height="52" rx="10" fill="#E8EFF8" stroke="#6B8CB5" stroke-width="1.4"/>
+  <text x="81" y="75" font-size="13.5" font-weight="700" fill="#1B3A5C" text-anchor="middle">Noisy x<tspan baseline-shift="sub" font-size="10">t</tspan></text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="132" y1="70" x2="162" y2="70" stroke="#6B8CB5" stroke-width="1.6"/>
+  <path d="M155,65.5 L163,70 L155,74.5" fill="none" stroke="#6B8CB5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Box 2: Patchify -->
+  <rect x="166" y="44" width="132" height="52" rx="10" fill="#E8EFF8" stroke="#6B8CB5" stroke-width="1.4"/>
+  <text x="232" y="66" font-size="13.5" font-weight="700" fill="#1B3A5C" text-anchor="middle">Patchify</text>
+  <text x="232" y="84" font-size="11.5" fill="#46658A" text-anchor="middle">Same as ViT</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="298" y1="70" x2="326" y2="70" stroke="#6B8CB5" stroke-width="1.6"/>
+  <path d="M319,65.5 L327,70 L319,74.5" fill="none" stroke="#6B8CB5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Box 3: Image tokens -->
+  <rect x="330" y="44" width="112" height="52" rx="10" fill="#E8EFF8" stroke="#6B8CB5" stroke-width="1.4"/>
+  <text x="386" y="66" font-size="13.5" font-weight="700" fill="#1B3A5C" text-anchor="middle">Image tokens</text>
+  <text x="386" y="84" font-size="11.5" fill="#46658A" text-anchor="middle">1,024</text>
+
+  <!-- Bottom Row: Text path (Amber) -->
+  <!-- Box 1: prompt -->
+  <rect x="30" y="144" width="102" height="52" rx="10" fill="#FEF4E2" stroke="#B67820" stroke-width="1.4"/>
+  <text x="81" y="175" font-size="13.5" font-weight="700" fill="#7D4C0C" text-anchor="middle">prompt</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="132" y1="170" x2="162" y2="170" stroke="#B67820" stroke-width="1.6"/>
+  <path d="M155,165.5 L163,170 L155,174.5" fill="none" stroke="#B67820" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Box 2: Text encoder -->
+  <rect x="166" y="144" width="132" height="52" rx="10" fill="#FEF4E2" stroke="#B67820" stroke-width="1.4"/>
+  <text x="232" y="166" font-size="13.5" font-weight="700" fill="#7D4C0C" text-anchor="middle">Text encoder</text>
+  <text x="232" y="184" font-size="11.5" fill="#9A641A" text-anchor="middle">Runs once</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="298" y1="170" x2="326" y2="170" stroke="#B67820" stroke-width="1.6"/>
+  <path d="M319,165.5 L327,170 L319,174.5" fill="none" stroke="#B67820" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Box 3: Text tokens -->
+  <rect x="330" y="144" width="112" height="52" rx="10" fill="#FEF4E2" stroke="#B67820" stroke-width="1.4"/>
+  <text x="386" y="166" font-size="13.5" font-weight="700" fill="#7D4C0C" text-anchor="middle">Text tokens</text>
+  <text x="386" y="184" font-size="11.5" fill="#9A641A" text-anchor="middle">333</text>
+
+  <!-- Pooled branch going down from Text encoder -->
+  <line x1="232" y1="196" x2="232" y2="234" stroke="#B67820" stroke-width="1.6"/>
+  <path d="M227.5,226 L232,234.5 L236.5,226" fill="none" stroke="#B67820" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="241" y="221" font-size="12" fill="#8D5912">pooled</text>
+
+  <!-- Pooled text emb + timestep t box -->
+  <rect x="148" y="238" width="184" height="48" rx="10" fill="#FEF4E2" stroke="#B67820" stroke-width="1.4"/>
+  <text x="240" y="267" font-size="13" font-weight="700" fill="#7D4C0C" text-anchor="middle">Pooled text + timestep t</text>
+
+  <!-- Long amber line from pooled box to DiT bottom -->
+  <polyline points="332,262 782,262 782,160" fill="none" stroke="#B67820" stroke-width="1.6"/>
+  <path d="M777.5,168 L782,159.5 L786.5,168" fill="none" stroke="#B67820" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="350" y="252" font-size="12" fill="#8D5912">Outside sequence; modulates every LayerNorm</text>
+
+  <!-- Merge bracket from Image tokens and Text tokens into sequence -->
+  <polyline points="442,70 470,70 470,120" fill="none" stroke="#6B8CB5" stroke-width="1.6"/>
+  <polyline points="442,170 470,170 470,120" fill="none" stroke="#B67820" stroke-width="1.6"/>
+  <line x1="470" y1="120" x2="498" y2="120" stroke="#787772" stroke-width="1.6"/>
+  <path d="M491,115.5 L499,120 L491,124.5" fill="none" stroke="#787772" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Concatenated sequence -->
+  <text x="603" y="92" font-size="13.5" font-weight="700" fill="#1A1D21" text-anchor="middle">Concatenated into one sequence</text>
+  <rect x="504" y="102" width="149" height="36" fill="#E8EFF8" stroke="#6B8CB5" stroke-width="1.4"/>
+  <text x="578.5" y="125" font-size="13" fill="#284B70" text-anchor="middle">Image</text>
+  <rect x="653" y="102" width="49" height="36" fill="#FEF4E2" stroke="#B67820" stroke-width="1.4"/>
+  <text x="677.5" y="125" font-size="13" fill="#8D5912" text-anchor="middle">Text</text>
+  <text x="603" y="158" font-size="12" fill="#767672" text-anchor="middle">1,024 + 333 = 1,357 tokens</text>
+
+  <!-- Arrow sequence -> DiT -->
+  <line x1="702" y1="120" x2="727" y2="120" stroke="#787772" stroke-width="1.6"/>
+  <path d="M720,115.5 L728,120 L720,124.5" fill="none" stroke="#787772" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- DiT box -->
+  <rect x="732" y="84" width="100" height="72" rx="10" fill="#FFFFFF" stroke="#1E3554" stroke-width="2"/>
+  <text x="782" y="107" font-size="14" font-weight="700" fill="#1A1D21" text-anchor="middle">DiT</text>
+  <text x="782" y="126" font-size="11.5" fill="#767672" text-anchor="middle">Multi-layer attn</text>
+  <text x="782" y="143" font-size="11.5" fill="#767672" text-anchor="middle">Runs every step</text>
+
+  <!-- Arrow DiT -> Predict v -->
+  <line x1="832" y1="120" x2="849" y2="120" stroke="#787772" stroke-width="1.6"/>
+  <path d="M843,115.5 L850,120 L843,124.5" fill="none" stroke="#787772" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Predict v box -->
+  <rect x="852" y="94" width="84" height="52" rx="10" fill="#FFFFFF" stroke="#A6A39B" stroke-width="1.4"/>
+  <text x="894" y="125" font-size="13.5" font-weight="700" fill="#1A1D21" text-anchor="middle">Predict v</text>
+</svg>
+</body>
+</html>

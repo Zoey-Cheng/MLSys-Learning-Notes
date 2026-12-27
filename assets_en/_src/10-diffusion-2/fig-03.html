@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 525px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 960px;
+    height: 525px;
+  }
+  .main-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .card-sub {
+    font-size: 11px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+  .box-text {
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: #1E293B;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .box-text-sm {
+    font-size: 10.3px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .box-sub {
+    font-size: 10px;
+    font-weight: 500;
+    fill: #475569;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .note-gray {
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: #64748B;
+  }
+  .note-red {
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: #C0392B;
+  }
+  .note-purple {
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: #7E22CE;
+  }
+  .note-green {
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: #15803D;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 525" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#475569" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="#DC2626" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="#7E22CE" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="525" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="480" y="28" class="main-title">Per-Level Comparison: Original U-Net Block → SD U-Net Block (Item-by-Item Changes)</text>
+
+  <!-- ==================== LEFT CARD: Original U-Net ==================== -->
+  <rect x="24" y="48" width="406" height="412" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="227" y="74" class="card-title">Original U-Net (2015)</text>
+  <text x="227" y="92" class="card-sub">Pure CNN, no conditioning inputs</text>
+
+  <!-- Left flow boxes (centered at x=126) -->
+  <rect x="58" y="114" width="136" height="36" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="126" y="132" class="box-text" fill="#1D4ED8">Input feature map</text>
+
+  <line x1="126" y1="150" x2="126" y2="170" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <rect x="52" y="174" width="148" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3" />
+  <text x="126" y="192" class="box-text" fill="#1E3A8A">Conv 3×3 + ReLU</text>
+
+  <line x1="126" y1="210" x2="126" y2="228" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <rect x="52" y="232" width="148" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3" />
+  <text x="126" y="250" class="box-text" fill="#1E3A8A">Conv 3×3 + ReLU</text>
+
+  <line x1="126" y1="268" x2="126" y2="288" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <rect x="52" y="292" width="148" height="36" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.3" />
+  <text x="126" y="310" class="box-text" fill="#991B1B">Max Pool 2×2</text>
+
+  <line x1="126" y1="328" x2="126" y2="352" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <rect x="58" y="356" width="136" height="40" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="126" y="370" class="box-text" fill="#1E293B">Output (spatial ÷2)</text>
+  <text x="126" y="386" class="box-sub">valid pad: −2 per Conv</text>
+
+  <!-- Left annotations -->
+  <text x="242" y="186" class="note-gray">← No normalization</text>
+  <text x="242" y="204" class="note-gray">← No residual connection</text>
+
+  <text x="242" y="244" class="note-gray">← No attention</text>
+  <text x="242" y="262" class="note-gray">← No conditioning injection</text>
+
+  <text x="242" y="314" class="note-gray">← Fixed op, non-learnable</text>
+
+  <!-- ==================== CENTER CONNECTOR ==================== -->
+  <text x="462" y="250" font-size="22" font-weight="700" fill="#D97706" text-anchor="middle">→</text>
+  <text x="462" y="268" font-size="11" font-weight="700" fill="#D97706" text-anchor="middle">Adapted</text>
+
+  <!-- ==================== RIGHT CARD: SD U-Net ==================== -->
+  <rect x="494" y="48" width="442" height="464" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="715" y="72" class="card-title">SD U-Net (2022)</text>
+  <text x="715" y="89" class="card-sub">CNN + Transformer hybrid, dual time + text conditioning</text>
+
+  <!-- Top inputs row -->
+  <rect x="546" y="106" width="124" height="30" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="608" y="121" class="box-text" fill="#1D4ED8">Input latent</text>
+
+  <rect x="740" y="106" width="84" height="30" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2" />
+  <text x="782" y="121" class="box-text" fill="#991B1B">time_emb</text>
+
+  <rect x="836" y="106" width="86" height="30" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="879" y="121" class="box-text" fill="#6B21A8">text_emb c</text>
+
+  <!-- Arrow Input latent -> ResNet Block -->
+  <line x1="608" y1="136" x2="608" y2="152" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- ResNet Block container -->
+  <rect x="516" y="156" width="196" height="106" rx="8" fill="#FFF7F7" stroke="#DC2626" stroke-width="1.4" />
+  <text x="614" y="172" class="box-text" fill="#991B1B">ResNet Block</text>
+
+  <rect x="528" y="182" width="172" height="21" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+  <text x="614" y="192.5" class="box-sub" fill="#334155">GroupNorm → SiLU → Conv 3×3</text>
+
+  <rect x="528" y="208" width="172" height="21" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-width="1" />
+  <text x="614" y="218.5" class="box-sub" fill="#991B1B" font-weight="600">⊕ time_embedding</text>
+
+  <rect x="528" y="234" width="172" height="21" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+  <text x="614" y="244.5" class="box-sub" fill="#334155">GN → SiLU → Conv + residual</text>
+
+  <!-- Dashed arrow from time_emb to ResNet (routed cleanly in corridor x=724) -->
+  <path d="M 740 121 L 724 121 L 724 218 L 714 218" fill="none" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-red)" />
+
+  <!-- Right annotations for ResNet -->
+  <text x="752" y="174" class="note-red">← Replaces Conv×2</text>
+  <text x="752" y="192" class="note-red">+ GroupNorm</text>
+  <text x="752" y="210" class="note-red">+ SiLU activation</text>
+  <text x="752" y="228" class="note-red">+ Residual connection</text>
+
+  <!-- Arrow ResNet -> Transformer -->
+  <line x1="614" y1="262" x2="614" y2="276" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Transformer Block container -->
+  <rect x="516" y="280" width="196" height="112" rx="8" fill="#FAF5FF" stroke="#7E22CE" stroke-width="1.4" />
+  <text x="614" y="296" class="box-text" fill="#6B21A8">Transformer Block</text>
+
+  <rect x="528" y="306" width="172" height="21" rx="4" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
+  <text x="614" y="316.5" class="box-sub" fill="#1E40AF">Self-Attention (global interaction)</text>
+
+  <rect x="528" y="331" width="172" height="21" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1" />
+  <text x="614" y="341.5" class="box-sub" fill="#6B21A8">Cross-Attention (injects text c)</text>
+
+  <rect x="528" y="356" width="172" height="20" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+  <text x="614" y="366" class="box-sub" fill="#334155">FFN (GEGLU) + residual</text>
+
+  <text x="614" y="384" font-size="9.5" fill="#64748B" text-anchor="middle">( × N layers )</text>
+
+  <!-- Dashed arrow from text_emb c to Transformer (routed cleanly in corridor x=735) -->
+  <path d="M 879 136 L 879 146 L 735 146 L 735 341 L 714 341" fill="none" stroke="#7E22CE" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-purple)" />
+
+  <!-- Right annotations for Transformer -->
+  <text x="752" y="302" class="note-purple">← Brand-new module</text>
+  <text x="752" y="320" class="note-purple">Self-Attn: global</text>
+  <text x="752" y="338" class="note-purple">Cross-Attn: text</text>
+  <text x="752" y="356" class="note-purple">FFN: nonlinearity</text>
+
+  <!-- Repeat note -->
+  <line x1="614" y1="392" x2="614" y2="404" stroke="#475569" stroke-width="1.4" />
+  <text x="614" y="416" font-size="10" font-weight="500" fill="#64748B" text-anchor="middle">↕ ResNet + Transformer repeats once more</text>
+  <line x1="614" y1="421" x2="614" y2="432" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-dark)" />
+
+  <!-- Conv stride=2 -->
+  <rect x="506" y="435" width="216" height="28" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3" />
+  <text x="614" y="449" class="box-text-sm" fill="#166534">Conv stride=2 (learnable downsample)</text>
+
+  <!-- Right annotations for Conv stride=2 -->
+  <text x="752" y="446" class="note-green">← Replaces Max Pool</text>
+  <text x="752" y="462" class="note-green">Learnable downsampling</text>
+
+  <!-- Arrow to Output -->
+  <line x1="614" y1="463" x2="614" y2="475" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-dark)" />
+
+  <!-- Output box -->
+  <rect x="536" y="478" width="156" height="26" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="614" y="491" class="box-sub" fill="#1E293B" font-weight="600">Output (spatial ÷2, same pad)</text>
+</svg>
+</body>
+</html>

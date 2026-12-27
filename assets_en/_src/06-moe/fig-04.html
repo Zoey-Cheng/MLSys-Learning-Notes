@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 920px;
+    height: 342px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1E293B;
+    overflow: hidden;
+  }
+  svg { display: block; width: 920px; height: 342px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 920 342" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="342" fill="#FFFFFF" />
+
+  <!-- Title & subtitle -->
+  <text x="460" y="30" text-anchor="middle" font-size="20" font-weight="700" letter-spacing="0.5" fill="#18181B">BACKWARD</text>
+  <text x="460" y="56" text-anchor="middle" font-size="15.5" font-weight="500" fill="#3F3F46">∂L/∂P_i = α · N · f_i   |   backprop via softmax to logits → zero-sum: hot ↓  dead ↑</text>
+
+  <!-- Baseline axis -->
+  <line x1="16" y1="248" x2="904" y2="248" stroke="#B8B3AA" stroke-width="1.5" />
+
+  <!-- 8 bars: center x = 70, 181, 292, 403, 514, 625, 736, 847 (step=111, width=82) -->
+
+  <!-- E0 f=.05 (neutral, height=74) -->
+  <g>
+    <!-- Small teal up arrow -->
+    <path d="M 70 105 L 70 89 M 64 96 L 70 89 L 76 96" fill="none" stroke="#1E6B50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="29" y="174" width="82" height="74" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="70" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E0 f=.05</text>
+  </g>
+
+  <!-- E1 f=.40 (coral hot, height=139) -->
+  <g>
+    <!-- Tall coral down arrow -->
+    <path d="M 181 71 L 181 103 M 173 94 L 181 103 L 189 94" fill="none" stroke="#9A3412" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="140" y="109" width="82" height="139" rx="5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.5" />
+    <text x="181" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E1 f=.40</text>
+  </g>
+
+  <!-- E2 f=0 (neutral dead, height=40) -->
+  <g>
+    <!-- Taller teal up arrow -->
+    <path d="M 292 105 L 292 80 M 286 88 L 292 80 L 298 88" fill="none" stroke="#1E6B50" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="251" y="208" width="82" height="40" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="292" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E2 f=0</text>
+  </g>
+
+  <!-- E3 f=.05 (neutral, height=74) -->
+  <g>
+    <!-- Small teal up arrow -->
+    <path d="M 403 105 L 403 89 M 397 96 L 403 89 L 409 96" fill="none" stroke="#1E6B50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="362" y="174" width="82" height="74" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="403" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E3 f=.05</text>
+  </g>
+
+  <!-- E4 f=0 (neutral dead, height=32) -->
+  <g>
+    <!-- Taller teal up arrow -->
+    <path d="M 514 105 L 514 80 M 508 88 L 514 80 L 520 88" fill="none" stroke="#1E6B50" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="473" y="216" width="82" height="32" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="514" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E4 f=0</text>
+  </g>
+
+  <!-- E5 f=.30 (coral hot, height=122) -->
+  <g>
+    <!-- Medium-tall coral down arrow -->
+    <path d="M 625 79 L 625 104 M 618 96 L 625 104 L 632 96" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="584" y="126" width="82" height="122" rx="5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.5" />
+    <text x="625" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E5 f=.30</text>
+  </g>
+
+  <!-- E6 f=.10 (neutral, height=82) -->
+  <g>
+    <!-- Small teal up arrow -->
+    <path d="M 736 105 L 736 89 M 730 96 L 736 89 L 742 96" fill="none" stroke="#1E6B50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="695" y="166" width="82" height="82" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="736" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E6 f=.10</text>
+  </g>
+
+  <!-- E7 f=.10 (neutral, height=74) -->
+  <g>
+    <!-- Small teal up arrow -->
+    <path d="M 847 105 L 847 89 M 841 96 L 847 89 L 853 96" fill="none" stroke="#1E6B50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="806" y="174" width="82" height="74" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="847" y="274" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">E7 f=.10</text>
+  </g>
+
+  <!-- Bottom caption -->
+  <text x="460" y="318" text-anchor="middle" font-size="14.5" font-weight="500" fill="#3F3F46">↓ coral = hot pushed down directly by ∂L/∂P (larger f, stronger grad)  ·  ↑ teal = dead pushed up via softmax (Σ probs = 1)</text>
+</svg>
+</body>
+</html>

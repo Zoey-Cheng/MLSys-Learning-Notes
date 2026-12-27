@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 552px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1A1D21;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+</head>
+<body>
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg" width="960" height="552" viewBox="0 0 960 552">
+  <rect width="960" height="552" fill="#FFFFFF"/>
+
+  <!-- Top Section: LLM -->
+  <text x="40" y="44" font-size="15.5" font-weight="700" fill="#1A1D21">LLM: trajectories grow token by token</text>
+
+  <!-- LLM prompt box -->
+  <rect x="40" y="104" width="72" height="112" rx="10" fill="#FFFFFF" stroke="#A6A39B" stroke-width="1.4"/>
+  <text x="76" y="165" font-size="13.5" font-weight="700" fill="#1A1D21" text-anchor="middle">prompt</text>
+
+  <!-- LLM state/action annotations -->
+  <!-- Bracket over tokens 0..7 -->
+  <path d="M136,99 L136,92 L434,92 L434,99" fill="none" stroke="#A26310" stroke-width="1.5"/>
+  <line x1="285" y1="92" x2="285" y2="85" stroke="#A26310" stroke-width="1.5"/>
+  <text x="285" y="79" font-size="13" font-weight="700" fill="#A26310" text-anchor="middle">s<tspan baseline-shift="sub" font-size="9.5">t</tspan>: generated prefix</text>
+
+  <!-- L-arrow pointing to token 8 (9th token) -->
+  <polyline points="472,75 456,75 456,100" fill="none" stroke="#A26310" stroke-width="1.5"/>
+  <path d="M451.5,93 L456,101 L460.5,93" fill="none" stroke="#A26310" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="478" y="79" font-size="13" font-weight="700" fill="#A26310">a<tspan baseline-shift="sub" font-size="9.5">t</tspan>: next token</text>
+
+  <!-- Horizontal divider -->
+  <line x1="40" y1="244" x2="920" y2="244" stroke="#E2E0D8" stroke-width="1"/>
+
+  <!-- Bottom Section: Diffusion -->
+  <text x="40" y="284" font-size="15.5" font-weight="700" fill="#1A1D21">Diffusion: fixed length, constant shape per step</text>
+
+  <!-- Diffusion prompt box -->
+  <rect x="40" y="344" width="72" height="148" rx="10" fill="#FFFFFF" stroke="#A6A39B" stroke-width="1.4"/>
+  <text x="76" y="423" font-size="13.5" font-weight="700" fill="#1A1D21" text-anchor="middle">prompt</text>
+
+  <!-- Diffusion state/action annotations -->
+  <!-- Bracket over block 5 (6th block: x=384..428) -->
+  <path d="M384,339 L384,332 L428,332 L428,339" fill="none" stroke="#A26310" stroke-width="1.5"/>
+  <line x1="406" y1="332" x2="406" y2="325" stroke="#A26310" stroke-width="1.5"/>
+  <text x="406" y="319" font-size="13" font-weight="700" fill="#A26310" text-anchor="middle">s<tspan baseline-shift="sub" font-size="9.5">t</tspan>: x<tspan baseline-shift="sub" font-size="9.5">t</tspan> + cond</text>
+
+  <!-- L-arrow pointing to block 6 (7th block: center x=456) -->
+  <polyline points="472,315 456,315 456,340" fill="none" stroke="#A26310" stroke-width="1.5"/>
+  <path d="M451.5,333 L456,341 L460.5,333" fill="none" stroke="#A26310" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="478" y="319" font-size="13" font-weight="700" fill="#A26310">a<tspan baseline-shift="sub" font-size="9.5">t</tspan>: x<tspan baseline-shift="sub" font-size="9.5">t&#8722;1</tspan></text>
+
+  <!-- Dynamic grids -->
+  <g id="grids"></g>
+
+  <!-- Bottom labels for diffusion blocks -->
+  <text x="156" y="516" font-size="12" fill="#767672" text-anchor="middle">x<tspan baseline-shift="sub" font-size="9">T</tspan></text>
+  <text x="406" y="516" font-size="12" fill="#767672" text-anchor="middle">Each block [16, 64, 64]</text>
+  <text x="656" y="516" font-size="12" fill="#767672" text-anchor="middle">x<tspan baseline-shift="sub" font-size="9">0</tspan></text>
+</svg>
+
+<script>
+(function() {
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  const g = document.getElementById("grids");
+
+  // LLM rows: lengths 10, 6, 16
+  const llmRows = [
+    { y: 104, len: 10, tail: false },
+    { y: 144, len: 6,  tail: false },
+    { y: 184, len: 16, tail: true }
+  ];
+  const tokW = 32, tokH = 32, tokGap = 6, llmStartX = 136;
+
+  llmRows.forEach(r => {
+    for (let i = 0; i < r.len; i++) {
+      g.appendChild(el("rect", {
+        x: llmStartX + i * (tokW + tokGap),
+        y: r.y, width: tokW, height: tokH, rx: 5,
+        fill: "#E8EFF8", stroke: "#6B8CB5", "stroke-width": "1.3"
+      }));
+    }
+    const rx = llmStartX + r.len * (tokW + tokGap) + 4;
+    g.appendChild(el("rect", {
+      x: rx, y: r.y, width: 36, height: tokH, rx: 5,
+      fill: "#E8F3E1", stroke: "#6F9E50", "stroke-width": "1.4"
+    }));
+    g.appendChild(el("text", {
+      x: rx + 18, y: r.y + 21, "font-size": "13.5", "font-weight": "700", fill: "#2E4A1C", "text-anchor": "middle"
+    }, "R"));
+    if (r.tail) {
+      g.appendChild(el("text", {
+        x: rx + 48, y: r.y + 21, "font-size": "12", fill: "#767672"
+      }, "Long tail"));
+    }
+  });
+
+  // Diffusion rows: 3 rows of 11 gradient blocks
+  const diffRows = [344, 396, 448];
+  const blkW = 44, blkH = 44, blkGap = 6, diffStartX = 134;
+  // Color interpolation from #6C83A3 (rgb 108,131,163) to #EDF2F8 (rgb 237,242,248)
+  function lerpColor(t) {
+    const r = Math.round(108 + (237 - 108) * t);
+    const gr = Math.round(131 + (242 - 131) * t);
+    const b = Math.round(163 + (248 - 163) * t);
+    return `rgb(${r},${gr},${b})`;
+  }
+
+  diffRows.forEach(y => {
+    for (let i = 0; i < 11; i++) {
+      const bx = diffStartX + i * (blkW + blkGap);
+      g.appendChild(el("rect", {
+        x: bx, y, width: blkW, height: blkH, rx: 5,
+        fill: lerpColor(i / 10), stroke: "#657E9F", "stroke-width": "1.2"
+      }));
+    }
+    const cy = y + blkH / 2;
+    const endX = diffStartX + 11 * (blkW + blkGap) - blkGap; // 678
+
+    // Arrow -> VAE
+    g.appendChild(el("line", { x1: endX + 4, y1: cy, x2: endX + 22, y2: cy, stroke: "#767672", "stroke-width": "1.5" }));
+    g.appendChild(el("path", { d: `M${endX + 16},${cy - 4} L${endX + 23},${cy} L${endX + 16},${cy + 4}`, fill: "none", stroke: "#767672", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+    // VAE box
+    const vaeX = endX + 28;
+    g.appendChild(el("rect", { x: vaeX, y: y + 6, width: 64, height: 32, rx: 5, fill: "#FFFFFF", stroke: "#A6A39B", "stroke-width": "1.3" }));
+    g.appendChild(el("text", { x: vaeX + 32, y: cy + 5, "font-size": "13", "font-weight": "700", fill: "#1A1D21", "text-anchor": "middle" }, "VAE"));
+
+    // Arrow -> Image
+    const a2X = vaeX + 68;
+    g.appendChild(el("line", { x1: a2X, y1: cy, x2: a2X + 18, y2: cy, stroke: "#767672", "stroke-width": "1.5" }));
+    g.appendChild(el("path", { d: `M${a2X + 12},${cy - 4} L${a2X + 19},${cy} L${a2X + 12},${cy + 4}`, fill: "none", stroke: "#767672", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+    // Image box
+    const imgX = a2X + 24;
+    g.appendChild(el("rect", { x: imgX, y: y + 6, width: 52, height: 32, rx: 5, fill: "#FFFFFF", stroke: "#A6A39B", "stroke-width": "1.3" }));
+    g.appendChild(el("text", { x: imgX + 26, y: cy + 5, "font-size": "12.5", "font-weight": "600", fill: "#1A1D21", "text-anchor": "middle" }, "Image"));
+
+    // Arrow -> R
+    const a3X = imgX + 56;
+    g.appendChild(el("line", { x1: a3X, y1: cy, x2: a3X + 18, y2: cy, stroke: "#767672", "stroke-width": "1.5" }));
+    g.appendChild(el("path", { d: `M${a3X + 12},${cy - 4} L${a3X + 19},${cy} L${a3X + 12},${cy + 4}`, fill: "none", stroke: "#767672", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+    // R box
+    const rX = a3X + 24;
+    g.appendChild(el("rect", { x: rX, y: y + 6, width: 36, height: 32, rx: 5, fill: "#E8F3E1", stroke: "#6F9E50", "stroke-width": "1.4" }));
+    g.appendChild(el("text", { x: rX + 18, y: cy + 5, "font-size": "13.5", "font-weight": "700", fill: "#2E4A1C", "text-anchor": "middle" }, "R"));
+  });
+})();
+</script>
+</body>
+</html>

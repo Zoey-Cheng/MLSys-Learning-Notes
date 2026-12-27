@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>fig-05: Combining sequence-level advantage with token-level ratio and KL</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 465px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 960px; height: 465px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 465" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#1759A0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t-box-w { font-size: 13.5px; font-weight: 700; fill: #FFFFFF; }
+      .t-sub-w { font-size: 12px; font-weight: 400; fill: #E2EEF9; }
+      .t-box-d { font-size: 13.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub-d { font-size: 12px; font-weight: 400; fill: #475569; }
+      .t-box-g { font-size: 13.5px; font-weight: 700; fill: #2B5322; }
+      .t-sub-g { font-size: 12px; font-weight: 400; fill: #3E6B33; }
+      .t-box-a { font-size: 13.5px; font-weight: 700; fill: #7A4B0C; }
+      .t-sub-a { font-size: 12px; font-weight: 400; fill: #8D5C18; }
+      .t-box-r { font-size: 13.5px; font-weight: 700; fill: #992B2B; }
+      .t-sub-r { font-size: 12px; font-weight: 400; fill: #B23A3A; }
+      .t-note { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .t-grad { font-size: 13px; font-weight: 700; fill: #1759A0; }
+      .t-legend { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .box-train { fill: #1759A0; stroke: #12467E; stroke-width: 1.4; }
+      .box-const { fill: #FBF0DA; stroke: #B97B23; stroke-width: 1.4; }
+      .box-green { fill: #E7F3E2; stroke: #6D9F5A; stroke-width: 1.4; }
+      .box-red { fill: #FBE9EA; stroke: #C45A5A; stroke-width: 1.4; }
+      .box-white { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1.4; }
+      .box-data { fill: #EFECE6; stroke: #A39F97; stroke-width: 1.4; }
+      .box-y { fill: #EAF3FC; stroke: #5B91C8; stroke-width: 1.3; }
+      .line-conn { fill: none; stroke: #64748B; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+      .line-grad { fill: none; stroke: #1759A0; stroke-width: 1.6; stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="960" height="465" fill="#FFFFFF" />
+
+  <!-- ==================== TOP-RIGHT LEGEND ==================== -->
+  <g transform="translate(755, 16)">
+    <rect x="0" y="0" width="17" height="17" rx="4" class="box-const" />
+    <text x="25" y="13" class="t-legend">Constant, no grad</text>
+
+    <rect x="0" y="26" width="17" height="17" rx="4" class="box-train" />
+    <text x="25" y="39" class="t-legend">Connected to actor params</text>
+  </g>
+
+  <!-- ==================== FAR LEFT: PROMPT + G ROLLOUTS ==================== -->
+  <text x="76" y="148" text-anchor="middle" class="t-note" style="font-size:11.6px;">Same prompt · G rollouts</text>
+
+  <rect x="18" y="160" width="24" height="104" rx="5" class="box-data" />
+  <text x="30" y="217" text-anchor="middle" class="t-box-d">x</text>
+
+  <rect x="47" y="160" width="80" height="22" rx="4" class="box-y" />
+  <text x="87" y="175" text-anchor="middle" class="t-box-d" style="fill:#1759A0;font-size:12.5px;">y<tspan dy="3" font-size="9.5">1</tspan></text>
+
+  <rect x="47" y="187" width="80" height="22" rx="4" class="box-y" />
+  <text x="87" y="202" text-anchor="middle" class="t-box-d" style="fill:#1759A0;font-size:12.5px;">y<tspan dy="3" font-size="9.5">2</tspan></text>
+
+  <rect x="47" y="214" width="80" height="22" rx="4" class="box-y" />
+  <text x="87" y="229" text-anchor="middle" class="t-box-d" style="fill:#1759A0;font-size:12.5px;">y<tspan dy="3" font-size="9.5">3</tspan></text>
+
+  <rect x="47" y="241" width="80" height="22" rx="4" class="box-y" />
+  <text x="87" y="256" text-anchor="middle" class="t-box-d" style="fill:#1759A0;font-size:12.5px;">y<tspan dy="3" font-size="9.5">G</tspan></text>
+
+  <!-- Left vertical distribution trunk -->
+  <path d="M 127 212 L 152 212" class="line-conn" />
+  <path d="M 152 52 L 152 346" class="line-conn" />
+  <line x1="152" y1="52" x2="165" y2="52" class="line-conn" marker-end="url(#arrow)" />
+  <line x1="152" y1="162" x2="165" y2="162" class="line-conn" marker-end="url(#arrow)" />
+  <line x1="152" y1="254" x2="165" y2="254" class="line-conn" marker-end="url(#arrow)" />
+  <line x1="152" y1="346" x2="165" y2="346" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- ==================== ROW 1: REWARD -> GROUP NORM -> A_i ==================== -->
+  <rect x="169" y="25" width="160" height="54" rx="10" class="box-green" />
+  <text x="249" y="47" text-anchor="middle" class="t-box-g">R<tspan dy="3" font-size="10">i</tspan></text>
+  <text x="249" y="66" text-anchor="middle" class="t-sub-g">RM or rule-based score</text>
+
+  <line x1="329" y1="52" x2="355" y2="52" class="line-conn" marker-end="url(#arrow)" />
+
+  <rect x="358" y="25" width="168" height="54" rx="10" class="box-white" />
+  <text x="442" y="47" text-anchor="middle" class="t-box-d">Group normalization</text>
+  <text x="442" y="66" text-anchor="middle" class="t-sub-d">(R<tspan dy="2" font-size="9">i</tspan><tspan dy="-2"> − mean) / (std + ε)</tspan></text>
+
+  <line x1="526" y1="52" x2="552" y2="52" class="line-conn" marker-end="url(#arrow)" />
+
+  <rect x="555" y="25" width="166" height="54" rx="10" class="box-const" />
+  <text x="638" y="47" text-anchor="middle" class="t-box-a">A<tspan dy="3" font-size="10">i</tspan></text>
+  <text x="638" y="66" text-anchor="middle" class="t-sub-a" style="font-size:11.3px;">1 per response · constant</text>
+
+  <!-- A_i broadcast down to clipped surrogate -->
+  <line x1="636" y1="79" x2="636" y2="122" class="line-conn" marker-end="url(#arrow)" />
+  <text x="645" y="106" class="t-note">broadcast A<tspan dy="2" font-size="9.5">i</tspan><tspan dy="-2"> to all tokens</tspan></text>
+
+  <!-- ==================== ROW 2: OLD_LOGP -> RATIO -> CLIPPED SURROGATE ==================== -->
+  <rect x="169" y="135" width="160" height="54" rx="10" class="box-const" />
+  <text x="249" y="157" text-anchor="middle" class="t-box-a">old_logp</text>
+  <text x="249" y="176" text-anchor="middle" class="t-sub-a">rollout cache · constant</text>
+
+  <line x1="329" y1="162" x2="355" y2="162" class="line-conn" marker-end="url(#arrow)" />
+
+  <rect x="358" y="135" width="168" height="54" rx="10" class="box-white" />
+  <text x="442" y="157" text-anchor="middle" class="t-box-d">ρ = exp(new − old)</text>
+  <text x="442" y="176" text-anchor="middle" class="t-sub-d">per-token ratio</text>
+
+  <line x1="526" y1="162" x2="552" y2="162" class="line-conn" marker-end="url(#arrow)" />
+
+  <rect x="555" y="126" width="162" height="72" rx="10" class="box-white" />
+  <text x="636" y="149" text-anchor="middle" class="t-box-d">clipped surrogate</text>
+  <text x="636" y="168" text-anchor="middle" class="t-sub-d">min(ρA<tspan dy="2" font-size="9">i</tspan><tspan dy="-2">, clip(ρ)A</tspan><tspan dy="2" font-size="9">i</tspan><tspan dy="-2">)</tspan></text>
+  <text x="636" y="186" text-anchor="middle" class="t-sub-d">one per token</text>
+
+  <!-- ==================== ROW 3: NEW_LOGP (CURRENT ACTOR) ==================== -->
+  <rect x="169" y="227" width="160" height="54" rx="10" class="box-train" />
+  <text x="249" y="249" text-anchor="middle" class="t-box-w">new_logp</text>
+  <text x="249" y="268" text-anchor="middle" class="t-sub-w">current actor</text>
+
+  <!-- Split to both ratio boxes -->
+  <path d="M 329 254 L 442 254" class="line-conn" />
+  <line x1="442" y1="254" x2="442" y2="193" class="line-conn" marker-end="url(#arrow)" />
+  <line x1="442" y1="254" x2="442" y2="315" class="line-conn" marker-end="url(#arrow)" />
+  <text x="452" y="259" class="t-note">feeds both branches</text>
+
+  <!-- ==================== ROW 4: REF_LOGP -> r -> k3 ==================== -->
+  <rect x="169" y="319" width="160" height="54" rx="10" class="box-const" />
+  <text x="249" y="341" text-anchor="middle" class="t-box-a">ref_logp</text>
+  <text x="249" y="360" text-anchor="middle" class="t-sub-a">frozen ref · constant</text>
+
+  <line x1="329" y1="346" x2="355" y2="346" class="line-conn" marker-end="url(#arrow)" />
+
+  <rect x="358" y="319" width="168" height="54" rx="10" class="box-white" />
+  <text x="442" y="341" text-anchor="middle" class="t-box-d">r = exp(ref − new)</text>
+  <text x="442" y="360" text-anchor="middle" class="t-sub-d">per-token ratio</text>
+
+  <line x1="526" y1="346" x2="552" y2="346" class="line-conn" marker-end="url(#arrow)" />
+
+  <rect x="555" y="319" width="162" height="54" rx="10" class="box-red" />
+  <text x="636" y="341" text-anchor="middle" class="t-box-r">k3 = r − 1 − log r</text>
+  <text x="636" y="360" text-anchor="middle" class="t-sub-r">one per token · ≥ 0</text>
+
+  <!-- ==================== RIGHT COLUMN: LOSS ASSEMBLY ==================== -->
+  <!-- Connectors into -surrogate + beta*k3 -->
+  <path d="M 717 162 L 730 162 L 730 237 L 740 237" class="line-conn" marker-end="url(#arrow)" />
+  <path d="M 717 346 L 730 346 L 730 264 L 740 264" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box 1: -surrogate + beta*k3 -->
+  <rect x="744" y="223" width="194" height="54" rx="10" class="box-white" />
+  <text x="841" y="245" text-anchor="middle" class="t-box-d">−surrogate + β·k3</text>
+  <text x="841" y="264" text-anchor="middle" class="t-sub-d">per token</text>
+
+  <line x1="841" y1="277" x2="841" y2="302" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box 2: Mean over valid tokens -->
+  <rect x="744" y="306" width="194" height="54" rx="10" class="box-white" />
+  <text x="841" y="328" text-anchor="middle" class="t-box-d">Mean over valid tokens</text>
+  <text x="841" y="347" text-anchor="middle" class="t-sub-d">÷ |y<tspan dy="2" font-size="9">i</tspan><tspan dy="-2">|, excluding pad</tspan></text>
+
+  <line x1="841" y1="360" x2="841" y2="386" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box 3: Mean over responses -> loss -->
+  <rect x="744" y="390" width="194" height="54" rx="10" class="box-white" />
+  <text x="841" y="412" text-anchor="middle" class="t-box-d">Response mean → loss</text>
+  <text x="841" y="431" text-anchor="middle" class="t-sub-d">÷ G</text>
+
+  <!-- ==================== GRADIENT BACKPROP LOOP ==================== -->
+  <path d="M 744 417 L 343 417 L 343 271 L 333 271" class="line-grad" marker-end="url(#arrow-blue)" />
+  <text x="544" y="441" text-anchor="middle" class="t-grad">Gradients backprop to actor via new_logp</text>
+</svg>
+</body>
+</html>

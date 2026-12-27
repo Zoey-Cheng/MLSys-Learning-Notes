@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 624px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1D1F23;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+</head>
+<body>
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg" width="960" height="624" viewBox="0 0 960 624">
+  <rect width="960" height="624" fill="#FFFFFF"/>
+
+  <!-- Column headers -->
+  <g font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif'>
+    <text x="40" y="52" font-size="16" font-weight="700" fill="#1A1D21">DDPM</text>
+    <text x="40" y="74" font-size="12.5" fill="#767672">Baseline: defines noising formula &amp; network</text>
+
+    <text x="350" y="52" font-size="16" font-weight="700" fill="#1A1D21">DDIM</text>
+    <text x="350" y="74" font-size="12.5" fill="#767672">Same training, new sampling rule</text>
+
+    <text x="660" y="52" font-size="16" font-weight="700" fill="#1A1D21">Flow matching</text>
+    <text x="660" y="74" font-size="12.5" fill="#767672">New training &amp; new sampling</text>
+  </g>
+
+  <!-- Vertical dividers in header -->
+  <line x1="325" y1="30" x2="325" y2="85" stroke="#E2E0D8" stroke-width="1"/>
+  <line x1="635" y1="30" x2="635" y2="85" stroke="#E2E0D8" stroke-width="1"/>
+
+  <!-- Section 1 title -->
+  <text x="40" y="106" font-size="13.5" font-weight="700" fill="#1A1D21">
+    Path: x-axis = data coeff, y-axis = noise coeff; sampling moves from &#949; to x<tspan baseline-shift="sub" font-size="10">0</tspan> (jitter is schematic)
+  </text>
+
+  <!-- Vertical dividers in plot band -->
+  <line x1="325" y1="116" x2="325" y2="372" stroke="#E2E0D8" stroke-width="1"/>
+  <line x1="635" y1="116" x2="635" y2="372" stroke="#E2E0D8" stroke-width="1"/>
+
+  <!-- Plots container populated by inline script for exact DDPM math -->
+  <g id="plots"></g>
+
+  <!-- Horizontal divider 1 -->
+  <line x1="40" y1="372" x2="920" y2="372" stroke="#DDDCD5" stroke-width="1"/>
+
+  <!-- Section 2 title -->
+  <text x="40" y="396" font-size="13.5" font-weight="700" fill="#1A1D21">
+    Project steps onto 1D axis: noise share = noise coeff / (data coeff + noise coeff)
+  </text>
+
+  <!-- Vertical dividers in 1D projection band -->
+  <line x1="325" y1="406" x2="325" y2="468" stroke="#E2E0D8" stroke-width="1"/>
+  <line x1="635" y1="406" x2="635" y2="468" stroke="#E2E0D8" stroke-width="1"/>
+
+  <!-- 1D projections container -->
+  <g id="proj1d"></g>
+
+  <!-- Horizontal divider 2 -->
+  <line x1="40" y1="468" x2="920" y2="468" stroke="#DDDCD5" stroke-width="1"/>
+
+  <!-- Vertical dividers in footer band -->
+  <line x1="325" y1="468" x2="325" y2="594" stroke="#E2E0D8" stroke-width="1"/>
+  <line x1="635" y1="468" x2="635" y2="594" stroke="#E2E0D8" stroke-width="1"/>
+
+  <!-- Footer formulas and specs -->
+  <g font-size="13.5" fill="#1E2125">
+    <!-- Col 1: DDPM -->
+    <text x="40" y="496">x<tspan baseline-shift="sub" font-size="10">t</tspan> = &#8730;&#945;<tspan baseline-shift="sub" font-size="10">t</tspan>&#183;x<tspan baseline-shift="sub" font-size="10">0</tspan> + &#8730;(1&#8722;&#945;<tspan baseline-shift="sub" font-size="10">t</tspan>)&#183;&#949;</text>
+    <!-- Crisp overbars directly above each α -->
+    <line x1="76.5" y1="485.5" x2="84.5" y2="485.5" stroke="#1E2125" stroke-width="1.2"/>
+    <line x1="146.5" y1="485.5" x2="154.5" y2="485.5" stroke="#1E2125" stroke-width="1.2"/>
+    <text x="40" y="522">Network predicts &#949;</text>
+    <text x="40" y="548">Sampling: stochastic each step, SDE</text>
+    <text x="40" y="574" fill="#7A7A75" font-size="12.5">1,000 steps (1 dot per 20 steps shown)</text>
+
+    <!-- Col 2: DDIM -->
+    <text x="350" y="496">Same x<tspan baseline-shift="sub" font-size="10">t</tspan> formula as DDPM</text>
+    <text x="350" y="522">Network predicts &#949; (no retraining)</text>
+    <text x="350" y="548">Sampling: deterministic, ODE</text>
+    <text x="350" y="574" fill="#7A7A75" font-size="12.5">10 steps selected from 1,000</text>
+
+    <!-- Col 3: Flow matching -->
+    <text x="660" y="496">x<tspan baseline-shift="sub" font-size="10">t</tspan> = (1&#8722;t)&#183;x<tspan baseline-shift="sub" font-size="10">0</tspan> + t&#183;&#949;</text>
+    <text x="660" y="522">Network predicts v</text>
+    <text x="660" y="548">Sampling: deterministic, Euler ODE</text>
+    <text x="660" y="574" fill="#7A7A75" font-size="12.5">10 steps shown</text>
+  </g>
+</svg>
+
+<script>
+(function() {
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  // Compute real DDPM linear schedule (T=1000, beta 1e-4 -> 0.02)
+  const T = 1000;
+  const alphaBar = [1.0];
+  let prod = 1.0;
+  for (let t = 1; t <= T; t++) {
+    const beta = 0.0001 + (0.02 - 0.0001) * ((t - 1) / (T - 1));
+    prod *= (1 - beta);
+    alphaBar.push(prod);
+  }
+  function ddpmPoint(step) {
+    const ab = alphaBar[step];
+    const dataC = Math.sqrt(ab);
+    const noiseC = Math.sqrt(1 - ab);
+    return { dataC, noiseC, share: noiseC / (dataC + noiseC) };
+  }
+
+  const plotsG = document.getElementById("plots");
+  const cols = [
+    { x0: 85,  y0: 330, size: 175, type: "ddpm" },
+    { x0: 395, y0: 330, size: 175, type: "ddim" },
+    { x0: 705, y0: 330, size: 175, type: "flow" }
+  ];
+
+  // Quarter circle path helper
+  function arcPath(ox, oy, r) {
+    let d = "";
+    for (let i = 0; i <= 60; i++) {
+      const theta = (Math.PI / 2) * (1 - i / 60);
+      const x = ox + r * Math.cos(theta);
+      const y = oy - r * Math.sin(theta);
+      d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+    }
+    return d;
+  }
+
+  cols.forEach((c) => {
+    const ox = c.x0, oy = c.y0, s = c.size;
+    // Axes
+    plotsG.appendChild(el("line", { x1: ox, y1: oy, x2: ox + s + 16, y2: oy, stroke: "#9A9891", "stroke-width": "1.2" }));
+    plotsG.appendChild(el("line", { x1: ox, y1: oy, x2: ox, y2: oy - s - 16, stroke: "#9A9891", "stroke-width": "1.2" }));
+    // Arrowheads
+    plotsG.appendChild(el("path", { d: `M${ox + s + 10},${oy - 3.5} L${ox + s + 17},${oy} L${ox + s + 10},${oy + 3.5}`, fill: "none", stroke: "#9A9891", "stroke-width": "1.2" }));
+    plotsG.appendChild(el("path", { d: `M${ox - 3.5},${oy - s - 10} L${ox},${oy - s - 17} L${ox + 3.5},${oy - s - 10}`, fill: "none", stroke: "#9A9891", "stroke-width": "1.2" }));
+
+    // Axis labels
+    plotsG.appendChild(el("text", { x: ox, y: oy - s - 22, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "Noise coeff"));
+    plotsG.appendChild(el("text", { x: ox + s / 2 + 6, y: oy + 18, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "Data coeff"));
+    plotsG.appendChild(el("text", { x: ox - 11, y: oy + 16, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "0"));
+    plotsG.appendChild(el("text", { x: ox - 11, y: oy - s + 4, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "1"));
+    plotsG.appendChild(el("text", { x: ox + s, y: oy + 17, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "1"));
+
+    // Endpoint bold labels: ε (noise) and x₀ (data)
+    plotsG.appendChild(el("text", { x: ox + 12, y: oy - s - 9, "font-size": "12.5", "font-weight": "700", fill: "#1A1D21" }, "ε (noise)"));
+    const x0Lbl = el("text", { x: ox + s, y: oy + 32, "font-size": "12.5", "font-weight": "700", fill: "#1A1D21", "text-anchor": "middle" });
+    x0Lbl.innerHTML = 'x<tspan baseline-shift="sub" font-size="9.5">0</tspan> (data)';
+    plotsG.appendChild(x0Lbl);
+
+    if (c.type === "ddpm") {
+      // Dashed arc
+      plotsG.appendChild(el("path", { d: arcPath(ox, oy, s), fill: "none", stroke: "#B5B2AA", "stroke-width": "1.4", "stroke-dasharray": "4,3" }));
+      // Jagged SDE path around quarter circle
+      let pts = [];
+      const N = 46;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const theta = (Math.PI / 2) * (1 - u);
+        const amp = (i === 0 || i === N) ? 0 : (i % 2 === 0 ? 5.5 : -5.5);
+        const r = s + amp;
+        const px = ox + r * Math.cos(theta);
+        const py = oy - r * Math.sin(theta);
+        pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+      }
+      plotsG.appendChild(el("polyline", { points: pts.join(" "), fill: "none", stroke: "#1D5A96", "stroke-width": "1.5", "stroke-linejoin": "round" }));
+
+      // Caption inside
+      plotsG.appendChild(el("text", { x: ox + 14, y: oy - 56, "font-size": "12", fill: "#284B70" }, "Small steps, fresh"));
+      plotsG.appendChild(el("text", { x: ox + 14, y: oy - 39, "font-size": "12", fill: "#284B70" }, "noise added each step"));
+    } else if (c.type === "ddim") {
+      plotsG.appendChild(el("path", { d: arcPath(ox, oy, s), fill: "none", stroke: "#B5B2AA", "stroke-width": "1.4", "stroke-dasharray": "4,3" }));
+      // 10-step DDIM points along exact schedule (steps 1000, 900, ..., 0)
+      const steps = [1000, 900, 800, 700, 600, 500, 400, 300, 200, 100, 0];
+      const coords = steps.map(st => {
+        const p = ddpmPoint(st);
+        return { x: ox + p.dataC * s, y: oy - p.noiseC * s };
+      });
+      let d = coords.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+      plotsG.appendChild(el("path", { d, fill: "none", stroke: "#1D5A96", "stroke-width": "2" }));
+      coords.slice(1, -1).forEach(pt => {
+        plotsG.appendChild(el("circle", { cx: pt.x, cy: pt.y, r: "3.6", fill: "#FFFFFF", stroke: "#1D5A96", "stroke-width": "1.6" }));
+      });
+      plotsG.appendChild(el("text", { x: ox + 14, y: oy - 56, "font-size": "12", fill: "#284B70" }, "Same curve, no noise,"));
+      plotsG.appendChild(el("text", { x: ox + 14, y: oy - 39, "font-size": "12", fill: "#284B70" }, "step-skipping"));
+    } else {
+      // Flow matching straight line from (0,1) to (1,0)
+      plotsG.appendChild(el("line", { x1: ox, y1: oy - s, x2: ox + s, y2: oy, stroke: "#1D5A96", "stroke-width": "2" }));
+      for (let i = 1; i < 10; i++) {
+        const f = i / 10;
+        const px = ox + f * s;
+        const py = oy - (1 - f) * s;
+        plotsG.appendChild(el("circle", { cx: px, cy: py, r: "3.6", fill: "#FFFFFF", stroke: "#1D5A96", "stroke-width": "1.6" }));
+      }
+      // Velocity arrow v = ε - x₀ pointing up-left parallel to line
+      const ax1 = ox + s * 0.96, ay1 = oy - s * 0.25;
+      const ax2 = ox + s * 0.48, ay2 = oy - s * 0.73;
+      plotsG.appendChild(el("line", { x1: ax1, y1: ay1, x2: ax2, y2: ay2, stroke: "#AE6D14", "stroke-width": "2.4", "stroke-linecap": "round" }));
+      plotsG.appendChild(el("path", { d: `M${ax2 + 11},${ay2 + 2.5} L${ax2 - 1},${ay2 - 1} L${ax2 + 2.5},${ay2 + 11}`, fill: "none", stroke: "#AE6D14", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      const vLbl = el("text", { x: ox + s * 0.67, y: oy - s * 0.74, "font-size": "13", "font-weight": "700", fill: "#A26310" });
+      vLbl.innerHTML = 'v = &#949; &#8722; x<tspan baseline-shift="sub" font-size="9.5">0</tspan>';
+      plotsG.appendChild(vLbl);
+      plotsG.appendChild(el("text", { x: ox + s * 0.67, y: oy - s * 0.62, "font-size": "11.5", fill: "#A26310" }, "Constant along path"));
+
+      plotsG.appendChild(el("text", { x: ox + 14, y: oy - 50, "font-size": "12", fill: "#284B70" }, "Uniform steps,"));
+      plotsG.appendChild(el("text", { x: ox + 14, y: oy - 34, "font-size": "12", fill: "#284B70" }, "move along −v"));
+    }
+
+    // Endpoint solid circles
+    plotsG.appendChild(el("circle", { cx: ox, cy: oy - s, r: "6.5", fill: "#8C8B87" }));
+    plotsG.appendChild(el("circle", { cx: ox + s, cy: oy, r: "6.5", fill: "#1D5A96" }));
+  });
+
+  // 1D Projections
+  const projG = document.getElementById("proj1d");
+  const bars = [
+    { x1: 50,  x2: 288, y: 426, type: "ddpm", label: "Dense near noise end" },
+    { x1: 360, x2: 598, y: 426, type: "ddim", label: "Same distribution, fewer points" },
+    { x1: 670, x2: 908, y: 426, type: "flow", label: "Uniformly spaced" }
+  ];
+
+  bars.forEach(b => {
+    const w = b.x2 - b.x1;
+    projG.appendChild(el("line", { x1: b.x1, y1: b.y, x2: b.x2, y2: b.y, stroke: "#CCCAC2", "stroke-width": "1.5" }));
+    projG.appendChild(el("text", { x: b.x1, y: b.y + 22, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "0"));
+    projG.appendChild(el("text", { x: b.x2, y: b.y + 22, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "1"));
+    projG.appendChild(el("text", { x: (b.x1 + b.x2) / 2, y: b.y + 22, "font-size": "12", fill: "#A26310", "text-anchor": "middle" }, b.label));
+
+    if (b.type === "ddpm") {
+      for (let st = 0; st <= 1000; st += 20) {
+        const s = ddpmPoint(st).share;
+        projG.appendChild(el("circle", { cx: b.x1 + s * w, cy: b.y, r: "2.6", fill: "#FFFFFF", stroke: "#4873A6", "stroke-width": "1.2" }));
+      }
+    } else if (b.type === "ddim") {
+      for (let st = 0; st <= 1000; st += 100) {
+        const s = ddpmPoint(st).share;
+        projG.appendChild(el("circle", { cx: b.x1 + s * w, cy: b.y, r: "3.5", fill: "#FFFFFF", stroke: "#4873A6", "stroke-width": "1.4" }));
+      }
+    } else {
+      for (let i = 0; i <= 10; i++) {
+        const s = i / 10;
+        projG.appendChild(el("circle", { cx: b.x1 + s * w, cy: b.y, r: "3.5", fill: "#FFFFFF", stroke: "#4873A6", "stroke-width": "1.4" }));
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>

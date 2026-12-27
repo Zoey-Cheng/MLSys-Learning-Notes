@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 880px;
+    height: 568px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 880px; height: 568px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 568" width="880" height="568">
+  <defs>
+    <marker id="arr-thin" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+    <marker id="arr-thick" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+  </defs>
+
+  <rect width="880" height="568" fill="#FFFFFF" />
+
+  <!-- Column Headers -->
+  <text x="103" y="25" text-anchor="middle" font-size="15.5" font-weight="700" fill="#22252A">(a) Fully Colocated</text>
+  <text x="331" y="25" text-anchor="middle" font-size="15.5" font-weight="700" fill="#22252A">(b) Rollout Disaggregated</text>
+  <text x="568" y="25" text-anchor="middle" font-size="15.5" font-weight="700" fill="#22252A">(c) External RM Service</text>
+  <text x="780" y="25" text-anchor="middle" font-size="15.5" font-weight="700" fill="#22252A">(d) Fully Disaggregated</text>
+
+  <!-- ==================== (a) Fully Colocated ==================== -->
+  <rect x="29" y="48" width="148" height="301" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="43" y="62" width="120" height="70" rx="6" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="103" y="102" text-anchor="middle" font-size="13" font-weight="600" fill="#173A63">actor (inference)</text>
+
+  <rect x="43" y="142" width="120" height="140" rx="6" fill="#155CA0" stroke="#155CA0" stroke-width="1.4" />
+  <text x="103" y="217" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">actor (training)</text>
+
+  <rect x="43" y="291" width="120" height="18" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="103" y="304.5" text-anchor="middle" font-size="12" font-weight="600" fill="#173A63">ref</text>
+
+  <rect x="43" y="317" width="120" height="18" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="103" y="330.5" text-anchor="middle" font-size="12" font-weight="600" fill="#173A63">RM</text>
+
+  <text x="103" y="375" text-anchor="middle" font-size="13.5" font-weight="700" fill="#22252A">Sync in this note: 8 GPUs</text>
+  <text x="103" y="394" text-anchor="middle" font-size="11.5" fill="#55575C">RM placed externally as in (c)</text>
+
+  <!-- ==================== (b) Rollout Disaggregated ==================== -->
+  <!-- Top pool -->
+  <rect x="257" y="48" width="148" height="98" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="271" y="62" width="120" height="70" rx="6" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="331" y="102" text-anchor="middle" font-size="13" font-weight="600" fill="#173A63">actor (inference)</text>
+
+  <!-- Arrows between pools -->
+  <line x1="313" y1="150" x2="313" y2="210" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arr-thin)" />
+  <text x="302" y="185" text-anchor="end" font-size="12.5" font-weight="600" fill="#22252A">trajectory</text>
+
+  <line x1="349" y1="214" x2="349" y2="155" stroke="#6B6B68" stroke-width="3.6" marker-end="url(#arr-thick)" />
+  <text x="361" y="185" text-anchor="start" font-size="12.5" font-weight="600" fill="#22252A">weights</text>
+
+  <!-- Bottom pool -->
+  <rect x="257" y="217" width="148" height="221" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="271" y="231" width="120" height="140" rx="6" fill="#155CA0" stroke="#155CA0" stroke-width="1.4" />
+  <text x="331" y="306" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">actor (training)</text>
+
+  <rect x="271" y="380" width="120" height="18" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="331" y="393.5" text-anchor="middle" font-size="12" font-weight="600" fill="#173A63">ref</text>
+
+  <rect x="271" y="406" width="120" height="18" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="331" y="419.5" text-anchor="middle" font-size="12" font-weight="600" fill="#173A63">RM</text>
+
+  <text x="331" y="465" text-anchor="middle" font-size="13.5" font-weight="700" fill="#22252A">Async in this note: 8 + 8 GPUs</text>
+  <text x="331" y="483" text-anchor="middle" font-size="11.2" fill="#55575C">Async case splits 8 rollout GPUs into</text>
+  <text x="331" y="498" text-anchor="middle" font-size="11.2" fill="#55575C">2 Gen + 6 Judge (RM moves to Judge)</text>
+
+  <!-- ==================== (c) External RM Service ==================== -->
+  <rect x="494" y="48" width="148" height="275" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="508" y="62" width="120" height="70" rx="6" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="568" y="102" text-anchor="middle" font-size="13" font-weight="600" fill="#173A63">actor (inference)</text>
+
+  <rect x="508" y="142" width="120" height="140" rx="6" fill="#155CA0" stroke="#155CA0" stroke-width="1.4" />
+  <text x="568" y="217" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">actor (training)</text>
+
+  <rect x="508" y="291" width="120" height="18" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="568" y="304.5" text-anchor="middle" font-size="12" font-weight="600" fill="#173A63">ref</text>
+
+  <!-- Dashed HTTP / RPC line -->
+  <line x1="568" y1="323" x2="568" y2="371" stroke="#6B6B68" stroke-width="1.6" stroke-dasharray="5 4" />
+  <text x="578" y="352" font-size="12.5" font-weight="600" fill="#4A4C52">HTTP / RPC</text>
+
+  <!-- Cloud shape -->
+  <path d="M 526 448
+           C 502 448 492 432 493 414
+           C 494 398 506 388 521 387
+           C 526 373 542 365 562 367
+           C 576 368 588 375 595 385
+           C 603 381 616 381 625 388
+           C 638 397 646 410 643 426
+           C 640 440 626 448 610 448 Z"
+        fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="530" y="399" width="74" height="30" rx="6" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="567" y="419" text-anchor="middle" font-size="13" font-weight="600" fill="#173A63">RM</text>
+
+  <text x="568" y="471" text-anchor="middle" font-size="13.5" font-weight="700" fill="#22252A">External scoring service</text>
+
+  <!-- ==================== (d) Fully Disaggregated ==================== -->
+  <!-- Pool 1: actor (inference) -->
+  <rect x="706" y="48" width="148" height="98" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="720" y="62" width="120" height="70" rx="6" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="780" y="102" text-anchor="middle" font-size="13" font-weight="600" fill="#173A63">actor (inference)</text>
+
+  <!-- Pool 2: actor (training) -->
+  <rect x="706" y="155" width="148" height="168" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="720" y="169" width="120" height="140" rx="6" fill="#155CA0" stroke="#155CA0" stroke-width="1.4" />
+  <text x="780" y="244" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">actor (training)</text>
+
+  <!-- Pool 3: ref -->
+  <rect x="706" y="332" width="148" height="46" rx="12" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="720" y="346" width="120" height="18" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="780" y="359.5" text-anchor="middle" font-size="12" font-weight="600" fill="#173A63">ref</text>
+
+  <!-- Pool 4: RM -->
+  <rect x="706" y="386" width="148" height="46" rx="12" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <rect x="720" y="400" width="120" height="18" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="780" y="413.5" text-anchor="middle" font-size="12" font-weight="600" fill="#173A63">RM</text>
+
+  <!-- ==================== Bottom Legend ==================== -->
+  <rect x="16" y="517" width="26" height="16" rx="5" fill="#F4F3EE" stroke="#999790" stroke-width="1.4" />
+  <text x="50" y="530" font-size="12.5" fill="#4A4C52">One GPU pool</text>
+
+  <rect x="150" y="517" width="26" height="16" rx="5" fill="#155CA0" stroke="#155CA0" stroke-width="1.4" />
+  <text x="184" y="530" font-size="12.5" fill="#4A4C52">Training / update side</text>
+
+  <rect x="330" y="517" width="26" height="16" rx="5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="364" y="530" font-size="12.5" fill="#4A4C52">Frozen / inference side</text>
+
+  <line x1="518" y1="525" x2="542" y2="525" stroke="#6B6B68" stroke-width="3.4" marker-end="url(#arr-thick)" />
+  <text x="556" y="530" font-size="12.5" fill="#4A4C52">Thick arrow: GB scale</text>
+
+  <text x="16" y="554" font-size="12.5" fill="#55575C">Box height ∝ per-GPU memory</text>
+</svg>
+</body>
+</html>

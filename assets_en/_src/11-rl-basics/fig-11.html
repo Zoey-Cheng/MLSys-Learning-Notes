@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 880px;
+    height: 580px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 880px; height: 580px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 880 580" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5 z" fill="#5A8C43"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5 z" fill="#C45A5A"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="580" fill="#FFFFFF"/>
+
+  <!-- Top box: prompt x -->
+  <rect x="370" y="28" width="140" height="38" rx="7" fill="#F1EFE8" stroke="#9E9B90" stroke-width="1.3"/>
+  <text x="440" y="52" text-anchor="middle" font-size="14.5" font-weight="600" fill="#263240">prompt x</text>
+
+  <!-- Clean orthogonal-elbow branch arrows from prompt x (zero label collisions!) -->
+  <path d="M 370 47 L 229 47 Q 215 47 215 61 L 215 106" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrGray)"/>
+  <text x="292" y="36" text-anchor="middle" font-size="12.5" fill="#475569">concat y<tspan dy="2.5" font-size="9.5">w</tspan><tspan dy="-2.5"> (chosen)</tspan></text>
+
+  <path d="M 510 47 L 651 47 Q 665 47 665 61 L 665 106" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrGray)"/>
+  <text x="588" y="36" text-anchor="middle" font-size="12.5" fill="#475569">concat y<tspan dy="2.5" font-size="9.5">l</tspan><tspan dy="-2.5"> (rejected)</tspan></text>
+
+  <!-- Left sequence container: prompt + y_w (centered at x=215) -->
+  <rect x="57" y="110" width="316" height="68" rx="10" fill="#F3F9EF" stroke="#5A8C43" stroke-width="1.5"/>
+  <text x="215" y="130" text-anchor="middle" font-size="13" font-weight="600" fill="#2F5E1E">prompt + y<tspan dy="2.5" font-size="9.5">w</tspan><tspan dy="-2.5">  (one full sequence)</tspan></text>
+
+  <!-- 8 token boxes (left) -->
+  <g transform="translate(74, 140)">
+    <rect x="0"   y="0" width="31" height="27" rx="4" fill="#EAE8E0" stroke="#A6A399" stroke-width="1.1"/>
+    <rect x="36"  y="0" width="31" height="27" rx="4" fill="#EAE8E0" stroke="#A6A399" stroke-width="1.1"/>
+    <text x="51.5" y="18" text-anchor="middle" font-size="12" fill="#444444">x</text>
+    <rect x="72"  y="0" width="31" height="27" rx="4" fill="#EAE8E0" stroke="#A6A399" stroke-width="1.1"/>
+
+    <rect x="110" y="0" width="31" height="27" rx="4" fill="#E3F1DA" stroke="#5A8C43" stroke-width="1.1"/>
+    <rect x="146" y="0" width="31" height="27" rx="4" fill="#E3F1DA" stroke="#5A8C43" stroke-width="1.1"/>
+    <rect x="182" y="0" width="31" height="27" rx="4" fill="#E3F1DA" stroke="#5A8C43" stroke-width="1.1"/>
+    <text x="197.5" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="#2F5E1E">y<tspan dy="2" font-size="9">w</tspan></text>
+    <rect x="218" y="0" width="31" height="27" rx="4" fill="#E3F1DA" stroke="#5A8C43" stroke-width="1.1"/>
+    <rect x="254" y="0" width="31" height="27" rx="4" fill="#E3F1DA" stroke="#5A8C43" stroke-width="1.1"/>
+  </g>
+
+  <!-- Right sequence container: prompt + y_l (centered at x=665) -->
+  <rect x="507" y="110" width="316" height="68" rx="10" fill="#FDF2F2" stroke="#C45A5A" stroke-width="1.5"/>
+  <text x="665" y="130" text-anchor="middle" font-size="13" font-weight="600" fill="#9E2A2A">prompt + y<tspan dy="2.5" font-size="9.5">l</tspan><tspan dy="-2.5">  (one full sequence)</tspan></text>
+
+  <!-- 8 token boxes (right) -->
+  <g transform="translate(524, 140)">
+    <rect x="0"   y="0" width="31" height="27" rx="4" fill="#EAE8E0" stroke="#A6A399" stroke-width="1.1"/>
+    <rect x="36"  y="0" width="31" height="27" rx="4" fill="#EAE8E0" stroke="#A6A399" stroke-width="1.1"/>
+    <text x="51.5" y="18" text-anchor="middle" font-size="12" fill="#444444">x</text>
+    <rect x="72"  y="0" width="31" height="27" rx="4" fill="#EAE8E0" stroke="#A6A399" stroke-width="1.1"/>
+
+    <rect x="110" y="0" width="31" height="27" rx="4" fill="#FBE6E6" stroke="#C45A5A" stroke-width="1.1"/>
+    <rect x="146" y="0" width="31" height="27" rx="4" fill="#FBE6E6" stroke="#C45A5A" stroke-width="1.1"/>
+    <rect x="182" y="0" width="31" height="27" rx="4" fill="#FBE6E6" stroke="#C45A5A" stroke-width="1.1"/>
+    <text x="197.5" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="#9E2A2A">y<tspan dy="2" font-size="9">l</tspan></text>
+    <rect x="218" y="0" width="31" height="27" rx="4" fill="#FBE6E6" stroke="#C45A5A" stroke-width="1.1"/>
+    <rect x="254" y="0" width="31" height="27" rx="4" fill="#FBE6E6" stroke="#C45A5A" stroke-width="1.1"/>
+  </g>
+
+  <!-- Arrows down into RM boxes -->
+  <line x1="215" y1="178" x2="215" y2="203" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrGray)"/>
+  <line x1="665" y1="178" x2="665" y2="203" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrGray)"/>
+
+  <!-- Left RM box -->
+  <rect x="118" y="207" width="194" height="50" rx="8" fill="#185FA5" stroke="#144D85" stroke-width="1.2"/>
+  <text x="215" y="228" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">RM  r<tspan dy="2.5" font-size="10.5">φ</tspan></text>
+  <text x="215" y="247" text-anchor="middle" font-size="11.5" fill="#DBEAFE">backbone + nn.Linear(d, 1)</text>
+
+  <!-- Right RM box -->
+  <rect x="568" y="207" width="194" height="50" rx="8" fill="#185FA5" stroke="#144D85" stroke-width="1.2"/>
+  <text x="665" y="228" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">RM  r<tspan dy="2.5" font-size="10.5">φ</tspan></text>
+  <text x="665" y="247" text-anchor="middle" font-size="11.5" fill="#DBEAFE">backbone + nn.Linear(d, 1)</text>
+
+  <!-- Shared weights dashed connection -->
+  <line x1="312" y1="232" x2="568" y2="232" stroke="#185FA5" stroke-width="1.5" stroke-dasharray="6,5"/>
+  <text x="440" y="222" text-anchor="middle" font-size="12.5" font-weight="600" fill="#185FA5">Same model · shared weights</text>
+  <text x="440" y="249" text-anchor="middle" font-size="11.5" fill="#5B82AC">(backbone + scalar head)</text>
+
+  <!-- Arrows down into per-token outputs (exact center alignment!) -->
+  <line x1="215" y1="257" x2="215" y2="281" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrGray)"/>
+  <line x1="665" y1="257" x2="665" y2="281" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrGray)"/>
+
+  <!-- Left output token row (total width 247px, centered at x=215 -> x=91.5..338.5) -->
+  <g transform="translate(91.5, 285)">
+    <rect x="0"   y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="31"  y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="62"  y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="93"  y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="124" y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="155" y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="186" y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="217" y="0" width="30" height="25" rx="4" fill="#DFF0D5" stroke="#5A8C43" stroke-width="1.6"/>
+  </g>
+  <text x="346" y="302" font-size="11.5" font-weight="600" fill="#2F5E1E">last token</text>
+  <text x="198" y="328" text-anchor="middle" font-size="11.5" fill="#94A3B8">per-token outputs (discarded)</text>
+
+  <!-- Right output token row (total width 247px, centered at x=665 -> x=541.5..788.5) -->
+  <g transform="translate(541.5, 285)">
+    <rect x="0"   y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="31"  y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="62"  y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="93"  y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="124" y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="155" y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="186" y="0" width="27" height="25" rx="4" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1"/>
+    <rect x="217" y="0" width="30" height="25" rx="4" fill="#FBE5E5" stroke="#C45A5A" stroke-width="1.6"/>
+  </g>
+  <text x="796" y="302" font-size="11.5" font-weight="600" fill="#9E2A2A">last token</text>
+  <text x="648" y="328" text-anchor="middle" font-size="11.5" fill="#94A3B8">per-token outputs (discarded)</text>
+
+  <!-- Curved arrows from last token cleanly into right side of scalar pills -->
+  <path d="M 323.5 310 C 323.5 352, 294 373, 257 373" fill="none" stroke="#5A8C43" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+  <path d="M 773.5 310 C 773.5 352, 744 373, 707 373" fill="none" stroke="#C45A5A" stroke-width="1.8" marker-end="url(#arrRed)"/>
+
+  <!-- Scalar score pills: r_w and r_l -->
+  <rect x="177" y="356" width="76" height="34" rx="17" fill="#E8F3E1" stroke="#5A8C43" stroke-width="1.6"/>
+  <text x="215" y="378" text-anchor="middle" font-size="15" font-weight="700" fill="#2F5E1E">r<tspan dy="2.5" font-size="10.5">w</tspan></text>
+
+  <rect x="627" y="356" width="76" height="34" rx="17" fill="#FCEBEB" stroke="#C45A5A" stroke-width="1.6"/>
+  <text x="665" y="378" text-anchor="middle" font-size="15" font-weight="700" fill="#9E2A2A">r<tspan dy="2.5" font-size="10.5">l</tspan></text>
+
+  <!-- Arrows from r_w / r_l to L_RM -->
+  <line x1="248" y1="390" x2="394" y2="444" stroke="#5A8C43" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+  <line x1="632" y1="390" x2="486" y2="444" stroke="#C45A5A" stroke-width="1.8" marker-end="url(#arrRed)"/>
+
+  <!-- Loss box: L_RM -->
+  <rect x="290" y="448" width="300" height="60" rx="9" fill="#185FA5" stroke="#144D85" stroke-width="1.3"/>
+  <text x="440" y="474" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">L<tspan dy="3" font-size="10.5">RM</tspan><tspan dy="-3"> = −log σ(r</tspan><tspan dy="3" font-size="10.5">w</tspan><tspan dy="-3"> − r</tspan><tspan dy="3" font-size="10.5">l</tspan><tspan dy="-3">)</tspan></text>
+  <text x="440" y="496" text-anchor="middle" font-size="12.5" fill="#DBEAFE">Binary CE, target always 1 (y<tspan dy="2" font-size="9.5">w</tspan><tspan dy="-2"> wins)</tspan></text>
+
+  <!-- Right-side annotation on L_RM -->
+  <text x="608" y="472" font-size="12" fill="#64748B">σ(r<tspan dy="2" font-size="9">w</tspan><tspan dy="-2"> − r</tspan><tspan dy="2" font-size="9">l</tspan><tspan dy="-2">) = P(y</tspan><tspan dy="2" font-size="9">w</tspan><tspan dy="-2"> preferred)</tspan></text>
+  <text x="608" y="493" font-size="12" fill="#64748B">Grad pushes r<tspan dy="2" font-size="9">w</tspan><tspan dy="-2"> above r</tspan><tspan dy="2" font-size="9">l</tspan></text>
+
+  <!-- Concise 1-line footer -->
+  <line x1="32" y1="534" x2="848" y2="534" stroke="#E5E2DC" stroke-width="1"/>
+  <text x="440" y="559" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569">
+    Pointwise forward (one sequence → last-token scalar via causal mask); pairwise comparison lives only in the loss.
+  </text>
+</svg>
+</body>
+</html>

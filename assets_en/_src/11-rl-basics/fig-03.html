@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 860px;
+    height: 484px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg { display: block; width: 860px; height: 484px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 860 484" xmlns="http://www.w3.org/2000/svg">
+  <rect width="860" height="484" fill="#FFFFFF" />
+
+  <!-- ==================== TOP SECTION: SFT ==================== -->
+  <text x="24" y="34" font-size="18.5" font-weight="600" fill="#222222">SFT: per-position GT one-hot target &#8594; per-position CE loss</text>
+
+  <!-- Legend labels above first token -->
+  <text x="128" y="64" text-anchor="middle" font-size="12.5" fill="#666666">Output dist.</text>
+  <text x="210" y="64" text-anchor="middle" font-size="12.5" fill="#666666">GT one-hot</text>
+
+  <!-- 4 SFT token columns: x = 82, 266, 450, 634; box width = 160 -->
+  <!-- Column 1 (y1) -->
+  <g transform="translate(82, 0)">
+    <rect x="20" y="114" width="14" height="27" fill="#2D84E5" rx="1" />
+    <rect x="39" y="89"  width="14" height="52" fill="#2D84E5" rx="1" />
+    <rect x="58" y="119" width="14" height="22" fill="#2D84E5" rx="1" />
+    <text x="95" y="112" text-anchor="middle" font-size="13.5" fill="#555555">CE</text>
+    <rect x="120" y="82" width="15" height="59" fill="#8A877F" rx="1" />
+    <rect x="0" y="155" width="160" height="40" rx="8" fill="#F2EFE9" stroke="#8E8A80" stroke-width="1.2" />
+    <text x="80" y="180" text-anchor="middle" font-size="15.5" fill="#333333">y<tspan font-size="11" dy="3.5">1</tspan></text>
+  </g>
+
+  <!-- Column 2 (y2) -->
+  <g transform="translate(266, 0)">
+    <rect x="20" y="109" width="14" height="32" fill="#2D84E5" rx="1" />
+    <rect x="39" y="95"  width="14" height="46" fill="#2D84E5" rx="1" />
+    <rect x="58" y="117" width="14" height="24" fill="#2D84E5" rx="1" />
+    <text x="95" y="112" text-anchor="middle" font-size="13.5" fill="#555555">CE</text>
+    <rect x="120" y="82" width="15" height="59" fill="#8A877F" rx="1" />
+    <rect x="0" y="155" width="160" height="40" rx="8" fill="#F2EFE9" stroke="#8E8A80" stroke-width="1.2" />
+    <text x="80" y="180" text-anchor="middle" font-size="15.5" fill="#333333">y<tspan font-size="11" dy="3.5">2</tspan></text>
+  </g>
+
+  <!-- Column 3 (y3) -->
+  <g transform="translate(450, 0)">
+    <rect x="20" y="119" width="14" height="22" fill="#2D84E5" rx="1" />
+    <rect x="39" y="92"  width="14" height="49" fill="#2D84E5" rx="1" />
+    <rect x="58" y="111" width="14" height="30" fill="#2D84E5" rx="1" />
+    <text x="95" y="112" text-anchor="middle" font-size="13.5" fill="#555555">CE</text>
+    <rect x="120" y="82" width="15" height="59" fill="#8A877F" rx="1" />
+    <rect x="0" y="155" width="160" height="40" rx="8" fill="#F2EFE9" stroke="#8E8A80" stroke-width="1.2" />
+    <text x="80" y="180" text-anchor="middle" font-size="15.5" fill="#333333">y<tspan font-size="11" dy="3.5">3</tspan></text>
+  </g>
+
+  <!-- Column 4 (y4) -->
+  <g transform="translate(634, 0)">
+    <rect x="20" y="111" width="14" height="30" fill="#2D84E5" rx="1" />
+    <rect x="39" y="97"  width="14" height="44" fill="#2D84E5" rx="1" />
+    <rect x="58" y="119" width="14" height="22" fill="#2D84E5" rx="1" />
+    <text x="95" y="112" text-anchor="middle" font-size="13.5" fill="#555555">CE</text>
+    <rect x="120" y="82" width="15" height="59" fill="#8A877F" rx="1" />
+    <rect x="0" y="155" width="160" height="40" rx="8" fill="#F2EFE9" stroke="#8E8A80" stroke-width="1.2" />
+    <text x="80" y="180" text-anchor="middle" font-size="15.5" fill="#333333">y<tspan font-size="11" dy="3.5">4</tspan></text>
+  </g>
+
+  <text x="82" y="226" font-size="14" fill="#555555">y comes from dataset (human demonstrations)</text>
+
+  <!-- ==================== BOTTOM SECTION: POLICY GRADIENT ==================== -->
+  <text x="24" y="294" font-size="18.5" font-weight="600" fill="#222222">Policy gradient: no one-hot target; supervision = single sequence scalar R</text>
+
+  <!-- Column 1 (y1) -->
+  <g transform="translate(82, 238)">
+    <rect x="42" y="114" width="14" height="27" fill="#2D84E5" rx="1" />
+    <rect x="61" y="91"  width="14" height="50" fill="#2D84E5" rx="1" />
+    <rect x="80" y="119" width="14" height="22" fill="#2D84E5" rx="1" />
+    <rect x="0" y="155" width="146" height="40" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="73" y="180" text-anchor="middle" font-size="15.5" fill="#1D568E">y<tspan font-size="11" dy="3.5">1</tspan></text>
+  </g>
+
+  <!-- Column 2 (y2) -->
+  <g transform="translate(248, 238)">
+    <rect x="42" y="108" width="14" height="33" fill="#2D84E5" rx="1" />
+    <rect x="61" y="96"  width="14" height="45" fill="#2D84E5" rx="1" />
+    <rect x="80" y="118" width="14" height="23" fill="#2D84E5" rx="1" />
+    <rect x="0" y="155" width="146" height="40" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="73" y="180" text-anchor="middle" font-size="15.5" fill="#1D568E">y<tspan font-size="11" dy="3.5">2</tspan></text>
+  </g>
+
+  <!-- Column 3 (y3) -->
+  <g transform="translate(414, 238)">
+    <rect x="42" y="119" width="14" height="22" fill="#2D84E5" rx="1" />
+    <rect x="61" y="94"  width="14" height="47" fill="#2D84E5" rx="1" />
+    <rect x="80" y="111" width="14" height="30" fill="#2D84E5" rx="1" />
+    <rect x="0" y="155" width="146" height="40" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="73" y="180" text-anchor="middle" font-size="15.5" fill="#1D568E">y<tspan font-size="11" dy="3.5">3</tspan></text>
+  </g>
+
+  <!-- Column 4 (y4) -->
+  <g transform="translate(580, 238)">
+    <rect x="42" y="111" width="14" height="30" fill="#2D84E5" rx="1" />
+    <rect x="61" y="99"  width="14" height="42" fill="#2D84E5" rx="1" />
+    <rect x="80" y="119" width="14" height="22" fill="#2D84E5" rx="1" />
+    <rect x="0" y="155" width="146" height="40" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="73" y="180" text-anchor="middle" font-size="15.5" fill="#1D568E">y<tspan font-size="11" dy="3.5">4</tspan></text>
+  </g>
+
+  <!-- Left-pointing arrow from R circle to y4 -->
+  <line x1="772" y1="413" x2="737" y2="413" stroke="#555555" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M743.5,407.5 L735.5,413 L743.5,418.5" fill="none" stroke="#555555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Green circle R -->
+  <circle cx="806" cy="413" r="24" fill="#EBF3E3" stroke="#4A7729" stroke-width="1.6" />
+  <text x="806" y="419" text-anchor="middle" font-size="18.5" font-weight="600" fill="#2E5215">R</text>
+
+  <!-- Bottom captions -->
+  <text x="82" y="464" font-size="14" fill="#555555">y comes from rollout (sampled by the actor)</text>
+  <text x="830" y="464" text-anchor="end" font-size="14" fill="#555555">R = RM score, weighting the full-sequence logprob</text>
+</svg>
+</body>
+</html>

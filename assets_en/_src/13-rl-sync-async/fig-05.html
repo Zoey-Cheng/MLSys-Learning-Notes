@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 940px;
+    height: 464px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 940px; height: 464px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 464" width="940" height="464">
+  <rect width="940" height="464" fill="#FFFFFF" />
+
+  <!-- Top Legend & Summary -->
+  <line x1="56" y1="22" x2="86" y2="22" stroke="#155CA0" stroke-width="2.8" />
+  <text x="94" y="27" font-size="14" font-weight="600" fill="#22252A">GPU Util</text>
+
+  <line x1="176" y1="22" x2="206" y2="22" stroke="#A67A1E" stroke-width="2.8" />
+  <text x="214" y="27" font-size="14" font-weight="600" fill="#22252A">SM Activity</text>
+
+  <text x="898" y="27" text-anchor="end" font-size="14" font-weight="700" fill="#22252A">Time-weighted step avg: GPU Util 47%, SM Activity 29%</text>
+
+  <!-- Chart Coordinate System:
+       x: 0..102 s -> 58..898 (width = 840, 8.2353 px/s)
+         t=0   -> 58.0
+         t=20  -> 222.7
+         t=38  -> 370.9
+         t=68  -> 618.0
+         t=95  -> 840.4
+         t=101 -> 889.8
+         t=102 -> 898.0
+       y: 0%..100% -> 427..118 (height = 309, 3.09 px/%)
+         100% -> 118.0
+          75% -> 195.25
+          50% -> 272.5
+          25% -> 349.75
+           0% -> 427.0
+         Header band: y=57..118
+  -->
+
+  <!-- Alternating Stage Background Bands -->
+  <rect x="58"    y="57" width="164.7" height="370" fill="#F5F4EF" />
+  <rect x="222.7" y="57" width="148.2" height="370" fill="#FFFFFF" />
+  <rect x="370.9" y="57" width="247.1" height="370" fill="#F5F4EF" />
+  <rect x="618.0" y="57" width="222.4" height="370" fill="#FFFFFF" />
+  <rect x="840.4" y="57" width="49.4"  height="370" fill="#F5F4EF" />
+
+  <!-- Horizontal Gridlines (25%, 50%, 75%, 100%) -->
+  <line x1="58" y1="118"   x2="898" y2="118"   stroke="#E4E3DE" stroke-width="1.1" />
+  <line x1="58" y1="195.3" x2="898" y2="195.3" stroke="#E4E3DE" stroke-width="1.1" />
+  <line x1="58" y1="272.5" x2="898" y2="272.5" stroke="#E4E3DE" stroke-width="1.1" />
+  <line x1="58" y1="349.8" x2="898" y2="349.8" stroke="#E4E3DE" stroke-width="1.1" />
+
+  <!-- X-axis Baseline -->
+  <line x1="58" y1="427" x2="898" y2="427" stroke="#999790" stroke-width="1.3" />
+
+  <!-- Y-axis Labels -->
+  <g text-anchor="end" font-size="13" fill="#4A4C52">
+    <text x="48" y="122.5">100%</text>
+    <text x="48" y="199.8">75%</text>
+    <text x="48" y="277.0">50%</text>
+    <text x="48" y="354.3">25%</text>
+    <text x="48" y="431.5">0%</text>
+  </g>
+
+  <!-- X-axis Ticks and Labels -->
+  <g stroke="#999790" stroke-width="1.3">
+    <line x1="58"    y1="427" x2="58"    y2="433" />
+    <line x1="222.7" y1="427" x2="222.7" y2="433" />
+    <line x1="370.9" y1="427" x2="370.9" y2="433" />
+    <line x1="618.0" y1="427" x2="618.0" y2="433" />
+    <line x1="840.4" y1="427" x2="840.4" y2="433" />
+    <line x1="898.0" y1="427" x2="898.0" y2="433" />
+  </g>
+  <g text-anchor="middle" font-size="13" fill="#4A4C52">
+    <text x="58"    y="450">0</text>
+    <text x="222.7" y="450">20</text>
+    <text x="370.9" y="450">38</text>
+    <text x="618.0" y="450">68</text>
+    <text x="840.4" y="450">95</text>
+    <text x="903"   y="450">102 s</text>
+  </g>
+
+  <!-- Stage Headers -->
+  <g text-anchor="middle">
+    <text x="140.4" y="81" font-size="14" font-weight="700" fill="#22252A">Rollout</text>
+    <text x="140.4" y="100" font-size="12" fill="#55575C">20 s · 20%</text>
+
+    <text x="296.8" y="81" font-size="14" font-weight="700" fill="#22252A">Two forwards</text>
+    <text x="296.8" y="100" font-size="12" fill="#55575C">18 s · 18%</text>
+
+    <text x="494.5" y="81" font-size="14" font-weight="700" fill="#22252A">Wait scoring</text>
+    <text x="494.5" y="100" font-size="12" fill="#55575C">30 s · 29%</text>
+
+    <text x="729.2" y="81" font-size="14" font-weight="700" fill="#22252A">update</text>
+    <text x="729.2" y="100" font-size="12" fill="#55575C">27 s · 26%</text>
+
+    <text x="865.1" y="81" font-size="13" font-weight="700" fill="#22252A">Sync</text>
+    <text x="865.1" y="100" font-size="11.5" fill="#55575C">6 s · 6%</text>
+
+    <text x="915" y="81" font-size="11.5" fill="#55575C">Misc</text>
+    <text x="915" y="100" font-size="11.5" fill="#55575C">1 s</text>
+  </g>
+
+  <!-- Center Wait Annotation -->
+  <text x="494.5" y="276" text-anchor="middle" font-size="14" fill="#66686E">Waiting on external scoring</text>
+
+  <!-- Step Function 1: GPU Util (Blue #155CA0)
+       44% -> y = 427 - 0.44*309 = 291.04
+       58% -> y = 427 - 0.58*309 = 247.78
+       11% -> y = 427 - 0.11*309 = 393.01
+       81% -> y = 427 - 0.81*309 = 176.71
+       52% -> y = 427 - 0.52*309 = 266.32
+  -->
+  <polyline fill="none" stroke="#155CA0" stroke-width="2.6" stroke-linejoin="miter"
+    points="58,291.0 222.7,291.0 222.7,247.8 370.9,247.8 370.9,393.0 618.0,393.0 618.0,176.7 840.4,176.7 840.4,266.3 889.8,266.3" />
+
+  <!-- Step Function 2: SM Activity (Amber #A67A1E)
+       24% -> y = 427 - 0.24*309 = 352.84
+       39% -> y = 427 - 0.39*309 = 306.49
+        6% -> y = 427 - 0.06*309 = 408.46
+       52% -> y = 427 - 0.52*309 = 266.32
+       26% -> y = 427 - 0.26*309 = 346.66
+  -->
+  <polyline fill="none" stroke="#A67A1E" stroke-width="2.6" stroke-linejoin="miter"
+    points="58,352.8 222.7,352.8 222.7,306.5 370.9,306.5 370.9,408.5 618.0,408.5 618.0,266.3 840.4,266.3 840.4,346.7 889.8,346.7" />
+
+  <!-- Value Labels: GPU Util (bold dark) -->
+  <g text-anchor="middle" font-size="13.5" font-weight="700" fill="#22252A">
+    <text x="140.4" y="282">44%</text>
+    <text x="296.8" y="239">58%</text>
+    <text x="494.5" y="384">11%</text>
+    <text x="729.2" y="168">81%</text>
+    <text x="865.1" y="257">52%</text>
+  </g>
+
+  <!-- Value Labels: SM Activity (regular muted) -->
+  <g text-anchor="middle" font-size="13" fill="#4A4C52">
+    <text x="140.4" y="344">24%</text>
+    <text x="296.8" y="298">39%</text>
+    <text x="494.5" y="423">6%</text>
+    <text x="729.2" y="257">52%</text>
+    <text x="865.1" y="338">26%</text>
+  </g>
+</svg>
+</body>
+</html>

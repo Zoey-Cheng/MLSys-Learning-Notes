@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>fig-08: Multi-token vocabulary summation vs. sampled-token update</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 920px;
+    height: 598px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 920px; height: 598px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 920 598" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t-prefix { font-size: 13.5px; font-weight: 700; fill: #1E293B; }
+      .t-chart-b { font-size: 15px; font-weight: 700; fill: #1759A0; }
+      .t-chart-g { font-size: 15px; font-weight: 700; fill: #2B5322; }
+      .t-val-b { font-size: 13px; font-weight: 700; fill: #1759A0; }
+      .t-val-g { font-size: 13px; font-weight: 700; fill: #2B5322; }
+      .t-axis { font-size: 13.5px; font-weight: 600; fill: #334155; }
+      .t-card-h { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .t-math { font-size: 15px; font-weight: 700; fill: #1E293B; }
+      .t-box-w { font-size: 14.5px; font-weight: 700; fill: #FFFFFF; }
+      .t-box-a { font-size: 14px; font-weight: 700; fill: #7A4B0C; }
+      .t-note { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .t-red { font-size: 13px; font-weight: 700; fill: #B22222; }
+      .t-foot1 { font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .t-foot2 { font-size: 12px; font-weight: 400; fill: #94A3B8; }
+      .bar-s { fill: #1759A0; stroke: #12467E; stroke-width: 1.2; }
+      .bar-t { fill: #E7F3E2; stroke: #6D9F5A; stroke-width: 1.3; }
+      .box-train { fill: #1759A0; stroke: #12467E; stroke-width: 1.4; }
+      .box-const { fill: #FBF0DA; stroke: #B97B23; stroke-width: 1.4; }
+      .box-data { fill: #EFECE6; stroke: #A39F97; stroke-width: 1.4; }
+      .box-white { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1.4; }
+      .line-conn { fill: none; stroke: #64748B; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="920" height="598" fill="#FFFFFF" />
+
+  <!-- ==================== TOP PREFIX PILL ==================== -->
+  <rect x="358" y="16" width="204" height="34" rx="7" class="box-data" />
+  <text x="460" y="38" text-anchor="middle" class="t-prefix">prefix: 2+3? Answer is</text>
+
+  <!-- ==================== LEFT BAR CHART: STUDENT p_S ==================== -->
+  <text x="220" y="70" text-anchor="middle" class="t-chart-b">student p<tspan dy="3" font-size="11">S</tspan><tspan dy="-3"> (trainable)</tspan></text>
+
+  <!-- Baseline y = 192; max height = 90px for 0.50 -> scale 180px per 1.0 -->
+  <line x1="62" y1="192" x2="394" y2="192" stroke="#64748B" stroke-width="1.3" />
+
+  <!-- 4: 0.30 (h=54) -->
+  <rect x="70" y="138" width="42" height="54" rx="3" class="bar-s" />
+  <ellipse cx="91" cy="126" rx="24" ry="12" fill="none" stroke="#1759A0" stroke-width="1.8" />
+  <text x="91" y="131" text-anchor="middle" class="t-val-b">0.30</text>
+  <text x="91" y="212" text-anchor="middle" class="t-axis">4</text>
+  <text x="91" y="231" text-anchor="middle" class="t-val-b" style="font-size:12.5px;">sampled</text>
+
+  <!-- 5: 0.40 (h=72) -->
+  <rect x="139" y="120" width="42" height="72" rx="3" class="bar-s" />
+  <text x="160" y="113" text-anchor="middle" class="t-val-b">0.40</text>
+  <text x="160" y="212" text-anchor="middle" class="t-axis">5</text>
+
+  <!-- 6: 0.15 (h=27) -->
+  <rect x="208" y="165" width="42" height="27" rx="3" class="bar-s" />
+  <text x="229" y="158" text-anchor="middle" class="t-val-b">0.15</text>
+  <text x="229" y="212" text-anchor="middle" class="t-axis">6</text>
+
+  <!-- .: 0.10 (h=18) -->
+  <rect x="277" y="174" width="42" height="18" rx="3" class="bar-s" />
+  <text x="298" y="167" text-anchor="middle" class="t-val-b">0.10</text>
+  <text x="298" y="212" text-anchor="middle" class="t-axis">.</text>
+
+  <!-- Other: 0.05 (h=9) -->
+  <rect x="346" y="183" width="42" height="9" rx="2" class="bar-s" />
+  <text x="367" y="176" text-anchor="middle" class="t-val-b">0.05</text>
+  <text x="367" y="212" text-anchor="middle" class="t-axis">Other</text>
+
+  <!-- ==================== RIGHT BAR CHART: TEACHER p_T ==================== -->
+  <text x="692" y="70" text-anchor="middle" class="t-chart-g">teacher p<tspan dy="3" font-size="11">T</tspan><tspan dy="-3"> (frozen)</tspan></text>
+
+  <line x1="534" y1="192" x2="866" y2="192" stroke="#64748B" stroke-width="1.3" />
+
+  <!-- 4: 0.20 (h=36) -->
+  <rect x="542" y="156" width="42" height="36" rx="3" class="bar-t" />
+  <text x="563" y="149" text-anchor="middle" class="t-val-g">0.20</text>
+  <text x="563" y="212" text-anchor="middle" class="t-axis">4</text>
+
+  <!-- 5: 0.50 (h=90) -->
+  <rect x="611" y="102" width="42" height="90" rx="3" class="bar-t" />
+  <text x="632" y="95" text-anchor="middle" class="t-val-g">0.50</text>
+  <text x="632" y="212" text-anchor="middle" class="t-axis">5</text>
+
+  <!-- 6: 0.15 (h=27) -->
+  <rect x="680" y="165" width="42" height="27" rx="3" class="bar-t" />
+  <text x="701" y="158" text-anchor="middle" class="t-val-g">0.15</text>
+  <text x="701" y="212" text-anchor="middle" class="t-axis">6</text>
+
+  <!-- .: 0.10 (h=18) -->
+  <rect x="749" y="174" width="42" height="18" rx="3" class="bar-t" />
+  <text x="770" y="167" text-anchor="middle" class="t-val-g">0.10</text>
+  <text x="770" y="212" text-anchor="middle" class="t-axis">.</text>
+
+  <!-- Other: 0.05 (h=9) -->
+  <rect x="818" y="183" width="42" height="9" rx="2" class="bar-t" />
+  <text x="839" y="176" text-anchor="middle" class="t-val-g">0.05</text>
+  <text x="839" y="212" text-anchor="middle" class="t-axis">Other</text>
+
+  <!-- ==================== BOTTOM-LEFT CARD: MULTI-TOKEN ==================== -->
+  <rect x="20" y="244" width="426" height="292" rx="12" class="box-white" />
+  <text x="38" y="274" class="t-card-h">Multi-token: forward KL / top-k truncation</text>
+
+  <!-- Outer full-vocab frame -->
+  <rect x="70" y="286" width="324" height="55" rx="9" fill="none" stroke="#475569" stroke-width="1.8" />
+  <!-- Dashed top-k frame around 4 and 5 -->
+  <rect x="74" y="290" width="128" height="47" rx="7" fill="none" stroke="#B97B23" stroke-width="1.7" stroke-dasharray="5 3" />
+
+  <!-- 5 token cells -->
+  <rect x="78" y="294" width="58" height="39" rx="6" class="box-white" />
+  <text x="107" y="319" text-anchor="middle" class="t-math">4</text>
+
+  <rect x="141" y="294" width="58" height="39" rx="6" class="box-white" />
+  <text x="170" y="319" text-anchor="middle" class="t-math">5</text>
+
+  <rect x="204" y="294" width="58" height="39" rx="6" class="box-white" />
+  <text x="233" y="319" text-anchor="middle" class="t-math">6</text>
+
+  <rect x="267" y="294" width="58" height="39" rx="6" class="box-white" />
+  <text x="296" y="319" text-anchor="middle" class="t-math">.</text>
+
+  <rect x="330" y="294" width="58" height="39" rx="6" class="box-white" />
+  <text x="359" y="319" text-anchor="middle" class="t-math" style="font-size:13.5px;">Other</text>
+
+  <!-- Side labels for full / k=2 -->
+  <text x="401" y="309" class="t-note" style="font-weight:600;font-size:11.5px;">full</text>
+  <text x="401" y="328" class="t-box-a" style="font-size:12px;">k = 2</text>
+
+  <line x1="233" y1="341" x2="233" y2="352" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Formula box -->
+  <rect x="88" y="355" width="286" height="42" rx="9" class="box-white" />
+  <text x="231" y="381" text-anchor="middle" class="t-math">−Σ<tspan dy="3" font-size="10.5">v∈K</tspan><tspan dy="-3"> p</tspan><tspan dy="3" font-size="10.5">T</tspan><tspan dy="-3">(v) · log p</tspan><tspan dy="3" font-size="10.5">S</tspan><tspan dy="-3">(v)</tspan></text>
+
+  <line x1="231" y1="397" x2="231" y2="412" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Student backward -->
+  <rect x="126" y="416" width="212" height="43" rx="10" class="box-train" />
+  <text x="232" y="443" text-anchor="middle" class="t-box-w">student backward</text>
+
+  <!-- Left card footnote -->
+  <text x="232" y="490" text-anchor="middle" class="t-note">Full-vocab matches the forward KL gradient;</text>
+  <text x="232" y="510" text-anchor="middle" class="t-note">top-k keeps k terms without renormalizing.</text>
+
+  <!-- ==================== BOTTOM-RIGHT CARD: SINGLE-TOKEN ==================== -->
+  <rect x="468" y="244" width="432" height="292" rx="12" class="box-white" />
+  <text x="486" y="274" class="t-card-h">Single-token: sampled reverse KL</text>
+
+  <!-- Formula box 1: Delta -->
+  <rect x="515" y="292" width="338" height="42" rx="9" class="box-white" />
+  <text x="684" y="318" text-anchor="middle" class="t-math">Δ = log 0.20 − log 0.30 ≈ −0.405</text>
+
+  <line x1="684" y1="334" x2="684" y2="349" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Detach box -->
+  <rect x="562" y="353" width="244" height="42" rx="9" class="box-const" />
+  <text x="684" y="379" text-anchor="middle" class="t-box-a">detach: treat sg(Δ) as constant</text>
+
+  <line x1="684" y1="395" x2="684" y2="410" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Formula box 2: -sg(Delta) log p_S("4") -->
+  <rect x="550" y="414" width="268" height="42" rx="9" class="box-white" />
+  <text x="684" y="440" text-anchor="middle" class="t-math">−sg(Δ) · log p<tspan dy="3" font-size="10.5">S</tspan><tspan dy="-3">("4")</tspan></text>
+
+  <line x1="684" y1="456" x2="684" y2="471" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Student backward -->
+  <rect x="576" y="475" width="214" height="43" rx="10" class="box-train" />
+  <text x="683" y="502" text-anchor="middle" class="t-box-w">student backward</text>
+
+  <!-- Red annotation -->
+  <text x="801" y="494" class="t-red">Pushes down</text>
+  <text x="801" y="511" class="t-red">"4"</text>
+
+  <!-- ==================== GLOBAL FOOTER ==================== -->
+  <text x="460" y="562" text-anchor="middle" class="t-foot1" style="font-size:11.8px;">For a fixed prefix and student rollout, the right branch estimates the reverse KL gradient; sampling 1 token still updates all logits via softmax.</text>
+  <text x="460" y="582" text-anchor="middle" class="t-foot2">"Other" merges remaining tokens for display only; the loss is still computed per vocabulary token.</text>
+</svg>
+</body>
+</html>

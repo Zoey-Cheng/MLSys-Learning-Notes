@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 800px;
+    height: 528px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; width: 800px; height: 528px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 800 528" width="800" height="528" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="528" fill="#FFFFFF" />
+
+  <!-- ==================== Panel 1: MHA (Top-Left) ==================== -->
+  <g transform="translate(16, 16)">
+    <rect x="0" y="0" width="375" height="239" rx="10" fill="#FAF9F6" stroke="#E0DDD5" stroke-width="1.2" />
+    <text x="187.5" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E1E">MHA</text>
+    <text x="187.5" y="55" text-anchor="middle" font-size="13" fill="#3A3832">n_kv = n_head（基线）</text>
+
+    <g stroke="#8C8980" stroke-width="1.15">
+      <line x1="100.5" y1="116" x2="100.5" y2="162" />
+      <line x1="158.5" y1="116" x2="158.5" y2="162" />
+      <line x1="216.5" y1="116" x2="216.5" y2="162" />
+      <line x1="274.5" y1="116" x2="274.5" y2="162" />
+    </g>
+
+    <g>
+      <rect x="76.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="100.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">1</tspan></text>
+      <rect x="134.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="158.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">2</tspan></text>
+      <rect x="192.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="216.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">3</tspan></text>
+      <rect x="250.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="274.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">4</tspan></text>
+    </g>
+
+    <g>
+      <rect x="76.5" y="162" width="48" height="30" rx="6" fill="#E2F5EE" stroke="#2E8B6E" stroke-width="1.2" />
+      <text x="100.5" y="182" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0F523D">K<tspan dy="3" font-size="9.5">1</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="9.5">1</tspan></text>
+      <rect x="134.5" y="162" width="48" height="30" rx="6" fill="#E2F5EE" stroke="#2E8B6E" stroke-width="1.2" />
+      <text x="158.5" y="182" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0F523D">K<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="9.5">2</tspan></text>
+      <rect x="192.5" y="162" width="48" height="30" rx="6" fill="#E2F5EE" stroke="#2E8B6E" stroke-width="1.2" />
+      <text x="216.5" y="182" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0F523D">K<tspan dy="3" font-size="9.5">3</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="9.5">3</tspan></text>
+      <rect x="250.5" y="162" width="48" height="30" rx="6" fill="#E2F5EE" stroke="#2E8B6E" stroke-width="1.2" />
+      <text x="274.5" y="182" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0F523D">K<tspan dy="3" font-size="9.5">4</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="9.5">4</tspan></text>
+    </g>
+
+    <text x="187.5" y="220" text-anchor="middle" font-size="13" fill="#2B2A27">缓存：4 份 KV（基线）</text>
+  </g>
+
+  <!-- ==================== Panel 2: MQA (Top-Right) ==================== -->
+  <g transform="translate(409, 16)">
+    <rect x="0" y="0" width="375" height="239" rx="10" fill="#FAF9F6" stroke="#E0DDD5" stroke-width="1.2" />
+    <text x="187.5" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E1E">MQA</text>
+    <text x="187.5" y="55" text-anchor="middle" font-size="13" fill="#3A3832">n_kv = 1（所有 Q 头共享）</text>
+
+    <g stroke="#8C8980" stroke-width="1.15">
+      <line x1="100.5" y1="116" x2="187.5" y2="162" />
+      <line x1="158.5" y1="116" x2="187.5" y2="162" />
+      <line x1="216.5" y1="116" x2="187.5" y2="162" />
+      <line x1="274.5" y1="116" x2="187.5" y2="162" />
+    </g>
+
+    <g>
+      <rect x="76.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="100.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">1</tspan></text>
+      <rect x="134.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="158.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">2</tspan></text>
+      <rect x="192.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="216.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">3</tspan></text>
+      <rect x="250.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="274.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">4</tspan></text>
+    </g>
+
+    <g>
+      <rect x="149.5" y="162" width="76" height="30" rx="6" fill="#E2F5EE" stroke="#2E8B6E" stroke-width="1.2" />
+      <text x="187.5" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#0F523D">K V</text>
+    </g>
+
+    <text x="187.5" y="220" text-anchor="middle" font-size="13" fill="#2B2A27">缓存：1 份 KV（↓ n_head×）</text>
+  </g>
+
+  <!-- ==================== Panel 3: GQA (Bottom-Left) ==================== -->
+  <g transform="translate(16, 273)">
+    <rect x="0" y="0" width="375" height="239" rx="10" fill="#FAF9F6" stroke="#E0DDD5" stroke-width="1.2" />
+    <text x="187.5" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E1E">GQA</text>
+    <text x="187.5" y="55" text-anchor="middle" font-size="13" fill="#3A3832">n_kv = G（例：G = 2）</text>
+
+    <g stroke="#8C8980" stroke-width="1.15">
+      <line x1="100.5" y1="116" x2="129.5" y2="162" />
+      <line x1="158.5" y1="116" x2="129.5" y2="162" />
+      <line x1="216.5" y1="116" x2="245.5" y2="162" />
+      <line x1="274.5" y1="116" x2="245.5" y2="162" />
+    </g>
+
+    <g>
+      <rect x="76.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="100.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">1</tspan></text>
+      <rect x="134.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="158.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">2</tspan></text>
+      <rect x="192.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="216.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">3</tspan></text>
+      <rect x="250.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="274.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">4</tspan></text>
+    </g>
+
+    <g>
+      <rect x="96.5" y="162" width="66" height="30" rx="6" fill="#E2F5EE" stroke="#2E8B6E" stroke-width="1.2" />
+      <text x="129.5" y="182" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0F523D">K<tspan dy="3" font-size="9.5">1</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="9.5">1</tspan></text>
+      <rect x="212.5" y="162" width="66" height="30" rx="6" fill="#E2F5EE" stroke="#2E8B6E" stroke-width="1.2" />
+      <text x="245.5" y="182" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0F523D">K<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="9.5">2</tspan></text>
+    </g>
+
+    <text x="187.5" y="220" text-anchor="middle" font-size="13" fill="#2B2A27">缓存：G 份 KV（↓ (n_head / G)×）</text>
+  </g>
+
+  <!-- ==================== Panel 4: MLA (Bottom-Right) ==================== -->
+  <g transform="translate(409, 273)">
+    <rect x="0" y="0" width="375" height="239" rx="10" fill="#FAF9F6" stroke="#E0DDD5" stroke-width="1.2" />
+    <text x="187.5" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E1E">MLA</text>
+    <text x="187.5" y="55" text-anchor="middle" font-size="13" fill="#3A3832">1 份低秩隐向量 c（用时按头还原）</text>
+
+    <g stroke="#9E9B93" stroke-width="1.15" stroke-dasharray="4 3">
+      <line x1="100.5" y1="116" x2="187.5" y2="162" />
+      <line x1="158.5" y1="116" x2="187.5" y2="162" />
+      <line x1="216.5" y1="116" x2="187.5" y2="162" />
+      <line x1="274.5" y1="116" x2="187.5" y2="162" />
+    </g>
+
+    <g>
+      <rect x="76.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="100.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">1</tspan></text>
+      <rect x="134.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="158.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">2</tspan></text>
+      <rect x="192.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="216.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">3</tspan></text>
+      <rect x="250.5" y="86" width="48" height="30" rx="6" fill="#EDEBFD" stroke="#6B60C7" stroke-width="1.2" />
+      <text x="274.5" y="106" text-anchor="middle" font-size="14.5" font-weight="600" fill="#3B318E">Q<tspan dy="3" font-size="10">4</tspan></text>
+    </g>
+
+    <g>
+      <rect x="124.5" y="162" width="126" height="30" rx="6" fill="#F8EAD3" stroke="#A67532" stroke-width="1.2" />
+      <text x="187.5" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#6B430C">latent c</text>
+    </g>
+
+    <text x="187.5" y="220" text-anchor="middle" font-size="13" fill="#2B2A27">缓存：1 份低维 c（V3 vs MHA ↓ ~57×）</text>
+  </g>
+</svg>
+</body>
+</html>

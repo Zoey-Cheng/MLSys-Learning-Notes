@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 760px;
+    height: 480px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480">
+  <defs>
+    <marker id="axis-arr" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#CBD5E1" />
+    </marker>
+    <marker id="green-arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#059669" />
+    </marker>
+    <marker id="slate-arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#64748B" />
+    </marker>
+  </defs>
+
+  <rect width="760" height="480" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="380" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#1E293B">Curved DDPM Path vs. Straight-Line Flow Matching Path</text>
+
+  <!-- Coordinate Axes -->
+  <line x1="28" y1="426" x2="28" y2="70" stroke="#CBD5E1" stroke-width="1.6" marker-end="url(#axis-arr)" />
+  <line x1="28" y1="426" x2="736" y2="426" stroke="#CBD5E1" stroke-width="1.6" marker-end="url(#axis-arr)" />
+
+  <!-- Straight Green Flow Matching Path: (76, 390) -> (644, 118) -->
+  <!-- Midpoint: (360, 254), slope = -272/568 = -0.4789, perp vector ~(0.432, 0.902) -->
+  <line x1="76" y1="390" x2="304" y2="281" stroke="#059669" stroke-width="3" marker-end="url(#green-arr)" />
+  <line x1="300" y1="283" x2="644" y2="118" stroke="#059669" stroke-width="3" />
+
+  <!-- Midpoint tick at t=0.5 -->
+  <line x1="355" y1="244" x2="365" y2="264" stroke="#059669" stroke-width="2.4" stroke-linecap="round" />
+  <text x="328" y="233" text-anchor="middle" font-size="13.5" font-weight="600" fill="#047857">t = 0.5</text>
+
+  <!-- Flow Matching Annotation -->
+  <text x="88" y="176" font-size="14.5" font-weight="600" fill="#047857">flow matching:  x<tspan dy="3" font-size="10.5">t</tspan><tspan dy="-3"> = (1 − t)·x</tspan><tspan dy="3" font-size="10.5">0</tspan><tspan dy="-3"> + t·ε</tspan></text>
+  <text x="88" y="201" font-size="14" font-style="italic" fill="#047857">Constant velocity  v = ε − x<tspan dy="3" font-size="10">0</tspan></text>
+  <!-- Dashed leader line to green path -->
+  <line x1="184" y1="214" x2="212" y2="320" stroke="#86EFAC" stroke-width="1.5" stroke-dasharray="4,4" />
+
+  <!-- Curved DDPM Path: (76, 390) -> (644, 118) with control point (545, 396) -->
+  <!-- Split into segments with directional arrowheads along curve -->
+  <path d="M 76,390 C 260,392 435,360 538,266 C 588,220 622,172 644,118" fill="none" stroke="#64748B" stroke-width="2.8" />
+  <!-- Arrowheads placed accurately on curve tangents -->
+  <path d="M 244,381 L 257,380" fill="none" stroke="#64748B" stroke-width="2.8" marker-end="url(#slate-arr)" />
+  <path d="M 492,302 L 502,295" fill="none" stroke="#64748B" stroke-width="2.8" marker-end="url(#slate-arr)" />
+  <path d="M 615,180 L 621,168" fill="none" stroke="#64748B" stroke-width="2.8" marker-end="url(#slate-arr)" />
+
+  <!-- Curve annotation -->
+  <text x="515" y="355" font-size="14" font-style="italic" fill="#64748B">Direction changes with t</text>
+  <!-- Dashed leader line from bottom formula to curve -->
+  <line x1="418" y1="438" x2="432" y2="372" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,4" />
+
+  <!-- Bottom DDPM Formula with crisp overbar on alpha -->
+  <g transform="translate(262, 456)" fill="#475569" font-size="14.5">
+    <text x="0" y="0" font-weight="500">DDPM:  x<tspan dy="3" font-size="10.5">t</tspan><tspan dy="-3"> = √α</tspan><tspan dy="3" font-size="10.5">t</tspan><tspan dy="-3">·x</tspan><tspan dy="3" font-size="10.5">0</tspan><tspan dy="-3"> + √(1 − α</tspan><tspan dy="3" font-size="10.5">t</tspan><tspan dy="-3">)·ε   (nonlinear coeffs → curved)</tspan></text>
+    <!-- Crisp horizontal overbars directly above both α characters -->
+    <line x1="89.5" y1="-11.5" x2="97.5" y2="-11.5" stroke="#475569" stroke-width="1.35" stroke-linecap="round" />
+    <line x1="178.5" y1="-11.5" x2="186.5" y2="-11.5" stroke="#475569" stroke-width="1.35" stroke-linecap="round" />
+  </g>
+
+  <!-- Start Point x_0 (data) -->
+  <circle cx="76" cy="390" r="7.5" fill="#2563EB" />
+  <text x="64" y="368" font-size="13" font-weight="600" fill="#047857">t = 0</text>
+  <text x="76" y="416" text-anchor="middle" font-size="15" font-weight="700" fill="#2563EB">x<tspan dy="3" font-size="11">0</tspan><tspan dy="-3"> (data)</tspan></text>
+
+  <!-- End Point epsilon (noise) -->
+  <circle cx="644" cy="118" r="7.5" fill="#D97706" />
+  <text x="612" y="102" text-anchor="middle" font-size="13.5" font-weight="600" fill="#047857">t = 1</text>
+  <text x="660" y="114" font-size="15.5" font-weight="700" fill="#D97706">ε (noise)</text>
+</svg>
+</body>
+</html>

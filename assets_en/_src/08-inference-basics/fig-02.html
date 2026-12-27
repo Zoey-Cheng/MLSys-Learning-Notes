@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 800px;
+    height: 404px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; width: 800px; height: 404px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 800 404" width="800" height="404" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="404" fill="#FFFFFF" />
+
+  <!-- Axes -->
+  <g stroke="#9E9B93" stroke-width="1.3" fill="none">
+    <line x1="68" y1="44" x2="68" y2="334" />
+    <line x1="68" y1="334" x2="774" y2="334" />
+  </g>
+
+  <!-- Axis Labels -->
+  <text x="20" y="28" font-size="14.5" font-weight="500" fill="#2B2A27">Throughput (tokens/s)</text>
+  <text x="774" y="358" text-anchor="end" font-size="14.5" font-weight="500" fill="#2B2A27">Concurrency →</text>
+
+  <!-- Legend (top-right) -->
+  <g>
+    <line x1="538" y1="36" x2="566" y2="36" stroke="#B87314" stroke-width="2.8" stroke-linecap="round" />
+    <text x="575" y="41" font-size="14" font-weight="500" fill="#2B2A27">TPS (raw throughput)</text>
+    <line x1="538" y1="61" x2="566" y2="61" stroke="#116F52" stroke-width="2.8" stroke-linecap="round" />
+    <text x="575" y="66" font-size="14" font-weight="500" fill="#2B2A27">Goodput (meets SLO)</text>
+  </g>
+
+  <!-- Vertical dashed guide lines -->
+  <g stroke="#C8C5BD" stroke-width="1.2" stroke-dasharray="4 4" fill="none">
+    <line x1="316" y1="164" x2="316" y2="334" />
+    <line x1="524" y1="114" x2="524" y2="334" />
+  </g>
+
+  <!-- TPS curve (amber): rises smoothly through saturation peak at (524, 114), then gently degrades -->
+  <path
+    d="M 68 308 C 158 286, 246 184, 316 156 C 386 128, 454 114, 524 114 C 605 114, 678 130, 748 156"
+    fill="none"
+    stroke="#B87314"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Goodput curve (teal): tracks just below/along TPS up to earlier peak at (316, 164), then drops sharply -->
+  <path
+    d="M 68 308 C 160 292, 245 202, 316 164 C 452 192, 600 252, 748 316"
+    fill="none"
+    stroke="#116F52"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Peak marker dots -->
+  <circle cx="316" cy="164" r="5.5" fill="#116F52" stroke="#FFFFFF" stroke-width="1.5" />
+  <circle cx="524" cy="114" r="5.5" fill="#B87314" stroke="#FFFFFF" stroke-width="1.5" />
+
+  <!-- Peak annotations -->
+  <text x="278" y="132" text-anchor="middle" font-size="13.5" font-weight="500" fill="#2B2A27">Goodput peak (earlier)</text>
+  <text x="524" y="96" text-anchor="middle" font-size="13.5" font-weight="500" fill="#2B2A27">TPS saturation point</text>
+
+  <!-- Right-side diverging region note -->
+  <text x="762" y="198" text-anchor="end" font-size="13" font-weight="400" fill="#2B2A27">Right: TPS still outputs tokens,</text>
+  <text x="762" y="218" text-anchor="end" font-size="13" font-weight="400" fill="#2B2A27">but many requests exceed SLO</text>
+
+  <!-- Bottom interval bracket between Goodput peak and TPS saturation -->
+  <g stroke="#9E9B93" stroke-width="1.2" fill="none">
+    <line x1="316" y1="354" x2="524" y2="354" />
+    <line x1="316" y1="349" x2="316" y2="359" />
+    <line x1="524" y1="349" x2="524" y2="359" />
+  </g>
+  <text x="420" y="384" text-anchor="middle" font-size="13.5" font-weight="500" fill="#2B2A27">This region: TPS still rises, while Goodput already drops</text>
+</svg>
+</body>
+</html>

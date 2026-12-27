@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 714px; height: 292px; overflow: hidden;
+    background: #ffffff;
+    font-family: "Times New Roman", Georgia, serif;
+    color: #111827;
+  }
+</style>
+</head>
+<body>
+<svg width="714" height="292" viewBox="0 0 714 292" xmlns="http://www.w3.org/2000/svg">
+  <!-- Left matrix: Input Matrix X (5 rows x 6 cols, cell 36x36) -->
+  <g transform="translate(56, 48)">
+    <!-- Row labels -->
+    <g font-size="22" text-anchor="end" fill="#111827">
+      <text x="-14" y="26">0</text>
+      <text x="-14" y="62">1</text>
+      <text x="-14" y="98">2</text>
+      <text x="-14" y="134">3</text>
+      <text x="-14" y="170">4</text>
+    </g>
+    <!-- 5x6 cyan cells -->
+    <rect x="0" y="0" width="216" height="180" fill="#00B0F0" stroke="#1E293B" stroke-width="1.2" />
+    <g stroke="#1E293B" stroke-width="1">
+      <line x1="36"  y1="0" x2="36"  y2="180" />
+      <line x1="72"  y1="0" x2="72"  y2="180" />
+      <line x1="108" y1="0" x2="108" y2="180" />
+      <line x1="144" y1="0" x2="144" y2="180" />
+      <line x1="180" y1="0" x2="180" y2="180" />
+      <line x1="0" y1="36"  x2="216" y2="36" />
+      <line x1="0" y1="72"  x2="216" y2="72" />
+      <line x1="0" y1="108" x2="216" y2="108" />
+      <line x1="0" y1="144" x2="216" y2="144" />
+    </g>
+    <text x="108" y="218" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="21" font-weight="500" text-anchor="middle" fill="#111827">Input Matrix <tspan font-family="Georgia, serif" font-style="italic">X</tspan></text>
+  </g>
+
+  <!-- Center Legend -->
+  <g transform="translate(316, 94)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="19" fill="#111827">
+    <rect x="0" y="0" width="34" height="34" fill="#00B050" stroke="#1E293B" stroke-width="1.1" />
+    <text x="46" y="24">Unmasked</text>
+    <rect x="0" y="52" width="34" height="34" fill="#FFFF00" stroke="#1E293B" stroke-width="1.1" />
+    <text x="46" y="76">Masked</text>
+  </g>
+
+  <!-- Right matrix: Causal Mask Matrix (5 rows x 5 cols, cell 36x36) -->
+  <g transform="translate(510, 48)">
+    <!-- Col labels -->
+    <g font-size="22" text-anchor="middle" fill="#111827">
+      <text x="18"  y="-12">0</text>
+      <text x="54"  y="-12">1</text>
+      <text x="90"  y="-12">2</text>
+      <text x="126" y="-12">3</text>
+      <text x="162" y="-12">4</text>
+    </g>
+    <!-- Row labels -->
+    <g font-size="22" text-anchor="end" fill="#111827">
+      <text x="-14" y="26">0</text>
+      <text x="-14" y="62">1</text>
+      <text x="-14" y="98">2</text>
+      <text x="-14" y="134">3</text>
+      <text x="-14" y="170">4</text>
+    </g>
+    <!-- Background yellow, lower triangle green -->
+    <rect x="0" y="0" width="180" height="180" fill="#FFFF00" stroke="#1E293B" stroke-width="1.2" />
+    <polygon points="0,0 36,0 36,36 72,36 72,72 108,72 108,108 144,108 144,144 180,144 180,180 0,180" fill="#00B050" />
+    <g stroke="#1E293B" stroke-width="1">
+      <line x1="36"  y1="0" x2="36"  y2="180" />
+      <line x1="72"  y1="0" x2="72"  y2="180" />
+      <line x1="108" y1="0" x2="108" y2="180" />
+      <line x1="144" y1="0" x2="144" y2="180" />
+      <line x1="0" y1="36"  x2="180" y2="36" />
+      <line x1="0" y1="72"  x2="180" y2="72" />
+      <line x1="0" y1="108" x2="180" y2="108" />
+      <line x1="0" y1="144" x2="180" y2="144" />
+      <rect x="0" y="0" width="180" height="180" fill="none" stroke="#1E293B" stroke-width="1.2" />
+    </g>
+    <text x="90" y="218" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="21" font-weight="500" text-anchor="middle" fill="#111827">Mask Matrix</text>
+  </g>
+</svg>
+</body>
+</html>

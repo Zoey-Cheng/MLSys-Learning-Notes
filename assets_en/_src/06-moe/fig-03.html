@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 880px;
+    height: 460px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1E293B;
+    overflow: hidden;
+  }
+  svg { display: block; width: 880px; height: 460px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 880 460" xmlns="http://www.w3.org/2000/svg">
+  <rect width="880" height="460" fill="#FFFFFF" />
+
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#8C867D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#1E6B50" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Title & subtitle -->
+  <text x="440" y="34" text-anchor="middle" font-size="21" font-weight="700" fill="#18181B">Aux Loss Full Picture: Forward + Backward</text>
+  <text x="440" y="61" text-anchor="middle" font-size="15.5" font-weight="500" fill="#52525B">f discrete count · P continuous mean · softmax sum-to-1 forms zero-sum</text>
+
+  <!-- Section header -->
+  <text x="440" y="108" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="0.5" fill="#18181B">FORWARD</text>
+
+  <!-- Top box: probs = softmax(router_logits) [B·T, N] -->
+  <rect x="218" y="132" width="444" height="48" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.5" />
+  <text x="440" y="162" text-anchor="middle" font-size="17" font-weight="500" fill="#27272A">probs = softmax(router_logits) [B·T, N]</text>
+
+  <!-- Branching arrows -->
+  <path d="M 440 180 L 440 202 L 194 202 L 194 226" fill="none" stroke="#9A948A" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+  <path d="M 440 202 L 688 202 L 688 226" fill="none" stroke="#9A948A" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+
+  <!-- Left branch: differentiable P -->
+  <rect x="58" y="230" width="272" height="48" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.5" />
+  <text x="194" y="260" text-anchor="middle" font-size="16" font-weight="500" fill="#1E293B">mean axis=0 (all tokens)</text>
+
+  <path d="M 194 278 L 194 306" fill="none" stroke="#1E6B50" stroke-width="1.5" marker-end="url(#arrow-teal)" />
+
+  <rect x="130" y="310" width="128" height="48" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.5" />
+  <text x="194" y="341" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">P [N]</text>
+
+  <!-- Right branch: non-differentiable f (dashed) -->
+  <rect x="550" y="230" width="276" height="48" rx="8" fill="#F2F0EB" stroke="#8C867D" stroke-width="1.5" stroke-dasharray="6,4" />
+  <text x="688" y="260" text-anchor="middle" font-size="16" font-weight="500" fill="#27272A">topk(K) + count (selected only)</text>
+
+  <path d="M 688 278 L 688 306" fill="none" stroke="#8C867D" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-gray)" />
+
+  <rect x="624" y="310" width="128" height="48" rx="8" fill="#F2F0EB" stroke="#8C867D" stroke-width="1.5" stroke-dasharray="6,4" />
+  <text x="688" y="341" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">f [N]</text>
+
+  <!-- Converging arrows into multiply circle -->
+  <path d="M 194 358 L 414 402" fill="none" stroke="#1E6B50" stroke-width="1.7" marker-end="url(#arrow-teal)" />
+  <path d="M 688 358 L 460 402" fill="none" stroke="#8C867D" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#arrow-gray)" />
+
+  <!-- Bottom pipeline: (x) -> [Σ over N] -> [× α · N] -> [L_aux] -->
+  <circle cx="437" cy="416" r="20" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.5" />
+  <text x="437" y="423" text-anchor="middle" font-size="21" font-weight="700" fill="#18181B">×</text>
+
+  <path d="M 457 416 L 492 416" fill="none" stroke="#9A948A" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+
+  <rect x="496" y="392" width="96" height="48" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.5" />
+  <text x="544" y="422" text-anchor="middle" font-size="16.5" font-weight="500" fill="#27272A">Σ over N</text>
+
+  <path d="M 592 416 L 627 416" fill="none" stroke="#9A948A" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+
+  <rect x="631" y="392" width="96" height="48" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.5" />
+  <text x="679" y="422" text-anchor="middle" font-size="16.5" font-weight="500" fill="#27272A">× α · N</text>
+
+  <path d="M 727 416 L 762 416" fill="none" stroke="#9A948A" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+
+  <rect x="766" y="392" width="96" height="48" rx="8" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.6" />
+  <text x="814" y="422" text-anchor="middle" font-size="18.5" font-weight="700" fill="#18181B">L_aux</text>
+</svg>
+</body>
+</html>

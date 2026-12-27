@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 312px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1A1D21;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+</head>
+<body>
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg" width="960" height="312" viewBox="0 0 960 312">
+  <rect width="960" height="312" fill="#FFFFFF"/>
+
+  <!-- Top headers -->
+  <text x="30" y="30" font-size="15" font-weight="700" fill="#1A1D21">RL</text>
+  <text x="304" y="30" font-size="15" font-weight="700" fill="#1A1D21" text-anchor="middle">LLM</text>
+  <text x="735" y="30" font-size="15" font-weight="700" fill="#1A1D21" text-anchor="middle">Diffusion</text>
+
+  <!-- Dividers -->
+  <line x1="520" y1="46" x2="520" y2="270" stroke="#DDDCD5" stroke-width="1"/>
+  <line x1="30" y1="150" x2="930" y2="150" stroke="#DDDCD5" stroke-width="1"/>
+
+  <!-- Row 1: Rollout -->
+  <text x="30" y="96" font-size="14" font-weight="700" fill="#1A1D21">rollout</text>
+  <text x="30" y="115" font-size="12" fill="#767672">Inference</text>
+
+  <text x="287" y="70" font-size="12.5" fill="#284B70" text-anchor="middle">Generate token by token; 1 forward per token</text>
+  <text x="712" y="70" font-size="12.5" fill="#284B70" text-anchor="middle">Run full chain; 1 forward per step</text>
+
+  <!-- Row 2: Update -->
+  <text x="30" y="196" font-size="14" font-weight="700" fill="#1A1D21">update</text>
+  <text x="30" y="215" font-size="12" fill="#767672">Training forward</text>
+
+  <!-- Containers populated by JS -->
+  <g id="content"></g>
+
+  <!-- Bottom captions for update row -->
+  <line x1="136" y1="230" x2="438" y2="230" stroke="#B47218" stroke-width="3" stroke-linecap="round"/>
+  <text x="287" y="250" font-size="12" fill="#9D6010" text-anchor="middle">1 forward pass; compute logprobs in parallel</text>
+
+  <text x="712" y="250" font-size="12" fill="#9D6010" text-anchor="middle">1 forward per (x<tspan baseline-shift="sub" font-size="9">t</tspan>, x<tspan baseline-shift="sub" font-size="9">t&#8722;1</tspan>) pair (10 passes total)</text>
+
+  <!-- Legend -->
+  <line x1="150" y1="290" x2="184" y2="290" stroke="#B47218" stroke-width="3" stroke-linecap="round"/>
+  <text x="194" y="294" font-size="12" fill="#767672">Training forward (+ backward)</text>
+
+  <line x1="392" y1="290" x2="426" y2="290" stroke="#1D5A96" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="436" y="294" font-size="12" fill="#767672">Inference forward (no_grad)</text>
+</svg>
+
+<script>
+(function() {
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  const g = document.getElementById("content");
+
+  // Helper: draw LLM tokens at y
+  function drawLLMTokens(y, mode) {
+    for (let i = 0; i < 9; i++) {
+      const x = 136 + i * 36;
+      g.appendChild(el("rect", {
+        x, y, width: 14, height: 14, rx: 2.5,
+        fill: i < 3 ? "#E6E4DD" : "#FFFFFF",
+        stroke: "#9C9890", "stroke-width": "1.2"
+      }));
+    }
+    if (mode === "rollout") {
+      for (let i = 2; i < 8; i++) {
+        const x1 = 136 + i * 36 + 17;
+        const x2 = 136 + (i + 1) * 36 - 4;
+        const cy = y + 7;
+        g.appendChild(el("line", { x1, y1: cy, x2, y2: cy, stroke: "#1D5A96", "stroke-width": "2", "stroke-linecap": "round" }));
+        g.appendChild(el("path", { d: `M${x2 - 6},${cy - 4.5} L${x2 + 1},${cy} L${x2 - 6},${cy + 4.5}`, fill: "none", stroke: "#1D5A96", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      }
+      g.appendChild(el("text", { x: 143, y: y + 32, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "prompt"));
+      g.appendChild(el("text", { x: 341, y: y + 32, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "response"));
+    } else {
+      for (let i = 2; i < 8; i++) {
+        const x1 = 136 + i * 36 + 7;
+        const x2 = 136 + (i + 1) * 36 + 4;
+        const ym = y - 19;
+        g.appendChild(el("path", { d: `M${x1},${y - 2} Q${(x1 + x2) / 2},${ym} ${x2},${y - 3}`, fill: "none", stroke: "#B47218", "stroke-width": "1.6", "stroke-linecap": "round" }));
+        g.appendChild(el("path", { d: `M${x2 - 5.5},${y - 6} L${x2 + 0.5},${y - 2.5} L${x2 - 0.5},${y - 9.5}`, fill: "none", stroke: "#B47218", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      }
+    }
+  }
+
+  // Helper: draw 10-step diffusion chain at y
+  function drawDiffChain(y, color, strokeW) {
+    const startX = 560;
+    const step = 30;
+    const xT = el("text", { x: startX - 18, y: y + 5, "font-size": "13", "font-weight": "700", fill: "#1A1D21", "text-anchor": "middle" });
+    xT.innerHTML = 'x<tspan baseline-shift="sub" font-size="9.5">T</tspan>';
+    g.appendChild(xT);
+
+    for (let i = 0; i < 10; i++) {
+      const cx1 = startX + i * step;
+      const cx2 = startX + (i + 1) * step;
+      const ax1 = cx1 + 5;
+      const ax2 = cx2 - (i === 9 ? 9 : 6.5);
+      g.appendChild(el("line", { x1: ax1, y1: y, x2: ax2, y2: y, stroke: color, "stroke-width": strokeW, "stroke-linecap": "round" }));
+      g.appendChild(el("path", { d: `M${ax2 - 5.5},${y - 4.2} L${ax2 + 1},${y} L${ax2 - 5.5},${y + 4.2}`, fill: "none", stroke: color, "stroke-width": strokeW, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    }
+    for (let i = 0; i < 10; i++) {
+      const cx = startX + i * step;
+      g.appendChild(el("circle", { cx, cy: y, r: "3.6", fill: "#FFFFFF", stroke: "#1D5A96", "stroke-width": "1.8" }));
+    }
+    const endX = startX + 10 * step;
+    g.appendChild(el("circle", { cx: endX, cy: y, r: "6.2", fill: "#1D5A96" }));
+    const x0 = el("text", { x: endX + 18, y: y + 5, "font-size": "13", "font-weight": "700", fill: "#1A1D21", "text-anchor": "middle" });
+    x0.innerHTML = 'x<tspan baseline-shift="sub" font-size="9.5">0</tspan>';
+    g.appendChild(x0);
+  }
+
+  drawLLMTokens(93, "rollout");
+  drawDiffChain(100, "#1D5A96", "2");
+  drawLLMTokens(193, "update");
+  drawDiffChain(200, "#B47218", "2.4");
+})();
+</script>
+</body>
+</html>

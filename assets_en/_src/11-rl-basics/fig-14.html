@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 920px;
+    height: 396px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 920px; height: 396px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 920 396" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrSolid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/>
+    </marker>
+    <marker id="arrDash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#999999"/>
+    </marker>
+    <marker id="arrArc" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#555555"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="396" fill="#FFFFFF"/>
+
+  <!-- Center vertical divider -->
+  <line x1="414" y1="16" x2="414" y2="384" stroke="#E5E2DC" stroke-width="1.2"/>
+
+  <!-- ================= LEFT PANEL: pretrain / SFT ================= -->
+  <text x="22" y="34" font-size="16.5" font-weight="700" fill="#1E293B">pretrain / SFT  (sequence known)</text>
+
+  <!-- Token group labels -->
+  <text x="90" y="95" text-anchor="middle" font-size="12" fill="#888888">prompt</text>
+  <text x="278" y="95" text-anchor="middle" font-size="12" fill="#888888">response (from dataset)</text>
+
+  <!-- Left 5 token boxes -->
+  <g transform="translate(22, 110)">
+    <rect x="0"   y="0" width="62" height="40" rx="6" fill="#F1EFE8" stroke="#9E9B90" stroke-width="1.2"/>
+    <text x="31"  y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#263240">x<tspan dy="3" font-size="10">1</tspan></text>
+
+    <rect x="75"  y="0" width="62" height="40" rx="6" fill="#F1EFE8" stroke="#9E9B90" stroke-width="1.2"/>
+    <text x="106" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#263240">x<tspan dy="3" font-size="10">2</tspan></text>
+
+    <rect x="150" y="0" width="62" height="40" rx="6" fill="#EAF2FC" stroke="#6CA4E2" stroke-width="1.2"/>
+    <text x="181" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#185FA5">GT<tspan dy="3" font-size="10">1</tspan></text>
+
+    <rect x="225" y="0" width="62" height="40" rx="6" fill="#EAF2FC" stroke="#6CA4E2" stroke-width="1.2"/>
+    <text x="256" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#185FA5">GT<tspan dy="3" font-size="10">2</tspan></text>
+
+    <rect x="300" y="0" width="62" height="40" rx="6" fill="#EAF2FC" stroke="#6CA4E2" stroke-width="1.2"/>
+    <text x="331" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#185FA5">GT<tspan dy="3" font-size="10">3</tspan></text>
+  </g>
+
+  <!-- 5 down arrows into left blue bar -->
+  <line x1="53"  y1="150" x2="53"  y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="128" y1="150" x2="128" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="203" y1="150" x2="203" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="278" y1="150" x2="278" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="353" y1="150" x2="353" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+
+  <!-- Left blue bar -->
+  <rect x="22" y="184" width="362" height="36" rx="7" fill="#185FA5" stroke="#144D85" stroke-width="1.2"/>
+  <text x="203" y="207" text-anchor="middle" font-size="13.5" font-weight="600" fill="#FFFFFF">teacher forcing · 1 full-sequence forward</text>
+
+  <!-- 4 diagonal shifted arrows -->
+  <line x1="53"  y1="220" x2="124" y2="253" stroke="#999999" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrDash)"/>
+  <line x1="128" y1="220" x2="199" y2="253" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="203" y1="220" x2="274" y2="253" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="278" y1="220" x2="349" y2="253" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+
+  <!-- Left 4 loss pills -->
+  <rect x="103" y="258" width="50" height="27" rx="6" fill="#FFFFFF" stroke="#B0B0B0" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="128" y="276" text-anchor="middle" font-size="12.5" fill="#999999">mask</text>
+
+  <rect x="178" y="258" width="50" height="27" rx="6" fill="#185FA5"/>
+  <text x="203" y="276" text-anchor="middle" font-size="12.5" font-weight="600" fill="#FFFFFF">CE<tspan dy="2.5" font-size="9">1</tspan></text>
+
+  <rect x="253" y="258" width="50" height="27" rx="6" fill="#185FA5"/>
+  <text x="278" y="276" text-anchor="middle" font-size="12.5" font-weight="600" fill="#FFFFFF">CE<tspan dy="2.5" font-size="9">2</tspan></text>
+
+  <rect x="328" y="258" width="50" height="27" rx="6" fill="#185FA5"/>
+  <text x="353" y="276" text-anchor="middle" font-size="12.5" font-weight="600" fill="#FFFFFF">CE<tspan dy="2.5" font-size="9">3</tspan></text>
+
+  <!-- Left bracket -->
+  <path d="M 103 292 L 103 299 L 378 299 L 378 292" fill="none" stroke="#999999" stroke-width="1.2"/>
+
+  <!-- Left captions -->
+  <text x="203" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="#1E293B">L = mean CE over loss positions → 1 backward</text>
+  <text x="203" y="345" text-anchor="middle" font-size="12" fill="#888888">Output at pos t predicts token t+1</text>
+  <text x="203" y="364" text-anchor="middle" font-size="12" fill="#888888">SFT masks prompt positions; pretrain computes all</text>
+
+  <!-- ================= RIGHT PANEL: RLHF-PPO ================= -->
+  <text x="438" y="34" font-size="16.5" font-weight="700" fill="#1E293B">RLHF-PPO  (response unknown)</text>
+
+  <text x="438" y="57" font-size="13.5" font-weight="700" fill="#1E293B">① rollout</text>
+  <text x="800" y="57" text-anchor="end" font-size="12" fill="#888888">T serial steps: prefill + T−1 decodes</text>
+
+  <!-- Curved autoregressive arcs -->
+  <path d="M 469 109 Q 544 62, 616 105" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrArc)"/>
+  <text x="544" y="77" text-anchor="middle" font-size="12" fill="#555555">prefill</text>
+
+  <path d="M 622 109 Q 656 72, 691 105" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrArc)"/>
+  <text x="656" y="83" text-anchor="middle" font-size="12" fill="#555555">decode</text>
+
+  <path d="M 697 109 Q 731 72, 766 105" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrArc)"/>
+  <text x="731" y="83" text-anchor="middle" font-size="12" fill="#555555">decode</text>
+
+  <!-- Right 5 token boxes -->
+  <g transform="translate(438, 110)">
+    <rect x="0"   y="0" width="62" height="40" rx="6" fill="#F1EFE8" stroke="#9E9B90" stroke-width="1.2"/>
+    <text x="31"  y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#263240">x<tspan dy="3" font-size="10">1</tspan></text>
+
+    <rect x="75"  y="0" width="62" height="40" rx="6" fill="#F1EFE8" stroke="#9E9B90" stroke-width="1.2"/>
+    <text x="106" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#263240">x<tspan dy="3" font-size="10">2</tspan></text>
+
+    <rect x="150" y="0" width="62" height="40" rx="6" fill="#EAF2FC" stroke="#6CA4E2" stroke-width="1.2"/>
+    <text x="181" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#185FA5">a<tspan dy="3" font-size="10">1</tspan></text>
+
+    <rect x="225" y="0" width="62" height="40" rx="6" fill="#EAF2FC" stroke="#6CA4E2" stroke-width="1.2"/>
+    <text x="256" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#185FA5">a<tspan dy="3" font-size="10">2</tspan></text>
+
+    <rect x="300" y="0" width="62" height="40" rx="6" fill="#EAF2FC" stroke="#6CA4E2" stroke-width="1.2"/>
+    <text x="331" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#185FA5">a<tspan dy="3" font-size="10">3</tspan></text>
+  </g>
+
+  <!-- 5 down arrows into right blue bar -->
+  <line x1="469" y1="150" x2="469" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="544" y1="150" x2="544" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="619" y1="150" x2="619" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="694" y1="150" x2="694" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="769" y1="150" x2="769" y2="179" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+
+  <!-- Right blue bar -->
+  <rect x="438" y="184" width="362" height="36" rx="7" fill="#185FA5" stroke="#144D85" stroke-width="1.2"/>
+  <text x="619" y="207" text-anchor="middle" font-size="13.5" font-weight="600" fill="#FFFFFF">② update · 1 full-sequence forward</text>
+
+  <!-- 4 diagonal shifted arrows -->
+  <line x1="469" y1="220" x2="540" y2="253" stroke="#999999" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrDash)"/>
+  <line x1="544" y1="220" x2="615" y2="253" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="619" y1="220" x2="690" y2="253" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+  <line x1="694" y1="220" x2="765" y2="253" stroke="#666666" stroke-width="1.4" marker-end="url(#arrSolid)"/>
+
+  <!-- Right 4 loss pills -->
+  <rect x="519" y="258" width="50" height="27" rx="6" fill="#FFFFFF" stroke="#B0B0B0" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="544" y="276" text-anchor="middle" font-size="12.5" fill="#999999">mask</text>
+
+  <rect x="594" y="258" width="50" height="27" rx="6" fill="#185FA5"/>
+  <text x="619" y="276" text-anchor="middle" font-size="13.5" font-weight="600" fill="#FFFFFF">ℓ<tspan dy="2.5" font-size="9.5">1</tspan></text>
+
+  <rect x="669" y="258" width="50" height="27" rx="6" fill="#185FA5"/>
+  <text x="694" y="276" text-anchor="middle" font-size="13.5" font-weight="600" fill="#FFFFFF">ℓ<tspan dy="2.5" font-size="9.5">2</tspan></text>
+
+  <rect x="744" y="258" width="50" height="27" rx="6" fill="#185FA5"/>
+  <text x="769" y="276" text-anchor="middle" font-size="13.5" font-weight="600" fill="#FFFFFF">ℓ<tspan dy="2.5" font-size="9.5">3</tspan></text>
+
+  <!-- Right-side arrow for w_t -->
+  <line x1="904" y1="271" x2="801" y2="271" stroke="#888888" stroke-width="1.3" marker-end="url(#arrDash)"/>
+  <text x="808" y="294" font-size="11.5" fill="#888888">w<tspan dy="2" font-size="9">t</tspan><tspan dy="-2">: computed by</tspan></text>
+  <text x="808" y="310" font-size="11.5" fill="#888888">RM / critic</text>
+
+  <!-- Right bracket -->
+  <path d="M 519 292 L 519 299 L 794 299 L 794 292" fill="none" stroke="#999999" stroke-width="1.2"/>
+
+  <!-- Right captions -->
+  <text x="628" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="#1E293B">L = mean per-token loss over response → 1 backward</text>
+  <text x="628" y="344" text-anchor="middle" font-size="12" fill="#888888">Output at pos t predicts token t+1, response positions only:</text>
+  <text x="628" y="362" text-anchor="middle" font-size="12" fill="#64748B">
+    ℓ<tspan dy="2" font-size="9">t</tspan><tspan dy="-2"> = −w</tspan><tspan dy="2" font-size="9">t</tspan><tspan dy="-2"> × logprob</tspan>
+  </text>
+  <text x="628" y="381" text-anchor="middle" font-size="12" fill="#888888">Serial execution is only in ①; ② matches the left</text>
+</svg>
+</body>
+</html>

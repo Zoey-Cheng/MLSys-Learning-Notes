@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 524px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="524" viewBox="0 0 960 524">
+  <defs>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7C5295" />
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4B5563" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#23753B" />
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B86B35" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="524" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2937">SD 1.5 Inference Pipeline: Roles of the Three Modules</text>
+
+  <!-- Top Row: Prompt -> CLIP -> c -->
+  <rect x="20" y="54" width="160" height="36" rx="6" fill="#FFFFFF" stroke="#8A64A6" stroke-width="1.4" />
+  <text x="100" y="76" text-anchor="middle" font-size="12" font-weight="500" fill="#3B2B4B">"a cat on a red chair"</text>
+
+  <line x1="180" y1="72" x2="215" y2="72" stroke="#7C5295" stroke-width="1.6" marker-end="url(#arr-purple)" />
+
+  <rect x="220" y="49" width="170" height="46" rx="6" fill="#EDE4F5" stroke="#7C5295" stroke-width="1.5" />
+  <text x="305" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4A2B6B">CLIP Text Encoder</text>
+  <text x="305" y="84" text-anchor="middle" font-size="10.5" fill="#6D4C8A">≈123M · frozen</text>
+
+  <line x1="390" y1="72" x2="423" y2="72" stroke="#7C5295" stroke-width="1.6" marker-end="url(#arr-purple)" />
+
+  <rect x="428" y="53" width="128" height="38" rx="6" fill="#EDE4F5" stroke="#7C5295" stroke-width="1.3" />
+  <text x="492" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#4A2B6B">c [77, 768]</text>
+  <text x="492" y="83" text-anchor="middle" font-size="10" fill="#6D4C8A">text token embeddings</text>
+
+  <!-- Dashed purple arrow down from c to U-Net -->
+  <line x1="486" y1="91" x2="486" y2="159" stroke="#7C5295" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-purple)" />
+  <text x="498" y="128" font-size="10.5" font-weight="600" fill="#6A4587">K/V for cross-attn</text>
+  <text x="498" y="143" font-size="10.5" fill="#6A4587">injected into each T block (§1.3 ②)</text>
+
+  <!-- Middle Row: z_T -> U-Net -> z_0 -> VAE Decoder -->
+  <!-- z_T -->
+  <rect x="20" y="178" width="134" height="54" rx="6" fill="#EBF4FD" stroke="#487BBF" stroke-width="1.4" />
+  <text x="87" y="200" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4477">z<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> ~ N(0, I)</tspan></text>
+  <text x="87" y="218" text-anchor="middle" font-size="10.5" fill="#3B6291">[4, 64, 64] pure noise</text>
+
+  <line x1="154" y1="205" x2="191" y2="205" stroke="#4B5563" stroke-width="1.8" marker-end="url(#arr-gray)" />
+
+  <!-- Large U-Net Box -->
+  <rect x="197" y="165" width="376" height="135" rx="8" fill="#F4F9FE" stroke="#487BBF" stroke-width="1.8" />
+  <text x="385" y="187" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4477">U-Net ε<tspan dy="3" font-size="10">θ</tspan><tspan dy="-3">(z</tspan><tspan dy="3" font-size="10">t</tspan><tspan dy="-3">, t, c)</tspan></text>
+  <text x="385" y="204" text-anchor="middle" font-size="10.5" fill="#4B6688">≈860M · 80% of all params · all of §1</text>
+
+  <!-- R T R T badges -->
+  <rect x="261" y="216" width="30" height="22" rx="4" fill="#CBE2FA" stroke="#487BBF" stroke-width="1.1" />
+  <text x="276" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4477">R</text>
+  <rect x="299" y="216" width="30" height="22" rx="4" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.1" />
+  <text x="314" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4A2B6B">T</text>
+  <rect x="337" y="216" width="30" height="22" rx="4" fill="#CBE2FA" stroke="#487BBF" stroke-width="1.1" />
+  <text x="352" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4477">R</text>
+  <rect x="375" y="216" width="30" height="22" rx="4" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.1" />
+  <text x="390" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4A2B6B">T</text>
+  <text x="444" y="231" text-anchor="middle" font-size="11" fill="#64748B">× ... (§1.3)</text>
+
+  <!-- CFG Yellow Box -->
+  <rect x="223" y="250" width="324" height="40" rx="5" fill="#FEF9E3" stroke="#D4A72C" stroke-width="1.2" />
+  <text x="385" y="266" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7D5411">CFG: 2 forward passes/step (cond c + uncond ∅)</text>
+  <text x="285.5" y="274.5" text-anchor="middle" font-size="10" fill="#7D5411">~</text>
+  <text x="385" y="283" text-anchor="middle" font-size="10.5" fill="#7D5411">ε = ε(∅) + w·(ε(c) − ε(∅)),  w ≈ 7.5  (§2.3)</text>
+
+  <!-- Iterative Denoising Loop Arrow under U-Net -->
+  <path d="M 420,301 C 420,334 552,334 552,305" fill="none" stroke="#4B5563" stroke-width="1.6" marker-end="url(#arr-gray)" />
+  <text x="498" y="352" text-anchor="middle" font-size="10.5" font-weight="500" fill="#4B5563">Iterative denoising ×20–50 steps (DDIM)</text>
+
+  <!-- Timestep t box & dashed arrow -->
+  <line x1="278" y1="339" x2="278" y2="305" stroke="#B86B35" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-orange)" />
+  <rect x="190" y="340" width="182" height="38" rx="6" fill="#F9E3D2" stroke="#B86B35" stroke-width="1.3" />
+  <text x="281" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#8C4A19">Timestep t</text>
+  <text x="281" y="371" text-anchor="middle" font-size="9.5" fill="#8C4A19">injected into each R block (§1.3 ①)</text>
+
+  <!-- Arrow U-Net -> z_0 -->
+  <line x1="573" y1="205" x2="603" y2="205" stroke="#4B5563" stroke-width="1.8" marker-end="url(#arr-gray)" />
+
+  <!-- z_0 -->
+  <rect x="609" y="178" width="132" height="54" rx="6" fill="#EBF4FD" stroke="#487BBF" stroke-width="1.4" />
+  <text x="675" y="200" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4477">z<tspan dy="3" font-size="9">0</tspan></text>
+  <text x="675" y="218" text-anchor="middle" font-size="10.5" fill="#3B6291">[4, 64, 64] clean latent</text>
+
+  <!-- Green Arrow z_0 -> VAE Decoder -->
+  <line x1="741" y1="205" x2="771" y2="205" stroke="#23753B" stroke-width="1.8" marker-end="url(#arr-green)" />
+
+  <!-- VAE Decoder -->
+  <rect x="777" y="174" width="150" height="62" rx="6" fill="#E6F6EC" stroke="#23753B" stroke-width="1.6" />
+  <text x="852" y="195" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1B5E2E">VAE Decoder</text>
+  <text x="852" y="211" text-anchor="middle" font-size="10.5" fill="#23753B">≈84M · frozen</text>
+  <text x="852" y="226" text-anchor="middle" font-size="10.5" fill="#23753B">latent → pixels (§2.1)</text>
+
+  <!-- Green Arrow Down -> Final Image -->
+  <line x1="852" y1="236" x2="852" y2="265" stroke="#23753B" stroke-width="1.8" marker-end="url(#arr-green)" />
+
+  <rect x="788" y="271" width="128" height="46" rx="6" fill="#FFFFFF" stroke="#23753B" stroke-width="1.5" />
+  <!-- Mini Picture Icon -->
+  <g transform="translate(811, 281)">
+    <rect x="0" y="0" width="14" height="11" rx="1.5" fill="#DCFCE7" stroke="#23753B" stroke-width="1.1" />
+    <circle cx="4.5" cy="3.5" r="1.3" fill="#D97706" />
+    <path d="M 1.5 9.5 L 5.5 5.5 L 8.5 8 L 10.5 6 L 13 9.5 Z" fill="#16A34A" />
+  </g>
+  <text x="861" y="291" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1B5E2E">512×512×3</text>
+  <text x="852" y="308" text-anchor="middle" font-size="10.5" fill="#4B5563">Final image</text>
+
+  <!-- Bottom Summary Box -->
+  <rect x="20" y="405" width="920" height="106" rx="8" fill="#FAFAFA" stroke="#D8DCE2" stroke-width="1.2" />
+  <text x="480" y="427" text-anchor="middle" font-size="12.5" font-weight="700" fill="#374151">Module Roles &amp; Training Status</text>
+
+  <!-- Col 1: CLIP -->
+  <rect x="44" y="442" width="13" height="13" rx="2.5" fill="#EDE4F5" stroke="#7C5295" stroke-width="1.2" />
+  <text x="65" y="453" font-size="11.5" font-weight="700" fill="#4A2B6B">CLIP Text Encoder (≈123M)</text>
+  <text x="65" y="470" font-size="10" fill="#52525B">Text → semantic vectors. Contrastively pre-trained,</text>
+  <text x="65" y="485" font-size="10" fill="#52525B">inherently vision-aligned; frozen during SD training.</text>
+
+  <!-- Col 2: U-Net -->
+  <rect x="346" y="442" width="13" height="13" rx="2.5" fill="#EBF4FD" stroke="#487BBF" stroke-width="1.2" />
+  <text x="367" y="453" font-size="11.5" font-weight="700" fill="#1D4477">U-Net (≈860M)</text>
+  <text x="367" y="470" font-size="10" fill="#52525B">Only module trained from scratch. Iteratively</text>
+  <text x="367" y="485" font-size="10" fill="#52525B">denoises in latent space given dual conditions t, c.</text>
+
+  <!-- Col 3: VAE -->
+  <rect x="646" y="442" width="13" height="13" rx="2.5" fill="#E6F6EC" stroke="#23753B" stroke-width="1.2" />
+  <text x="667" y="453" font-size="11.5" font-weight="700" fill="#1B5E2E">VAE (≈84M)</text>
+  <text x="667" y="470" font-size="10" fill="#52525B">Reversible pixel ↔ latent compression. Frozen;</text>
+  <text x="667" y="485" font-size="10" fill="#52525B">inference uses decoder only (encoder for training).</text>
+</svg>
+</body>
+</html>

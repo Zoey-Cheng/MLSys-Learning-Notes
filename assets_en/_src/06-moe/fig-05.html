@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 940px;
+    height: 576px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1E293B;
+    overflow: hidden;
+  }
+  svg { display: block; width: 940px; height: 576px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 940 576" xmlns="http://www.w3.org/2000/svg">
+  <rect width="940" height="576" fill="#FFFFFF" />
+
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#9A948A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-light" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#B8B3AA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#1E6B50" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Vertical dashed column dividers -->
+  <line x1="312" y1="24" x2="312" y2="554" stroke="#DEDBD5" stroke-width="1.3" stroke-dasharray="5,5" />
+  <line x1="632" y1="24" x2="632" y2="554" stroke="#DEDBD5" stroke-width="1.3" stroke-dasharray="5,5" />
+
+  <!-- ==================== COLUMN 1: Classic MoE ==================== -->
+  <g>
+    <text x="152" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">Classic MoE</text>
+    <text x="152" y="67" text-anchor="middle" font-size="15" font-weight="500" fill="#52525B">N=8, Top-K=2</text>
+
+    <text x="152" y="112" text-anchor="middle" font-size="17.5" font-weight="700" fill="#18181B">x</text>
+    <line x1="152" y1="120" x2="152" y2="140" stroke="#9A948A" stroke-width="1.4" marker-end="url(#arr-gray)" />
+
+    <rect x="93" y="143" width="118" height="33" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="152" y="165" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">Router</text>
+
+    <line x1="152" y1="176" x2="152" y2="238" stroke="#C0BBB3" stroke-width="1.4" stroke-dasharray="4,4" marker-end="url(#arr-light)" />
+
+    <!-- 8 coarse experts: x starts at 24, w=27, gap=5.5 => 8*27 + 7*5.5 = 254.5, center=151.25 -->
+    <!-- Active: index 2 (3rd) and index 5 (6th) -->
+    <rect x="24"    y="244" width="27" height="116" rx="4" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.3" />
+    <rect x="56.5"  y="244" width="27" height="116" rx="4" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.3" />
+    <rect x="89"    y="244" width="27" height="116" rx="4" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.4" />
+    <rect x="121.5" y="244" width="27" height="116" rx="4" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.3" />
+    <rect x="154"   y="244" width="27" height="116" rx="4" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.3" />
+    <rect x="186.5" y="244" width="27" height="116" rx="4" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.4" />
+    <rect x="219"   y="244" width="27" height="116" rx="4" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.3" />
+    <rect x="251.5" y="244" width="27" height="116" rx="4" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.3" />
+
+    <!-- Convergence to Sigma -->
+    <line x1="102.5" y1="360" x2="152" y2="380" stroke="#9A3412" stroke-width="1.6" />
+    <line x1="200"   y1="360" x2="152" y2="380" stroke="#9A3412" stroke-width="1.6" />
+
+    <circle cx="152" cy="398" r="18" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="152" y="405" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">Σ</text>
+
+    <line x1="152" y1="416" x2="152" y2="440" stroke="#9A948A" stroke-width="1.4" marker-end="url(#arr-gray)" />
+    <text x="152" y="468" text-anchor="middle" font-size="17.5" font-weight="700" fill="#18181B">y</text>
+
+    <!-- Bottom annotations -->
+    <text x="152" y="505" text-anchor="middle" font-size="14.5" font-weight="500" fill="#3F3F46">FLOPs = 2 × 4d × d</text>
+    <text x="152" y="530" text-anchor="middle" font-size="14.5" font-weight="500" fill="#3F3F46">large experts mix many domains</text>
+    <text x="152" y="555" text-anchor="middle" font-size="14.5" font-weight="600" fill="#27272A">→ knowledge hybridity</text>
+  </g>
+
+  <!-- ==================== COLUMN 2: + Fine-Grained Experts ==================== -->
+  <g>
+    <text x="472" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">+ Fine-Grained Experts</text>
+    <text x="472" y="67" text-anchor="middle" font-size="15" font-weight="500" fill="#52525B">N=16, Top-K=4, hidden ÷ 2</text>
+
+    <text x="472" y="112" text-anchor="middle" font-size="17.5" font-weight="700" fill="#18181B">x</text>
+    <line x1="472" y1="120" x2="472" y2="140" stroke="#9A948A" stroke-width="1.4" marker-end="url(#arr-gray)" />
+
+    <rect x="413" y="143" width="118" height="33" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="472" y="165" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">Router</text>
+
+    <line x1="472" y1="176" x2="472" y2="264" stroke="#C0BBB3" stroke-width="1.4" stroke-dasharray="4,4" marker-end="url(#arr-light)" />
+
+    <!-- 16 fine-grained experts: x starts at 344, w=12, gap=4.2 => 16*12 + 15*4.2 = 255, center=471.5 -->
+    <!-- Active: 2, 6, 10, 13 (0-indexed) -->
+    <rect x="344"   y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="360.2" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="376.4" y="272" width="12" height="88" rx="2.5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.3" />
+    <rect x="392.6" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="408.8" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="425"   y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="441.2" y="272" width="12" height="88" rx="2.5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.3" />
+    <rect x="457.4" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="473.6" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="489.8" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="506"   y="272" width="12" height="88" rx="2.5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.3" />
+    <rect x="522.2" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="538.4" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="554.6" y="272" width="12" height="88" rx="2.5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.3" />
+    <rect x="570.8" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="587"   y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+
+    <!-- Convergence to Sigma -->
+    <line x1="382.4" y1="360" x2="472" y2="380" stroke="#9A3412" stroke-width="1.5" />
+    <line x1="447.2" y1="360" x2="472" y2="380" stroke="#9A3412" stroke-width="1.5" />
+    <line x1="512"   y1="360" x2="472" y2="380" stroke="#9A3412" stroke-width="1.5" />
+    <line x1="560.6" y1="360" x2="472" y2="380" stroke="#9A3412" stroke-width="1.5" />
+
+    <circle cx="472" cy="398" r="18" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="472" y="405" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">Σ</text>
+
+    <line x1="472" y1="416" x2="472" y2="440" stroke="#9A948A" stroke-width="1.4" marker-end="url(#arr-gray)" />
+    <text x="472" y="468" text-anchor="middle" font-size="17.5" font-weight="700" fill="#18181B">y</text>
+
+    <!-- Bottom annotations -->
+    <text x="472" y="505" text-anchor="middle" font-size="14.5" font-weight="500" fill="#3F3F46">FLOPs = 4 × 2d × d (= 8d², unchanged)</text>
+    <text x="472" y="530" text-anchor="middle" font-size="14.5" font-weight="500" fill="#3F3F46">combos C(8,2)=28 → C(16,4)=1820</text>
+    <text x="472" y="555" text-anchor="middle" font-size="14.5" font-weight="600" fill="#27272A">→ each expert more specialized</text>
+  </g>
+
+  <!-- ==================== COLUMN 3: + Shared Experts (DeepSeek) ==================== -->
+  <g>
+    <text x="790" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">+ Shared Experts (DeepSeek)</text>
+    <text x="790" y="67" text-anchor="middle" font-size="15" font-weight="500" fill="#52525B">Ks=2 always-on + Top-K=3 routed</text>
+
+    <text x="795" y="112" text-anchor="middle" font-size="17.5" font-weight="700" fill="#18181B">x</text>
+
+    <!-- Branch from x to Router (right/down) -->
+    <path d="M 795 119 L 795 129 L 821 129 L 821 140" fill="none" stroke="#9A948A" stroke-width="1.4" marker-end="url(#arr-gray)" />
+
+    <!-- Branch from x to Shared experts (left/down, teal) -->
+    <path d="M 795 129 L 693 129 L 693 263" fill="none" stroke="#1E6B50" stroke-width="1.7" marker-end="url(#arr-teal)" />
+    <text x="744" y="121" text-anchor="middle" font-size="14.5" font-weight="600" fill="#18181B">always</text>
+
+    <!-- Router shifted right over routed experts -->
+    <rect x="762" y="143" width="118" height="33" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="821" y="165" text-anchor="middle" font-size="15.5" font-weight="500" fill="#27272A">Router</text>
+
+    <line x1="821" y1="176" x2="821" y2="264" stroke="#C0BBB3" stroke-width="1.4" stroke-dasharray="4,4" marker-end="url(#arr-light)" />
+
+    <!-- 2 Shared experts (teal) on left: x=678, 694 (w=12, gap=4) -->
+    <rect x="678" y="272" width="12" height="88" rx="2.5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.3" />
+    <rect x="694" y="272" width="12" height="88" rx="2.5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.3" />
+
+    <!-- 12 Routed experts on right: x starts at 726, w=12, gap=4.2 => 12*12 + 11*4.2 = 190.2, center=821.1 -->
+    <!-- Active: index 1, 5, 9 (0-indexed) -->
+    <rect x="726"   y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="742.2" y="272" width="12" height="88" rx="2.5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.3" />
+    <rect x="758.4" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="774.6" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="790.8" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="807"   y="272" width="12" height="88" rx="2.5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.3" />
+    <rect x="823.2" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="839.4" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="855.6" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="871.8" y="272" width="12" height="88" rx="2.5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.3" />
+    <rect x="888"   y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+    <rect x="904.2" y="272" width="12" height="88" rx="2.5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.2" />
+
+    <!-- Convergence to Sigma (center 795) -->
+    <line x1="684"   y1="360" x2="795" y2="380" stroke="#1E6B50" stroke-width="1.5" />
+    <line x1="700"   y1="360" x2="795" y2="380" stroke="#1E6B50" stroke-width="1.5" />
+    <line x1="748.2" y1="360" x2="795" y2="380" stroke="#9A3412" stroke-width="1.5" />
+    <line x1="813"   y1="360" x2="795" y2="380" stroke="#9A3412" stroke-width="1.5" />
+    <line x1="877.8" y1="360" x2="795" y2="380" stroke="#9A3412" stroke-width="1.5" />
+
+    <circle cx="795" cy="398" r="18" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="795" y="405" text-anchor="middle" font-size="19" font-weight="700" fill="#18181B">Σ</text>
+
+    <line x1="795" y1="416" x2="795" y2="440" stroke="#9A948A" stroke-width="1.4" marker-end="url(#arr-gray)" />
+    <text x="795" y="468" text-anchor="middle" font-size="17.5" font-weight="700" fill="#18181B">y</text>
+
+    <!-- Bottom annotations -->
+    <text x="790" y="505" text-anchor="middle" font-size="14.5" font-weight="500" fill="#3F3F46">shared holds common knowledge (teal)</text>
+    <text x="790" y="530" text-anchor="middle" font-size="14.5" font-weight="500" fill="#3F3F46">router only picks specialized experts</text>
+    <text x="790" y="555" text-anchor="middle" font-size="14.5" font-weight="600" fill="#27272A">→ reduces redundancy</text>
+  </g>
+</svg>
+</body>
+</html>

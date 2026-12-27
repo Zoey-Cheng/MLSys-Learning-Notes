@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 276px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="276" viewBox="0 0 960 276" xmlns="http://www.w3.org/2000/svg">
+  <rect width="960" height="276" fill="#FFFFFF" />
+
+  <!-- Vertical divider -->
+  <line x1="470" y1="24" x2="470" y2="254" stroke="#E2DED5" stroke-width="1.2" />
+
+  <!-- ================= LEFT PANEL: LLM decode ================= -->
+  <text x="40" y="44" font-size="15.5" font-weight="700" fill="#1A1A1A">
+    LLM decode: 1 token per step
+  </text>
+
+  <!-- Brackets above token squares -->
+  <!-- 9 prefix squares: x=40, step=38 -> x=40..376 (9*32 + 8*6 = 336, wait let's do exact math) -->
+  <!-- Square w=32, gap=6 -> stride=38.
+       9 squares: x0=40 .. x8=40+8*38=344, right edge=376. Center = 208.
+       10th square: x9=382, right edge=414. Center = 398. -->
+  <text x="208" y="80" text-anchor="middle" font-size="12.5" fill="#4A4741">Prefix: read from KV cache</text>
+  <path d="M 40 99 L 40 92 L 208 92 L 208 86 L 208 92 L 376 92 L 376 99" fill="none" stroke="#6E6B64" stroke-width="1.3" />
+
+  <text x="398" y="80" text-anchor="middle" font-size="12.5" fill="#1B3A6B">1 new</text>
+  <path d="M 382 99 L 382 92 L 398 92 L 398 86 L 398 92 L 414 92 L 414 99" fill="none" stroke="#6E6B64" stroke-width="1.3" />
+
+  <!-- 9 prefix squares -->
+  <g fill="#EAE8E1" stroke="#A6A299" stroke-width="1.2">
+    <rect x="40"  y="104" width="32" height="32" rx="5" />
+    <rect x="78"  y="104" width="32" height="32" rx="5" />
+    <rect x="116" y="104" width="32" height="32" rx="5" />
+    <rect x="154" y="104" width="32" height="32" rx="5" />
+    <rect x="192" y="104" width="32" height="32" rx="5" />
+    <rect x="230" y="104" width="32" height="32" rx="5" />
+    <rect x="268" y="104" width="32" height="32" rx="5" />
+    <rect x="306" y="104" width="32" height="32" rx="5" />
+    <rect x="344" y="104" width="32" height="32" rx="5" />
+  </g>
+  <!-- 10th new token square -->
+  <rect x="382" y="104" width="32" height="32" rx="5" fill="#EBF0F8" stroke="#5C7FB2" stroke-width="1.6" />
+
+  <!-- Bottom KV cache bar -->
+  <rect x="40" y="172" width="336" height="32" rx="5" fill="#EAE8E1" stroke="#A6A299" stroke-width="1.2" />
+  <text x="208" y="193" text-anchor="middle" font-size="12.8" fill="#1A1A1A">
+    <tspan font-weight="700">KV cache:</tspan> grows every step
+  </text>
+  <rect x="382" y="172" width="32" height="32" rx="5" fill="#FFFFFF" stroke="#9E9A90" stroke-width="1.3" stroke-dasharray="3 2.5" />
+  <text x="398" y="193" text-anchor="middle" font-size="12.5" fill="#6E6B64">+1</text>
+
+  <!-- Left footer -->
+  <text x="227" y="246" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">
+    Forward passes per trajectory = response length
+  </text>
+
+  <!-- ================= RIGHT PANEL: Diffusion denoising ================= -->
+  <text x="508" y="44" font-size="15.5" font-weight="700" fill="#1A1A1A">
+    Diffusion denoising: full sequence per step
+  </text>
+
+  <!-- Bracket over both token blocks (x=508..850, center=679) -->
+  <text x="679" y="80" text-anchor="middle" font-size="12.5" fill="#4A4741">All tokens recomputed every step</text>
+  <path d="M 508 99 L 508 92 L 679 92 L 679 86 L 679 92 L 850 92 L 850 99" fill="none" stroke="#6E6B64" stroke-width="1.3" />
+
+  <!-- Image tokens box (x=508..764, w=256) -->
+  <rect x="508" y="104" width="256" height="48" rx="6" fill="#EBF0F8" stroke="#5C7FB2" stroke-width="1.6" />
+  <text x="636" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">1,024</text>
+  <text x="636" y="142" text-anchor="middle" font-size="12" fill="#374C6B">image tokens</text>
+
+  <!-- Text tokens box (x=769..850, w=81) -->
+  <rect x="769" y="104" width="81" height="48" rx="6" fill="#EBF0F8" stroke="#5C7FB2" stroke-width="1.6" />
+  <text x="809.5" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">333</text>
+  <text x="809.5" y="142" text-anchor="middle" font-size="12" fill="#374C6B">text tokens</text>
+
+  <!-- CFG annotation -->
+  <text x="862" y="133" font-size="12.5" font-weight="600" fill="#6E6B64">&#x00D7; 2 CFG</text>
+
+  <!-- Bottom No KV cache dashed bar -->
+  <rect x="508" y="172" width="342" height="32" rx="5" fill="#F5F4F0" stroke="#B5B1A8" stroke-width="1.3" stroke-dasharray="4 3" />
+  <text x="679" y="193" text-anchor="middle" font-size="12.5" fill="#6E6B64">
+    No KV cache: x<tspan dy="2.5" font-size="9.5">t</tspan><tspan dy="-2.5"> changes completely every step</tspan>
+  </text>
+
+  <!-- Right footer -->
+  <text x="679" y="246" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">
+    Per trajectory = 10 steps &#x00D7; 2 CFG = 20 passes
+  </text>
+</svg>
+</body>
+</html>

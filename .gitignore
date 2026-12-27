@@ -14,3 +14,6 @@ site/
 # System
 .DS_Store
 .venv-mkdocs/
+
+# Local translation review HTML diffs
+notes_en/_review/

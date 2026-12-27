@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 725px; height: 477px; overflow: hidden;
+    background: #ffffff;
+    font-family: "Times New Roman", Georgia, serif;
+    color: #111827;
+  }
+</style>
+</head>
+<body>
+<svg width="725" height="477" viewBox="0 0 725 477" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111827" />
+    </marker>
+  </defs>
+
+  <!-- Red highlight box: Encoded representation C -->
+  <rect x="34" y="8" width="222" height="34" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.4" />
+  <text x="145" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111827">Encoded representation C</text>
+
+  <!-- Right top output -->
+  <text x="570" y="31" font-size="20" text-anchor="middle" fill="#111827">I   have   a   cat   &lt;end&gt;</text>
+
+  <!-- Left Encoder container -->
+  <rect x="16" y="68" width="258" height="338" rx="28" fill="#FFFFFF" stroke="#111827" stroke-width="2" />
+  <!-- Right Decoder container -->
+  <rect x="441" y="68" width="258" height="338" rx="28" fill="#FFFFFF" stroke="#111827" stroke-width="2" />
+
+  <!-- Arrow from Encoder top to Encoded representation C -->
+  <line x1="145" y1="80" x2="145" y2="45" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)" />
+
+  <!-- Arrow from Decoder top to output text -->
+  <line x1="570" y1="80" x2="570" y2="45" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)" />
+
+  <!-- Encoder stack (6 pills, y from 80 to 360) -->
+  <g>
+    <rect x="40" y="80"  width="210" height="33" rx="16.5" fill="#C4E1EC" stroke="#111827" stroke-width="1.8" />
+    <rect x="40" y="136" width="210" height="33" rx="16.5" fill="#C4E1EC" stroke="#111827" stroke-width="1.8" />
+    <rect x="40" y="192" width="210" height="33" rx="16.5" fill="#C4E1EC" stroke="#111827" stroke-width="1.8" />
+    <rect x="40" y="248" width="210" height="33" rx="16.5" fill="#C4E1EC" stroke="#111827" stroke-width="1.8" />
+    <rect x="40" y="304" width="210" height="33" rx="16.5" fill="#C4E1EC" stroke="#111827" stroke-width="1.8" />
+    <rect x="40" y="360" width="210" height="33" rx="16.5" fill="#C4E1EC" stroke="#111827" stroke-width="1.8" />
+    <g font-size="18" text-anchor="middle" fill="#111827">
+      <text x="145" y="102">Encoder</text>
+      <text x="145" y="158">Encoder</text>
+      <text x="145" y="214">Encoder</text>
+      <text x="145" y="270">Encoder</text>
+      <text x="145" y="326">Encoder</text>
+      <text x="145" y="382">Encoder</text>
+    </g>
+    <!-- Up arrows between Encoder layers -->
+    <g stroke="#111827" stroke-width="1.8" marker-end="url(#arr)">
+      <line x1="145" y1="360" x2="145" y2="340" />
+      <line x1="145" y1="304" x2="145" y2="284" />
+      <line x1="145" y1="248" x2="145" y2="228" />
+      <line x1="145" y1="192" x2="145" y2="172" />
+      <line x1="145" y1="136" x2="145" y2="116" />
+    </g>
+  </g>
+
+  <!-- Decoder stack (6 pills) -->
+  <g>
+    <rect x="465" y="80"  width="210" height="33" rx="16.5" fill="#E9C2C2" stroke="#111827" stroke-width="1.8" />
+    <rect x="465" y="136" width="210" height="33" rx="16.5" fill="#E9C2C2" stroke="#111827" stroke-width="1.8" />
+    <rect x="465" y="192" width="210" height="33" rx="16.5" fill="#E9C2C2" stroke="#111827" stroke-width="1.8" />
+    <rect x="465" y="248" width="210" height="33" rx="16.5" fill="#E9C2C2" stroke="#111827" stroke-width="1.8" />
+    <rect x="465" y="304" width="210" height="33" rx="16.5" fill="#E9C2C2" stroke="#111827" stroke-width="1.8" />
+    <rect x="465" y="360" width="210" height="33" rx="16.5" fill="#E9C2C2" stroke="#111827" stroke-width="1.8" />
+    <g font-size="18" text-anchor="middle" fill="#111827">
+      <text x="570" y="102">Decoder</text>
+      <text x="570" y="158">Decoder</text>
+      <text x="570" y="214">Decoder</text>
+      <text x="570" y="270">Decoder</text>
+      <text x="570" y="326">Decoder</text>
+      <text x="570" y="382">Decoder</text>
+    </g>
+    <!-- Up arrows between Decoder layers -->
+    <g stroke="#111827" stroke-width="1.8" marker-end="url(#arr)">
+      <line x1="570" y1="360" x2="570" y2="340" />
+      <line x1="570" y1="304" x2="570" y2="284" />
+      <line x1="570" y1="248" x2="570" y2="228" />
+      <line x1="570" y1="192" x2="570" y2="172" />
+      <line x1="570" y1="136" x2="570" y2="116" />
+    </g>
+  </g>
+
+  <!-- Routing bus from Encoded representation C to every Decoder layer -->
+  <path d="M 256 25 L 354 25 L 354 376.5" stroke="#111827" stroke-width="1.8" fill="none" />
+  <g stroke="#111827" stroke-width="1.8" marker-end="url(#arr)">
+    <line x1="354" y1="96.5"  x2="462" y2="96.5" />
+    <line x1="354" y1="152.5" x2="462" y2="152.5" />
+    <line x1="354" y1="208.5" x2="462" y2="208.5" />
+    <line x1="354" y1="264.5" x2="462" y2="264.5" />
+    <line x1="354" y1="320.5" x2="462" y2="320.5" />
+    <line x1="354" y1="376.5" x2="462" y2="376.5" />
+  </g>
+
+  <!-- Bottom source input -->
+  <line x1="145" y1="436" x2="145" y2="397" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)" />
+  <text x="145" y="458" font-size="19.5" text-anchor="middle" fill="#111827">J'ai   un   chat  <tspan font-family="-apple-system, Arial, sans-serif" font-size="14" fill="#6B7280">(source tokens)</tspan></text>
+</svg>
+</body>
+</html>

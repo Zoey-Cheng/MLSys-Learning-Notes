@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 260px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="260" viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- With orient="auto", marker-end points along the line direction (right in marker space) -->
+    <marker id="arrow-thin" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#8C8880" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-thick" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 2 1.8 L 9.5 6 L 2 10.2" fill="none" stroke="#B36B12" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="260" fill="#FFFFFF" />
+
+  <!-- Top caption -->
+  <text x="40" y="30" font-size="12.5" fill="#737069">
+    Arrow thickness = data volume. The dominant transfer flips sides.
+  </text>
+
+  <!-- Vertical divider -->
+  <line x1="480" y1="52" x2="480" y2="236" stroke="#E2DED5" stroke-width="1.2" />
+
+  <!-- ================= LEFT PANEL: LLM ================= -->
+  <text x="245" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1A1A">
+    LLM (Note 03: Train-Infer Coordination)
+  </text>
+
+  <!-- Weight sync label (amber bold) -->
+  <text x="245" y="106" text-anchor="middle" font-size="12.8" font-weight="700" fill="#8A520B">
+    Weight sync: 61 GB
+  </text>
+
+  <!-- Rollout box -->
+  <rect x="86" y="116" width="128" height="70" rx="11" fill="#EBF0F8" stroke="#6B8AB8" stroke-width="1.6" />
+  <text x="150" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">Rollout</text>
+
+  <!-- Training box -->
+  <rect x="276" y="116" width="128" height="70" rx="11" fill="#FFFFFF" stroke="#135CA5" stroke-width="1.8" />
+  <text x="340" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">Training</text>
+
+  <!-- Thick amber arrow: Training -> Rollout (pointing LEFT) -->
+  <line x1="272" y1="136" x2="222" y2="136" stroke="#B36B12" stroke-width="4.2" stroke-linecap="round" marker-end="url(#arrow-thick)" />
+
+  <!-- Thin gray arrow: Rollout -> Training (pointing RIGHT) -->
+  <line x1="218" y1="168" x2="270" y2="168" stroke="#8C8880" stroke-width="1.4" marker-end="url(#arrow-thin)" />
+
+  <!-- Trajectories label (gray) -->
+  <text x="245" y="210" text-anchor="middle" font-size="12.5" fill="#737069">
+    Trajectories: MB-scale
+  </text>
+
+  <!-- ================= RIGHT PANEL: Diffusion ================= -->
+  <text x="725" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1A1A">
+    Diffusion (estimated from config)
+  </text>
+
+  <!-- Weight sync label (gray) -->
+  <text x="725" y="106" text-anchor="middle" font-size="12.5" fill="#737069">
+    LoRA weights: ~50 MB
+  </text>
+
+  <!-- Rollout box -->
+  <rect x="566" y="116" width="128" height="70" rx="11" fill="#EBF0F8" stroke="#6B8AB8" stroke-width="1.6" />
+  <text x="630" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">Rollout</text>
+
+  <!-- Training box -->
+  <rect x="756" y="116" width="128" height="70" rx="11" fill="#FFFFFF" stroke="#135CA5" stroke-width="1.8" />
+  <text x="820" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">Training</text>
+
+  <!-- Thin gray arrow: Training -> Rollout (pointing LEFT) -->
+  <line x1="752" y1="136" x2="700" y2="136" stroke="#8C8880" stroke-width="1.4" marker-end="url(#arrow-thin)" />
+
+  <!-- Thick amber arrow: Rollout -> Training (pointing RIGHT) -->
+  <line x1="698" y1="168" x2="748" y2="168" stroke="#B36B12" stroke-width="4.2" stroke-linecap="round" marker-end="url(#arrow-thick)" />
+
+  <!-- Trajectories label (amber bold) -->
+  <text x="725" y="210" text-anchor="middle" font-size="12.8" font-weight="700" fill="#8A520B">
+    Trajectories: ~1 GB / batch
+  </text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 650px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 960px;
+    height: 650px;
+  }
+  .title {
+    font-size: 18px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .ch-label {
+    font-size: 11px;
+    font-weight: 700;
+    fill: #334155;
+    text-anchor: middle;
+  }
+  .dim-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: #475569;
+    text-anchor: middle;
+  }
+  .io-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    fill: #1E293B;
+  }
+  .legend-text {
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .bar-blue {
+    fill: #B3D4EE;
+    stroke: #5B9BD5;
+    stroke-width: 1.2;
+  }
+  .bar-white {
+    fill: #FFFFFF;
+    stroke: #5B9BD5;
+    stroke-width: 1.2;
+  }
+  .bar-dashed {
+    fill: #FFFFFF;
+    stroke: #5B9BD5;
+    stroke-width: 1.1;
+    stroke-dasharray: 4 3;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 650" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-conv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#1E3A5F" />
+    </marker>
+    <marker id="arr-copy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="#94A3B8" />
+    </marker>
+    <marker id="arr-pool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#991B1B" />
+    </marker>
+    <marker id="arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#166534" />
+    </marker>
+    <marker id="arr-1x1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#0F766E" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="650" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="480" y="28" class="title">Original U-Net (Ronneberger et al., 2015)</text>
+
+  <!-- Input / Output labels -->
+  <text x="68" y="130" class="io-label" text-anchor="end">input</text>
+  <text x="68" y="147" class="io-label" text-anchor="end">image</text>
+
+  <text x="836" y="122" class="io-label" text-anchor="start">output</text>
+  <text x="836" y="139" class="io-label" text-anchor="start">segmentation</text>
+  <text x="836" y="156" class="io-label" text-anchor="start">map</text>
+
+  <!-- ==================== LEVEL 1 (y: 62..212, h=150) ==================== -->
+  <!-- Left: bar1=80(w6), bar2=110(w11), bar3=145(w11, center=150.5), dashed=159(w11) -->
+  <rect x="80" y="62" width="6" height="150" class="bar-blue" />
+  <text x="83" y="54" class="ch-label">1</text>
+  <text x="83" y="226" class="dim-label">572²</text>
+
+  <line x1="89" y1="137" x2="106" y2="137" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="110" y="64" width="11" height="146" class="bar-blue" />
+  <text x="115.5" y="54" class="ch-label">64</text>
+
+  <line x1="124" y1="137" x2="141" y2="137" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="145" y="66" width="11" height="142" class="bar-blue" />
+  <rect x="159" y="66" width="11" height="142" class="bar-dashed" />
+  <text x="157" y="54" class="ch-label">64</text>
+  <text x="128" y="226" class="dim-label">568²</text>
+
+  <!-- Copy and crop Level 1 -->
+  <line x1="174" y1="96" x2="660" y2="96" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arr-copy)" />
+
+  <!-- Max pool 1 -> 2 (exits bottom of L1 bar3 x=150.5 into L2 bar1 x=145..156) -->
+  <line x1="150.5" y1="214" x2="150.5" y2="255" stroke="#991B1B" stroke-width="2.3" marker-end="url(#arr-pool)" />
+
+  <!-- Right Level 1: white=665(w11), blue_up=679(w11, center=684.5), bar2=714(w11), bar3=749(w11), out=784(w6) -->
+  <rect x="665" y="68" width="11" height="140" class="bar-white" />
+  <rect x="679" y="68" width="11" height="140" class="bar-blue" />
+  <text x="677.5" y="54" class="ch-label">128</text>
+  <text x="657" y="226" class="dim-label">392²</text>
+
+  <line x1="693" y1="138" x2="710" y2="138" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="714" y="70" width="11" height="136" class="bar-blue" />
+  <text x="719.5" y="54" class="ch-label">64</text>
+
+  <line x1="728" y1="138" x2="745" y2="138" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="749" y="72" width="11" height="132" class="bar-blue" />
+  <text x="754.5" y="54" class="ch-label">64</text>
+
+  <line x1="763" y1="138" x2="780" y2="138" stroke="#0F766E" stroke-width="2.3" marker-end="url(#arr-1x1)" />
+
+  <rect x="784" y="73" width="6" height="130" class="bar-blue" />
+  <text x="787" y="54" class="ch-label">2</text>
+  <text x="787" y="226" class="dim-label">388²</text>
+
+  <!-- ==================== LEVEL 2 (y: 264..374, h=110) ==================== -->
+  <!-- Left: bar1=145(w11, center=150.5), bar2=180(w11), bar3=215(w11, center=220.5), dashed=229(w11) -->
+  <rect x="145" y="264" width="11" height="110" class="bar-blue" />
+  <text x="128" y="274" class="dim-label">284²</text>
+
+  <line x1="159" y1="319" x2="176" y2="319" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="180" y="266" width="11" height="106" class="bar-blue" />
+  <text x="185.5" y="256" class="ch-label">128</text>
+
+  <line x1="194" y1="319" x2="211" y2="319" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="215" y="268" width="11" height="102" class="bar-blue" />
+  <rect x="229" y="268" width="11" height="102" class="bar-dashed" />
+  <text x="227" y="256" class="ch-label">128</text>
+  <text x="197" y="388" class="dim-label">280²</text>
+
+  <!-- Copy and crop Level 2 -->
+  <line x1="244" y1="292" x2="590" y2="292" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arr-copy)" />
+
+  <!-- Max pool 2 -> 3 (exits L2 bar3 x=220.5 into L3 bar1 x=215..227) -->
+  <line x1="220.5" y1="374" x2="220.5" y2="413" stroke="#991B1B" stroke-width="2.3" marker-end="url(#arr-pool)" />
+
+  <!-- Right Level 2 (TWO 3x3 convs!): white=595(w11), blue_up=609(w11, center=614.5), bar2=644(w11), bar3=679(w11, center=684.5) -->
+  <rect x="595" y="268" width="11" height="102" class="bar-white" />
+  <rect x="609" y="268" width="11" height="102" class="bar-blue" />
+  <text x="607.5" y="256" class="ch-label">256</text>
+  <text x="588" y="388" class="dim-label">200²</text>
+
+  <line x1="623" y1="319" x2="640" y2="319" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="644" y="270" width="11" height="98" class="bar-blue" />
+  <text x="649.5" y="256" class="ch-label">128</text>
+
+  <line x1="658" y1="319" x2="675" y2="319" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="679" y="272" width="11" height="94" class="bar-blue" />
+  <text x="706" y="280" class="ch-label">128</text>
+  <text x="684.5" y="388" class="dim-label">196²</text>
+
+  <!-- Up-conv 2 -> 1 (exits L2 bar3 x=684.5 straight up into L1 blue_up x=679..690) -->
+  <line x1="684.5" y1="268" x2="684.5" y2="215" stroke="#166534" stroke-width="2.3" marker-end="url(#arr-up)" />
+
+  <!-- ==================== LEVEL 3 (y: 422..494, h=72) ==================== -->
+  <!-- Left: bar1=215(w12, center=221), bar2=251(w12), bar3=287(w12, center=293), dashed=302(w12) -->
+  <rect x="215" y="422" width="12" height="72" class="bar-blue" />
+  <text x="197" y="432" class="dim-label">140²</text>
+
+  <line x1="230" y1="458" x2="247" y2="458" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="251" y="424" width="12" height="68" class="bar-blue" />
+  <text x="257" y="414" class="ch-label">256</text>
+
+  <line x1="266" y1="458" x2="283" y2="458" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="287" y="426" width="12" height="64" class="bar-blue" />
+  <rect x="302" y="426" width="12" height="64" class="bar-dashed" />
+  <text x="300" y="414" class="ch-label">256</text>
+  <text x="269" y="507" class="dim-label">136²</text>
+
+  <!-- Copy and crop Level 3 -->
+  <line x1="318" y1="444" x2="517" y2="444" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arr-copy)" />
+
+  <!-- Max pool 3 -> 4 (exits L3 bar3 x=293 into L4 bar1 x=287..300) -->
+  <line x1="293" y1="494" x2="293" y2="529" stroke="#991B1B" stroke-width="2.3" marker-end="url(#arr-pool)" />
+
+  <!-- Right Level 3 (TWO 3x3 convs!): white=522(w12), blue_up=537(w12, center=543), bar2=573(w12), bar3=609(w12, center=615) -->
+  <rect x="522" y="426" width="12" height="64" class="bar-white" />
+  <rect x="537" y="426" width="12" height="64" class="bar-blue" />
+  <text x="535.5" y="414" class="ch-label">512</text>
+  <text x="515" y="507" class="dim-label">104²</text>
+
+  <line x1="552" y1="458" x2="569" y2="458" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="573" y="428" width="12" height="60" class="bar-blue" />
+  <text x="579" y="414" class="ch-label">256</text>
+
+  <line x1="588" y1="458" x2="605" y2="458" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="609" y="430" width="12" height="56" class="bar-blue" />
+  <text x="636" y="438" class="ch-label">256</text>
+  <text x="615" y="507" class="dim-label">100²</text>
+
+  <!-- Up-conv 3 -> 2 (exits L3 bar3 x=615 straight up into L2 blue_up x=609..620) -->
+  <line x1="615" y1="426" x2="615" y2="377" stroke="#166534" stroke-width="2.3" marker-end="url(#arr-up)" />
+
+  <!-- ==================== LEVEL 4 (y: 538..578, h=40) ==================== -->
+  <!-- Left: bar1=287(w13, center=293.5), bar2=324(w13), bar3=361(w13, center=367.5), dashed=377(w13) -->
+  <rect x="287" y="538" width="13" height="40" class="bar-blue" />
+  <text x="270" y="550" class="dim-label">68²</text>
+
+  <line x1="303" y1="558" x2="320" y2="558" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="324" y="540" width="13" height="36" class="bar-blue" />
+  <text x="330.5" y="531" class="ch-label">512</text>
+
+  <line x1="340" y1="558" x2="357" y2="558" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="361" y="542" width="13" height="32" class="bar-blue" />
+  <rect x="377" y="542" width="13" height="32" class="bar-dashed" />
+  <text x="375" y="531" class="ch-label">512</text>
+  <text x="344" y="592" class="dim-label">64²</text>
+
+  <!-- Copy and crop Level 4 -->
+  <line x1="394" y1="554" x2="442" y2="554" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arr-copy)" />
+
+  <!-- Max pool 4 -> 5 (exits L4 bar3 x=367.5 into Bottleneck bar1 x=360..376) -->
+  <line x1="367.5" y1="578" x2="367.5" y2="611" stroke="#991B1B" stroke-width="2.3" marker-end="url(#arr-pool)" />
+
+  <!-- Right Level 4 (TWO 3x3 convs!): white=447(w13), blue_up=463(w13, center=469.5), bar2=500(w13), bar3=537(w13, center=543.5) -->
+  <rect x="447" y="542" width="13" height="32" class="bar-white" />
+  <rect x="463" y="542" width="13" height="32" class="bar-blue" />
+  <text x="461" y="531" class="ch-label">1024</text>
+  <text x="441" y="592" class="dim-label">56²</text>
+
+  <line x1="479" y1="558" x2="496" y2="558" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="500" y="544" width="13" height="28" class="bar-blue" />
+  <text x="506.5" y="531" class="ch-label">512</text>
+
+  <line x1="516" y1="558" x2="533" y2="558" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="537" y="545" width="13" height="26" class="bar-blue" />
+  <text x="565" y="553" class="ch-label">512</text>
+  <text x="543.5" y="592" class="dim-label">52²</text>
+
+  <!-- Up-conv 4 -> 3 (exits L4 bar3 x=543.5 straight up into L3 blue_up x=537..549) -->
+  <line x1="543.5" y1="541" x2="543.5" y2="497" stroke="#166534" stroke-width="2.3" marker-end="url(#arr-up)" />
+
+  <!-- ==================== BOTTLENECK (y: 618..634, h=16) ==================== -->
+  <!-- bar1=360(w16, center=368), bar2=411(w16, center=419), bar3=462(w16, center=470) -->
+  <rect x="360" y="618" width="16" height="16" class="bar-blue" />
+  <text x="342" y="630" class="dim-label">32²</text>
+
+  <line x1="380" y1="626" x2="407" y2="626" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="411" y="618" width="16" height="16" class="bar-blue" />
+  <text x="419" y="611" class="ch-label">1024</text>
+
+  <line x1="431" y1="626" x2="458" y2="626" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+
+  <rect x="462" y="618" width="16" height="16" class="bar-blue" />
+  <text x="494" y="630" class="dim-label">28²</text>
+
+  <!-- Up-conv 5 -> 4 (exits Bottleneck bar3 x=470 straight up into L4 blue_up x=463..476) -->
+  <line x1="470" y1="614" x2="470" y2="581" stroke="#166534" stroke-width="2.3" marker-end="url(#arr-up)" />
+
+  <!-- ==================== LEGEND (bottom right) ==================== -->
+  <rect x="690" y="468" width="250" height="150" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3" />
+
+  <!-- Legend item 1: conv 3x3, ReLU -->
+  <line x1="712" y1="494" x2="738" y2="494" stroke="#1E3A5F" stroke-width="2.3" marker-end="url(#arr-conv)" />
+  <text x="754" y="498" class="legend-text" fill="#1E3A5F">conv 3×3, ReLU</text>
+
+  <!-- Legend item 2: copy and crop -->
+  <line x1="712" y1="520" x2="738" y2="520" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arr-copy)" />
+  <text x="754" y="524" class="legend-text" fill="#64748B">copy and crop</text>
+
+  <!-- Legend item 3: max pool 2x2 -->
+  <line x1="725" y1="537" x2="725" y2="556" stroke="#991B1B" stroke-width="2.3" marker-end="url(#arr-pool)" />
+  <text x="754" y="550" class="legend-text" fill="#991B1B">max pool 2×2</text>
+
+  <!-- Legend item 4: up-conv 2x2 -->
+  <line x1="725" y1="584" x2="725" y2="565" stroke="#166534" stroke-width="2.3" marker-end="url(#arr-up)" />
+  <text x="754" y="576" class="legend-text" fill="#166534">up-conv 2×2</text>
+
+  <!-- Legend item 5: conv 1x1 -->
+  <line x1="712" y1="600" x2="738" y2="600" stroke="#0F766E" stroke-width="2.3" marker-end="url(#arr-1x1)" />
+  <text x="754" y="604" class="legend-text" fill="#0F766E">conv 1×1</text>
+</svg>
+</body>
+</html>

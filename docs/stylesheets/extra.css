@@ -379,3 +379,44 @@
 #mmv-holder svg {
   height: auto !important;
 }
+
+/* --------- 顶栏醒目「中文 | EN」胶囊切换器 --------- */
+.md-header .md-select {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.35rem;
+}
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  line-height: 1;
+}
+.lang-pill__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.lang-pill__item:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff !important;
+}
+.lang-pill__item.is-active {
+  background: #ffffff;
+  color: var(--md-primary-fg-color) !important;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}

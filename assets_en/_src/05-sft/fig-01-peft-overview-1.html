@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>PEFT Overview 1 — Prompt Tuning &amp; Prefix Tuning</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 680px;
+    height: 314px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 680px; height: 314px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 314" width="680" height="314">
+  <defs>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="5" refY="2" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 8 L5 2 L8.5 8" fill="none" stroke="#78756C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Pure white canvas -->
+  <rect x="0" y="0" width="680" height="314" fill="#FFFFFF"/>
+
+  <!-- ================= CARD 1: Prompt Tuning ================= -->
+  <g id="card-prompt-tuning">
+    <rect x="12" y="12" width="320" height="290" rx="14" fill="#FAF9F5" stroke="#DFDDD5" stroke-width="1.2"/>
+
+    <!-- Card title with circled 1 -->
+    <g transform="translate(30, 34)">
+      <circle cx="8" cy="0" r="7.5" fill="none" stroke="#1C1B18" stroke-width="1.4"/>
+      <text x="8" y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1B18">1</text>
+      <text x="22" y="5" font-size="16" font-weight="700" fill="#1C1B18" letter-spacing="-0.2">Prompt Tuning</text>
+    </g>
+
+    <!-- Output box -->
+    <rect x="141" y="62" width="62" height="25" rx="5" fill="#E3F5EE" stroke="#4D9A7E" stroke-width="1.2"/>
+    <text x="172" y="79" text-anchor="middle" font-size="12.5" font-weight="600" fill="#156349">Output</text>
+
+    <!-- Arrow Layer N -> Output -->
+    <line x1="172" y1="103" x2="172" y2="91" stroke="#78756C" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M168 95.5 L172 90.5 L176 95.5" fill="none" stroke="#78756C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Frozen Layers -->
+    <rect x="78" y="105" width="188" height="23" rx="5" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <text x="172" y="120.5" text-anchor="middle" font-size="12" fill="#4A4842">Layer N (frozen)</text>
+
+    <rect x="78" y="133" width="188" height="23" rx="5" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <text x="172" y="149" text-anchor="middle" font-size="14" font-weight="600" fill="#4A4842">&#x22EE;</text>
+
+    <rect x="78" y="161" width="188" height="23" rx="5" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <text x="172" y="176.5" text-anchor="middle" font-size="12" fill="#4A4842">Layer 1 (frozen)</text>
+
+    <!-- Arrow tokens -> Layer 1 -->
+    <line x1="172" y1="201" x2="172" y2="189" stroke="#78756C" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M168 193.5 L172 188.5 L176 193.5" fill="none" stroke="#78756C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 7 token squares (3 trainable amber + 4 frozen gray) -->
+    <!-- Total width = 7*23 + 6*4.5 = 161 + 27 = 188; starts at x=78 -->
+    <rect x="78"  y="204" width="23" height="23" rx="4" fill="#F8ECDA" stroke="#B58445" stroke-width="1.15"/>
+    <rect x="105.5" y="204" width="23" height="23" rx="4" fill="#F8ECDA" stroke="#B58445" stroke-width="1.15"/>
+    <rect x="133" y="204" width="23" height="23" rx="4" fill="#F8ECDA" stroke="#B58445" stroke-width="1.15"/>
+
+    <rect x="160.5" y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="188" y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="215.5" y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="243" y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+
+    <!-- Caption -->
+    <text x="172" y="253" text-anchor="middle" font-size="12" fill="#44423C">Prepends trainable vectors at the input only</text>
+    <text x="172" y="274" text-anchor="middle" font-size="12" fill="#44423C">Minimal parameters (~0.01% of base)</text>
+  </g>
+
+  <!-- ================= CARD 2: Prefix Tuning ================= -->
+  <g id="card-prefix-tuning">
+    <rect x="348" y="12" width="320" height="290" rx="14" fill="#FAF9F5" stroke="#DFDDD5" stroke-width="1.2"/>
+
+    <!-- Card title with circled 2 -->
+    <g transform="translate(366, 34)">
+      <circle cx="8" cy="0" r="7.5" fill="none" stroke="#1C1B18" stroke-width="1.4"/>
+      <text x="8" y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1B18">2</text>
+      <text x="22" y="5" font-size="16" font-weight="700" fill="#1C1B18" letter-spacing="-0.2">Prefix Tuning</text>
+    </g>
+
+    <!-- Output box aligned collinearly with vertical flow at x=516 -->
+    <rect x="485" y="62" width="62" height="25" rx="5" fill="#E3F5EE" stroke="#4D9A7E" stroke-width="1.2"/>
+    <text x="516" y="79" text-anchor="middle" font-size="12.5" font-weight="600" fill="#156349">Output</text>
+
+    <!-- Arrow Layer N -> Output -->
+    <line x1="516" y1="103" x2="516" y2="91" stroke="#78756C" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M512 95.5 L516 90.5 L520 95.5" fill="none" stroke="#78756C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Trainable prefixes + Frozen Layers -->
+    <rect x="406" y="105" width="32" height="23" rx="4" fill="#F8ECDA" stroke="#B58445" stroke-width="1.15"/>
+    <rect x="443" y="105" width="167" height="23" rx="5" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <text x="526.5" y="120.5" text-anchor="middle" font-size="12" fill="#4A4842">Layer N</text>
+
+    <rect x="406" y="133" width="32" height="23" rx="4" fill="#F8ECDA" stroke="#B58445" stroke-width="1.15"/>
+    <rect x="443" y="133" width="167" height="23" rx="5" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <text x="526.5" y="149" text-anchor="middle" font-size="14" font-weight="600" fill="#4A4842">&#x22EE;</text>
+
+    <rect x="406" y="161" width="32" height="23" rx="4" fill="#F8ECDA" stroke="#B58445" stroke-width="1.15"/>
+    <rect x="443" y="161" width="167" height="23" rx="5" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <text x="526.5" y="176.5" text-anchor="middle" font-size="12" fill="#4A4842">Layer 1</text>
+
+    <!-- Arrow tokens -> Layer 1 (collinear with top arrow at x=516) -->
+    <line x1="516" y1="201" x2="516" y2="189" stroke="#78756C" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M512 193.5 L516 188.5 L520 193.5" fill="none" stroke="#78756C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 7 frozen token squares centered at 516 (x=422..610) -->
+    <rect x="422"   y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="449.5" y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="477"   y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="504.5" y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="532"   y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="559.5" y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+    <rect x="587"   y="204" width="23" height="23" rx="4" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.1"/>
+
+    <!-- Caption -->
+    <text x="508" y="253" text-anchor="middle" font-size="11.8" fill="#44423C">Adds trainable prefixes before each attention layer</text>
+    <text x="508" y="274" text-anchor="middle" font-size="11.8" fill="#44423C">Higher expressivity than Prompt Tuning</text>
+  </g>
+</svg>
+</body>
+</html>

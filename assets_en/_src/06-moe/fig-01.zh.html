@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 880px;
+    height: 432px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Arial, sans-serif;
+    color: #18181B;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  svg {
+    display: block;
+    width: 880px;
+    height: 364px;
+    flex-shrink: 0;
+  }
+  .legend-wrap {
+    width: 880px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 32px 6px;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: #27272A;
+    white-space: nowrap;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .swatch-filled {
+    background: #E3F5EE;
+    border: 1.5px solid #2D8A68;
+  }
+  .swatch-padding {
+    background: #F2F0EB;
+    border: 1.5px solid #9A948A;
+  }
+  .swatch-dropped {
+    background: #FCEEE9;
+    border: 1.5px solid #C46D53;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 880 364" xmlns="http://www.w3.org/2000/svg">
+  <rect width="880" height="364" fill="#FFFFFF" />
+
+  <!-- Column titles -->
+  <text x="255" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#18181B">C=2（切小 → drop）</text>
+  <text x="689" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#18181B">C=4（切大 → padding）</text>
+
+  <!-- ==================== LEFT: C=2 ==================== -->
+  <g font-size="17.5" font-weight="500" fill="#27272A" text-anchor="end">
+    <text x="102" y="108">E1 (4)</text>
+    <text x="102" y="152">E2 (1)</text>
+    <text x="102" y="196">E3 (2)</text>
+    <text x="102" y="240">E4 (1)</text>
+  </g>
+
+  <!-- Left bucket frame (2 cols x 4 rows): x=114..268 (center 191), y=76..260 -->
+  <rect x="114" y="76" width="154" height="184" rx="9" ry="9" fill="none" stroke="#57534E" stroke-width="2.2" />
+
+  <!-- E1 row: 2 filled inside, 2 dropped outside -->
+  <rect x="122" y="84" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="194" y="84" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="282" y="84" width="66" height="36" rx="5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.4" />
+  <rect x="354" y="84" width="66" height="36" rx="5" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.4" />
+
+  <!-- Dropped callout directly below overflow cells -->
+  <text x="351" y="148" text-anchor="middle" font-size="16.5" font-weight="600" fill="#B4533C">↑ dropped</text>
+
+  <!-- E2 row: 1 filled, 1 padding -->
+  <rect x="122" y="128" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="194" y="128" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+
+  <!-- E3 row: 2 filled -->
+  <rect x="122" y="172" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="194" y="172" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+
+  <!-- E4 row: 1 filled, 1 padding -->
+  <rect x="122" y="216" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="194" y="216" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+
+  <!-- Left labels below bucket -->
+  <text x="191" y="292" text-anchor="middle" font-size="17" font-weight="500" fill="#27272A">bucket (C=2)</text>
+  <text x="255" y="332" text-anchor="middle" font-size="16.5" font-weight="500" fill="#52525B">丢 2 tokens · 浪费 2 slots</text>
+
+  <!-- ==================== RIGHT: C=4 ==================== -->
+  <g font-size="17.5" font-weight="500" fill="#27272A" text-anchor="end">
+    <text x="528" y="108">E1 (4)</text>
+    <text x="528" y="152">E2 (1)</text>
+    <text x="528" y="196">E3 (2)</text>
+    <text x="528" y="240">E4 (1)</text>
+  </g>
+
+  <!-- Right bucket frame (4 cols x 4 rows): x=540..838 (center 689), y=76..260 -->
+  <rect x="540" y="76" width="298" height="184" rx="9" ry="9" fill="none" stroke="#57534E" stroke-width="2.2" />
+
+  <!-- E1 row: 4 filled -->
+  <rect x="548" y="84" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="620" y="84" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="692" y="84" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="764" y="84" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+
+  <!-- E2 row: 1 filled, 3 padding -->
+  <rect x="548" y="128" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="620" y="128" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+  <rect x="692" y="128" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+  <rect x="764" y="128" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+
+  <!-- E3 row: 2 filled, 2 padding -->
+  <rect x="548" y="172" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="620" y="172" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="692" y="172" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+  <rect x="764" y="172" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+
+  <!-- E4 row: 1 filled, 3 padding -->
+  <rect x="548" y="216" width="66" height="36" rx="5" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+  <rect x="620" y="216" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+  <rect x="692" y="216" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+  <rect x="764" y="216" width="66" height="36" rx="5" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+
+  <!-- Right labels below bucket -->
+  <text x="689" y="292" text-anchor="middle" font-size="17" font-weight="500" fill="#27272A">bucket (C=4)</text>
+  <text x="689" y="332" text-anchor="middle" font-size="16.5" font-weight="500" fill="#52525B">丢 0 tokens · 浪费 8 slots</text>
+
+  <!-- Subtle divider above legend -->
+  <line x1="50" y1="360" x2="838" y2="360" stroke="#EFECE6" stroke-width="1.2" />
+</svg>
+
+<div class="legend-wrap">
+  <div class="legend">
+    <div class="legend-item">
+      <span class="swatch swatch-filled"></span>
+      <span>filled (实际 token)</span>
+    </div>
+    <div class="legend-item">
+      <span class="swatch swatch-padding"></span>
+      <span>padding (空算)</span>
+    </div>
+    <div class="legend-item">
+      <span class="swatch swatch-dropped"></span>
+      <span>dropped (丢弃)</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

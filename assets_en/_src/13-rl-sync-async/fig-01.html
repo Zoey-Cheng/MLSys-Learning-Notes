@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 378px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 960px; height: 378px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 378" width="960" height="378">
+  <defs>
+    <marker id="arrow-sm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+    <marker id="arrow-md" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+    <marker id="arrow-lg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="378" fill="#FFFFFF" />
+
+  <!-- Top flow arrow: Data: Inference -> Training -->
+  <text x="24" y="28" font-size="14" font-weight="600" fill="#22252A">Data: Inference → Training</text>
+  <line x1="24" y1="39" x2="938" y2="39" stroke="#6B6B68" stroke-width="1.6" marker-end="url(#arrow-md)" />
+
+  <!-- Stage Row (y=54..147, height=93) -->
+  <!-- 1: rollout -->
+  <rect x="24" y="54" width="164" height="93" rx="10" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.5" />
+  <text x="106" y="96" text-anchor="middle" font-size="15.5" font-weight="700" fill="#173A63">① rollout</text>
+  <text x="106" y="117" text-anchor="middle" font-size="12.5" fill="#2C4F78">Sample G per prompt</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="191" y1="100.5" x2="207" y2="100.5" stroke="#6B6B68" stroke-width="1.4" marker-end="url(#arrow-sm)" />
+
+  <!-- 2: reward -->
+  <rect x="213" y="54" width="164" height="93" rx="10" fill="#EAF4E4" stroke="#6E9A4E" stroke-width="1.5" />
+  <text x="295" y="96" text-anchor="middle" font-size="15.5" font-weight="700" fill="#274E13">② reward</text>
+  <text x="295" y="117" text-anchor="middle" font-size="12.5" fill="#3B6324">Score each trajectory</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="380" y1="100.5" x2="396" y2="100.5" stroke="#6B6B68" stroke-width="1.4" marker-end="url(#arrow-sm)" />
+
+  <!-- 3: advantage -->
+  <rect x="402" y="54" width="164" height="93" rx="10" fill="#FFFFFF" stroke="#9E9D97" stroke-width="1.4" />
+  <text x="484" y="96" text-anchor="middle" font-size="15.5" font-weight="700" fill="#22252A">③ advantage</text>
+  <text x="484" y="117" text-anchor="middle" font-size="12" fill="#55575C">Group stats, replaces critic</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="569" y1="100.5" x2="585" y2="100.5" stroke="#6B6B68" stroke-width="1.4" marker-end="url(#arrow-sm)" />
+
+  <!-- 4: update prep -->
+  <rect x="591" y="54" width="164" height="93" rx="10" fill="#EAEFF8" stroke="#155CA0" stroke-width="2.1" />
+  <text x="673" y="96" text-anchor="middle" font-size="15.5" font-weight="700" fill="#173A63">④ update prep</text>
+  <text x="673" y="117" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#234873">old_logp, ref_logp</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="758" y1="100.5" x2="774" y2="100.5" stroke="#6B6B68" stroke-width="1.4" marker-end="url(#arrow-sm)" />
+
+  <!-- 5: update -->
+  <rect x="780" y="54" width="164" height="93" rx="10" fill="#155CA0" stroke="#155CA0" stroke-width="1.5" />
+  <text x="862" y="96" text-anchor="middle" font-size="15.5" font-weight="700" fill="#FFFFFF">⑤ update</text>
+  <text x="862" y="117" text-anchor="middle" font-size="12.5" fill="#DCE8F7">Forward → Backward</text>
+
+  <!-- Upward arrows from Model Row to Stage Row -->
+  <line x1="106" y1="196" x2="106" y2="153" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arrow-md)" />
+  <line x1="295" y1="196" x2="295" y2="153" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arrow-md)" />
+  <line x1="484" y1="216" x2="484" y2="153" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arrow-md)" />
+  <line x1="625" y1="196" x2="625" y2="153" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arrow-md)" />
+  <line x1="728" y1="196" x2="728" y2="153" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arrow-md)" />
+  <line x1="853" y1="196" x2="853" y2="153" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arrow-md)" />
+
+  <!-- Model / Executor Row (y=200..254, height=54) -->
+  <!-- actor (inference) -->
+  <rect x="18" y="200" width="176" height="54" rx="10" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.5" />
+  <text x="106" y="223" text-anchor="middle" font-size="14" font-weight="700" fill="#173A63">actor (inference)</text>
+  <text x="106" y="242" text-anchor="middle" font-size="12.5" fill="#2C4F78">vLLM · SGLang</text>
+
+  <!-- RM -->
+  <rect x="236" y="200" width="118" height="54" rx="10" fill="#EAF4E4" stroke="#6E9A4E" stroke-width="1.5" />
+  <text x="295" y="223" text-anchor="middle" font-size="14" font-weight="700" fill="#274E13">RM</text>
+  <text x="295" y="242" text-anchor="middle" font-size="12.5" fill="#3B6324">Frozen</text>
+
+  <!-- CPU -->
+  <text x="484" y="235" text-anchor="middle" font-size="15" font-weight="700" fill="#4A4C52">CPU</text>
+
+  <!-- ref -->
+  <rect x="585" y="200" width="80" height="54" rx="10" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.5" />
+  <text x="625" y="223" text-anchor="middle" font-size="14" font-weight="700" fill="#173A63">ref</text>
+  <text x="625" y="242" text-anchor="middle" font-size="12.5" fill="#2C4F78">Frozen</text>
+
+  <!-- actor (training) -->
+  <rect x="699" y="200" width="183" height="54" rx="10" fill="#155CA0" stroke="#155CA0" stroke-width="1.5" />
+  <text x="790.5" y="223" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">actor (training)</text>
+  <text x="790.5" y="242" text-anchor="middle" font-size="12.5" fill="#DCE8F7">FSDP · Megatron</text>
+
+  <!-- Bottom Weight Sync Feedback Arrow -->
+  <path d="M 790.5 254 L 790.5 301 Q 790.5 310 781.5 310 L 115 310 Q 106 310 106 301 L 106 260"
+        fill="none" stroke="#6B6B68" stroke-width="3.2" marker-end="url(#arrow-lg)" />
+  <text x="448" y="300" text-anchor="middle" font-size="13.5" font-weight="600" fill="#33363C">Weight sync</text>
+  <text x="790.5" y="333" text-anchor="end" font-size="13.5" font-weight="600" fill="#22252A">Weights: Training → Inference</text>
+
+  <!-- Bottom Legend (y=346..366) -->
+  <rect x="24" y="345" width="27" height="17" rx="5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="58" y="358.5" font-size="13" fill="#4A4C52">Inference</text>
+
+  <rect x="132" y="345" width="27" height="17" rx="5" fill="#EAF4E4" stroke="#6E9A4E" stroke-width="1.4" />
+  <text x="166" y="358.5" font-size="13" fill="#4A4C52">Scoring</text>
+
+  <rect x="232" y="345" width="27" height="17" rx="5" fill="#EAEFF8" stroke="#155CA0" stroke-width="2" />
+  <text x="266" y="358.5" font-size="13" fill="#4A4C52">No-grad forward</text>
+
+  <rect x="386" y="345" width="27" height="17" rx="5" fill="#155CA0" stroke="#155CA0" stroke-width="1.4" />
+  <text x="420" y="358.5" font-size="13" fill="#4A4C52">Training</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 330px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1A1D21;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+</head>
+<body>
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330">
+  <rect width="960" height="330" fill="#FFFFFF"/>
+
+  <!-- Vertical divider -->
+  <line x1="472" y1="20" x2="472" y2="310" stroke="#DDDCD5" stroke-width="1"/>
+
+  <!-- Left Panel Header -->
+  <text x="28" y="34" font-size="15" font-weight="700" fill="#1A1D21">&#9312; Rollout group</text>
+
+  <!-- Trajectory subtitle -->
+  <text x="148" y="54" font-size="11.5" fill="#284B70" text-anchor="middle">Each denoises 10 steps (schematic)</text>
+  <text x="148" y="70" font-size="11.5" font-weight="700" fill="#284B70" text-anchor="middle">Different init + per-step noise</text>
+
+  <!-- Score box & Advantage box -->
+  <text x="288" y="69" font-size="12" fill="#767672" text-anchor="middle">Score</text>
+  <rect x="262" y="76" width="52" height="138" rx="10" fill="#FFFFFF" stroke="#C4C0B7" stroke-width="1.2"/>
+  <text x="288" y="106" font-size="14" font-weight="700" fill="#1A1D21" text-anchor="middle">r<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <text x="288" y="141" font-size="14" font-weight="700" fill="#1A1D21" text-anchor="middle">r<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <text x="288" y="168" font-size="14" fill="#767672" text-anchor="middle">&#8942;</text>
+  <text x="288" y="201" font-size="14" font-weight="700" fill="#1A1D21" text-anchor="middle">r<tspan baseline-shift="sub" font-size="10">16</tspan></text>
+
+  <!-- Arrow Score -> Advantage -->
+  <line x1="318" y1="145" x2="384" y2="145" stroke="#767672" stroke-width="1.6"/>
+  <path d="M378,140.5 L385.5,145 L378,149.5" fill="none" stroke="#767672" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="351" y="136" font-size="11.5" fill="#767672" text-anchor="middle">Group norm</text>
+
+  <text x="416" y="69" font-size="12" fill="#767672" text-anchor="middle">Advantage</text>
+  <rect x="390" y="76" width="52" height="138" rx="10" fill="#FFFFFF" stroke="#C4C0B7" stroke-width="1.2"/>
+  <text x="416" y="106" font-size="14" font-weight="700" fill="#1A1D21" text-anchor="middle">A<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <text x="416" y="141" font-size="14" font-weight="700" fill="#1A1D21" text-anchor="middle">A<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <text x="416" y="168" font-size="14" fill="#767672" text-anchor="middle">&#8942;</text>
+  <text x="416" y="201" font-size="14" font-weight="700" fill="#1A1D21" text-anchor="middle">A<tspan baseline-shift="sub" font-size="10">16</tspan></text>
+
+  <!-- Left panel bottom notes -->
+  <text x="234" y="246" font-size="13" fill="#1A1D21" text-anchor="middle">A = (r &#8722; group mean) / group std</text>
+  <text x="234" y="268" font-size="12" fill="#767672" text-anchor="middle">All 10 steps of an image share one A</text>
+
+  <!-- Right Panel Header -->
+  <text x="494" y="34" font-size="15" font-weight="700" fill="#1A1D21">&#9313; Per-step logprob and update</text>
+
+  <!-- Right Panel top-right notes (cleanly right-aligned inside canvas) -->
+  <text x="748" y="88" font-size="11.5" fill="#767672">&#963;: fixed by sampler (not learned)</text>
+  <text x="748" y="106" font-size="11.5" fill="#767672">z: fresh noise sampled each step</text>
+
+  <!-- Trajectories + Gaussian populated by JS -->
+  <g id="dynamic"></g>
+
+  <!-- Right panel update direction arrows (generously separated) -->
+  <!-- Left gray arrow: A < 0 push away -->
+  <line x1="628" y1="256" x2="556" y2="256" stroke="#767672" stroke-width="2" stroke-linecap="round"/>
+  <path d="M565,250.5 L555,256 L565,261.5" fill="none" stroke="#767672" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="586" y="276" font-size="11.5" font-weight="700" fill="#767672" text-anchor="middle">A &lt; 0: push away</text>
+
+  <!-- Right amber arrow: A > 0 pull closer -->
+  <line x1="654" y1="256" x2="726" y2="256" stroke="#B47218" stroke-width="2" stroke-linecap="round"/>
+  <path d="M717,250.5 L727,256 L717,261.5" fill="none" stroke="#B47218" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="700" y="276" font-size="11.5" font-weight="700" fill="#A26310" text-anchor="middle">A &gt; 0: pull closer</text>
+
+  <!-- Side label -->
+  <text x="768" y="260" font-size="12" fill="#767672">How &#956;<tspan baseline-shift="sub" font-size="9">&#952;</tspan> moves on update</text>
+
+  <!-- Bottom formula -->
+  <text x="710" y="312" font-size="13" fill="#1A1D21" text-anchor="middle">
+    logprob = &#8722;(x<tspan baseline-shift="sub" font-size="9.5">t&#8722;1</tspan> &#8722; &#956;<tspan baseline-shift="sub" font-size="9.5">&#952;</tspan>)<tspan baseline-shift="super" font-size="9.5">2</tspan> / 2&#963;<tspan baseline-shift="super" font-size="9.5">2</tspan> + const
+  </text>
+</svg>
+
+<script>
+(function() {
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  const g = document.getElementById("dynamic");
+
+  // Draw 3 zigzag denoising trajectories
+  const rows = [
+    { label: "Img 1",  y: 100, dy: [-5, 4, -4, 5, -4, 0] },
+    { label: "Img 2",  y: 136, dy: [4, -4, 5, -3, 3, 0] },
+    { label: "Img 16", y: 196, dy: [-3, 5, -4, 3, -4, 0] }
+  ];
+  g.appendChild(el("text", { x: 154, y: 168, "font-size": "14", fill: "#767672", "text-anchor": "middle" }, "⋮"));
+
+  rows.forEach(r => {
+    g.appendChild(el("text", { x: 24, y: r.y + 4, "font-size": "12", "font-weight": "700", fill: "#1A1D21" }, r.label));
+    const xs = [76, 108, 140, 172, 204, 236];
+    const pts = xs.map((x, i) => ({ x, y: r.y + r.dy[i] }));
+
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p1 = pts[i], p2 = pts[i + 1];
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len;
+      const x1 = p1.x + ux * 5.2, y1 = p1.y + uy * 5.2;
+      const x2 = p2.x - ux * (i === pts.length - 2 ? 7.5 : 5.8);
+      const y2 = p2.y - uy * (i === pts.length - 2 ? 7.5 : 5.8);
+      g.appendChild(el("line", { x1, y1, x2, y2, stroke: "#1D5A96", "stroke-width": "1.6" }));
+      const px = -uy, py = ux;
+      const ah = `M${(x2 - ux * 5 + px * 3.2).toFixed(1)},${(y2 - uy * 5 + py * 3.2).toFixed(1)} L${(x2 + ux * 0.8).toFixed(1)},${(y2 + uy * 0.8).toFixed(1)} L${(x2 - ux * 5 - px * 3.2).toFixed(1)},${(y2 - uy * 5 - py * 3.2).toFixed(1)}`;
+      g.appendChild(el("path", { d: ah, fill: "none", stroke: "#1D5A96", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    }
+    pts.forEach((p, i) => {
+      if (i === pts.length - 1) {
+        g.appendChild(el("circle", { cx: p.x, cy: p.y, r: "5", fill: "#1D5A96" }));
+      } else {
+        g.appendChild(el("circle", { cx: p.x, cy: p.y, r: "3.8", fill: "#FFFFFF", stroke: "#1D5A96", "stroke-width": "1.6" }));
+      }
+    });
+    g.appendChild(el("line", { x1: 245, y1: r.y, x2: 258, y2: r.y, stroke: "#767672", "stroke-width": "1.5" }));
+    g.appendChild(el("path", { d: `M253,${r.y - 3.5} L259,${r.y} L253,${r.y + 3.5}`, fill: "none", stroke: "#767672", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  });
+
+  // Right panel: Gaussian curve shifted slightly left for balanced room
+  const muX = 638;
+  const baseY = 196;
+  const sigmaPx = 56;
+  const amp = 110;
+
+  // Baseline
+  g.appendChild(el("line", { x1: 498, y1: baseY, x2: 928, y2: baseY, stroke: "#767672", "stroke-width": "1.4" }));
+
+  // Gaussian curve
+  let d = "";
+  for (let x = 502; x <= 905; x += 2) {
+    const z = (x - muX) / sigmaPx;
+    const y = baseY - amp * Math.exp(-0.5 * z * z);
+    d += (x === 502 ? "M" : "L") + x + "," + y.toFixed(2);
+  }
+  g.appendChild(el("path", { d, fill: "none", stroke: "#1D5A96", "stroke-width": "2.2" }));
+
+  // Mean dashed line
+  g.appendChild(el("line", { x1: muX, y1: baseY - amp, x2: muX, y2: baseY, stroke: "#1D5A96", "stroke-width": "1.5", "stroke-dasharray": "4,3.5" }));
+
+  // Sampled point at z = +1.42 (~80px right of muX -> zero label collision!)
+  const zS = 1.42;
+  const sx = muX + zS * sigmaPx;
+  const sy = baseY - amp * Math.exp(-0.5 * zS * zS);
+  g.appendChild(el("line", { x1: sx, y1: sy, x2: sx, y2: baseY, stroke: "#1A1D21", "stroke-width": "1.8" }));
+  g.appendChild(el("circle", { cx: sx, cy: sy, r: "4.2", fill: "#1A1D21" }));
+  g.appendChild(el("circle", { cx: sx, cy: baseY, r: "4.2", fill: "#1A1D21" }));
+
+  // Double-headed arrow σz
+  const arrY = baseY - 14;
+  g.appendChild(el("line", { x1: muX + 5, y1: arrY, x2: sx - 5, y2: arrY, stroke: "#767672", "stroke-width": "1.4" }));
+  g.appendChild(el("path", { d: `M${muX + 11},${arrY - 3.5} L${muX + 4.5},${arrY} L${muX + 11},${arrY + 3.5}`, fill: "none", stroke: "#767672", "stroke-width": "1.4", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  g.appendChild(el("path", { d: `M${sx - 11},${arrY - 3.5} L${sx - 4.5},${arrY} L${sx - 11},${arrY + 3.5}`, fill: "none", stroke: "#767672", "stroke-width": "1.4", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  g.appendChild(el("text", { x: (muX + sx) / 2, y: arrY - 6, "font-size": "12.5", "font-weight": "700", fill: "#1A1D21", "text-anchor": "middle" }, "σz"));
+
+  // Height here -> logprob
+  g.appendChild(el("text", { x: sx + 10, y: sy - 7, "font-size": "12.5", "font-weight": "700", fill: "#1A1D21" }, "Height here → logprob"));
+
+  // Baseline labels with plenty of space
+  const muLbl = el("text", { x: muX, y: baseY + 19, "font-size": "13.5", "font-weight": "700", fill: "#1D5A96", "text-anchor": "middle" });
+  muLbl.innerHTML = '&#956;<tspan baseline-shift="sub" font-size="10">&#952;</tspan>';
+  g.appendChild(muLbl);
+  g.appendChild(el("text", { x: muX, y: baseY + 35, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "Model target"));
+
+  const xLbl = el("text", { x: sx, y: baseY + 19, "font-size": "13.5", "font-weight": "700", fill: "#1A1D21", "text-anchor": "middle" });
+  xLbl.innerHTML = 'x<tspan baseline-shift="sub" font-size="10">t&#8722;1</tspan>';
+  g.appendChild(xLbl);
+  g.appendChild(el("text", { x: sx, y: baseY + 35, "font-size": "11.5", fill: "#767672", "text-anchor": "middle" }, "Realized step"));
+})();
+</script>
+</body>
+</html>

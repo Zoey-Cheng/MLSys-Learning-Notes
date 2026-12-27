@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 860px;
+    height: 385px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 860px; height: 385px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 860 385" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="axisArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#7A7A7A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="385" fill="#FFFFFF"/>
+
+  <!-- ================= LEFT PANEL: A_t > 0 ================= -->
+  <text x="26" y="30" font-size="18" font-weight="700" fill="#1E293B">
+    A<tspan dy="3" font-size="12" font-weight="700">t</tspan><tspan dy="-3"> &gt; 0</tspan>
+  </text>
+  <text x="26" y="54" font-size="13.5" fill="#64748B">Token objective contribution ↑</text>
+
+  <!-- Left Axes -->
+  <line x1="26" y1="302" x2="26" y2="76" stroke="#7A7A7A" stroke-width="1.4" marker-end="url(#axisArrow)"/>
+  <line x1="26" y1="296" x2="394" y2="296" stroke="#7A7A7A" stroke-width="1.4" marker-end="url(#axisArrow)"/>
+
+  <!-- Left Ticks -->
+  <line x1="132" y1="296" x2="132" y2="303" stroke="#7A7A7A" stroke-width="1.3"/>
+  <line x1="204" y1="296" x2="204" y2="303" stroke="#7A7A7A" stroke-width="1.3"/>
+  <line x1="276" y1="296" x2="276" y2="303" stroke="#7A7A7A" stroke-width="1.3"/>
+
+  <text x="132" y="321" text-anchor="middle" font-size="13.5" fill="#475569">1−ε</text>
+  <text x="204" y="321" text-anchor="middle" font-size="13.5" fill="#475569">1</text>
+  <text x="276" y="321" text-anchor="middle" font-size="13.5" fill="#475569">1+ε</text>
+  <text x="382" y="321" text-anchor="middle" font-size="14" fill="#475569">
+    ρ<tspan dy="3" font-size="10.5">t</tspan>
+  </text>
+
+  <!-- Vertical dashed guide at 1+ε -->
+  <line x1="276" y1="296" x2="276" y2="162" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5,4"/>
+
+  <!-- Left Curves -->
+  <line x1="60" y1="268" x2="276" y2="162" stroke="#257BE0" stroke-width="3.6" stroke-linecap="round"/>
+  <line x1="276" y1="162" x2="376" y2="162" stroke="#DC3C3C" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Left Annotation -->
+  <text x="236" y="124" font-size="13.5" fill="#475569">Past 1+ε: clipped to constant</text>
+  <text x="236" y="144" font-size="13.5" fill="#475569">grad = 0, stops pushing up</text>
+
+  <!-- ================= RIGHT PANEL: A_t < 0 ================= -->
+  <text x="476" y="30" font-size="18" font-weight="700" fill="#1E293B">
+    A<tspan dy="3" font-size="12" font-weight="700">t</tspan><tspan dy="-3"> &lt; 0</tspan>
+  </text>
+
+  <!-- Right Axes -->
+  <line x1="476" y1="302" x2="476" y2="76" stroke="#7A7A7A" stroke-width="1.4" marker-end="url(#axisArrow)"/>
+  <line x1="476" y1="296" x2="844" y2="296" stroke="#7A7A7A" stroke-width="1.4" marker-end="url(#axisArrow)"/>
+
+  <!-- Right Ticks -->
+  <line x1="582" y1="296" x2="582" y2="303" stroke="#7A7A7A" stroke-width="1.3"/>
+  <line x1="654" y1="296" x2="654" y2="303" stroke="#7A7A7A" stroke-width="1.3"/>
+  <line x1="726" y1="296" x2="726" y2="303" stroke="#7A7A7A" stroke-width="1.3"/>
+
+  <text x="582" y="321" text-anchor="middle" font-size="13.5" fill="#475569">1−ε</text>
+  <text x="654" y="321" text-anchor="middle" font-size="13.5" fill="#475569">1</text>
+  <text x="726" y="321" text-anchor="middle" font-size="13.5" fill="#475569">1+ε</text>
+  <text x="832" y="321" text-anchor="middle" font-size="14" fill="#475569">
+    ρ<tspan dy="3" font-size="10.5">t</tspan>
+  </text>
+
+  <!-- Vertical dashed guide at 1-ε -->
+  <line x1="582" y1="296" x2="582" y2="184" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5,4"/>
+
+  <!-- Right Curves -->
+  <line x1="490" y1="184" x2="582" y2="184" stroke="#DC3C3C" stroke-width="3.6" stroke-linecap="round"/>
+  <line x1="582" y1="184" x2="806" y2="280" stroke="#257BE0" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Right Annotations -->
+  <text x="488" y="138" font-size="13.5" fill="#475569">Below 1−ε: clipped to constant</text>
+  <text x="488" y="158" font-size="13.5" fill="#475569">grad = 0</text>
+
+  <text x="594" y="266" font-size="13.5" fill="#475569">Large ρ: grad kept,</text>
+  <text x="594" y="284" font-size="13.5" fill="#475569">pulls policy back</text>
+
+  <!-- ================= BOTTOM LEGEND & NOTE ================= -->
+  <text x="430" y="348" text-anchor="middle" font-size="13.5" font-weight="600">
+    <tspan fill="#185FA5">Blue = gradient kept</tspan>
+    <tspan dx="26" fill="#C0392B">Red = clipped to constant, grad = 0</tspan>
+  </text>
+  <text x="430" y="371" text-anchor="middle" font-size="12.5" fill="#64748B">
+    Clipping blocks updates pushing further along A<tspan dy="2" font-size="9.5">t</tspan><tspan dy="-2">; gradients pulling back are preserved (effect of min)</tspan>
+  </text>
+</svg>
+</body>
+</html>

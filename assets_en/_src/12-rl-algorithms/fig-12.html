@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 920px;
+    height: 462px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg { display: block; width: 920px; height: 462px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 920 462" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.5 5 L 1.5 8.2" fill="none" stroke="#6E6E6E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.5 5 L 1.5 8.2" fill="none" stroke="#145DA8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="462" fill="#FFFFFF"/>
+
+  <!-- Top-left title -->
+  <text x="16" y="26" font-size="14" font-weight="600" fill="#4A4A4A">Preference pair for prompt x</text>
+
+  <!-- Pair Row 1: chosen -->
+  <rect x="14" y="38" width="56" height="31" rx="6" fill="#EFEEE9" stroke="#A8A498" stroke-width="1.3"/>
+  <text x="42" y="59" text-anchor="middle" font-size="14.5" font-weight="700" fill="#222222">x</text>
+
+  <rect x="74" y="38" width="142" height="31" rx="6" fill="#E6F1DD" stroke="#6B984A" stroke-width="1.4"/>
+  <text x="145" y="58" text-anchor="middle" font-size="14.5" font-weight="700" fill="#2A5815">y<tspan dy="3" font-size="10.5">chosen</tspan></text>
+
+  <rect x="220" y="38" width="42" height="31" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="241" y="58" text-anchor="middle" font-size="12.5" font-weight="500" fill="#8C8C8C">pad</text>
+
+  <!-- Pair Row 2: rejected -->
+  <rect x="14" y="81" width="56" height="31" rx="6" fill="#EFEEE9" stroke="#A8A498" stroke-width="1.3"/>
+  <text x="42" y="102" text-anchor="middle" font-size="14.5" font-weight="700" fill="#222222">x</text>
+
+  <rect x="74" y="81" width="114" height="31" rx="6" fill="#FCEBEB" stroke="#C96A6A" stroke-width="1.4"/>
+  <text x="131" y="101" text-anchor="middle" font-size="14.5" font-weight="700" fill="#8F2626">y<tspan dy="3" font-size="10.5">rejected</tspan></text>
+
+  <rect x="192" y="81" width="70" height="31" rx="6" fill="#FFFFFF" stroke="#A8A8A8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="227" y="101" text-anchor="middle" font-size="12.5" font-weight="500" fill="#8C8C8C">pad</text>
+
+  <!-- Bracket joining pair rows -> actor & ref -->
+  <path d="M 266 53 L 281 53 L 281 97 L 266 97" fill="none" stroke="#6E6E6E" stroke-width="1.4"/>
+  <line x1="281" y1="75" x2="635" y2="75" stroke="#6E6E6E" stroke-width="1.5"/>
+  <line x1="434" y1="75" x2="434" y2="104" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="635" y1="75" x2="635" y2="104" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <text x="534" y="65" text-anchor="middle" font-size="14" font-weight="500" fill="#4A4A4A">forward pass on both responses</text>
+
+  <!-- Actor box -->
+  <rect x="362" y="109" width="144" height="58" rx="10" fill="#145DA8" stroke="#0F4D8C" stroke-width="1.5"/>
+  <text x="434" y="134" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">actor</text>
+  <text x="434" y="155" text-anchor="middle" font-size="13.5" font-weight="400" fill="#DCEBFB">trainable</text>
+
+  <!-- Ref box -->
+  <rect x="563" y="109" width="144" height="58" rx="10" fill="#E8ECF4" stroke="#8994A6" stroke-width="1.5"/>
+  <text x="635" y="134" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E1E">ref</text>
+  <text x="635" y="155" text-anchor="middle" font-size="13.5" font-weight="500" fill="#4A4A4A">frozen · no grad</text>
+
+  <!-- Down arrows from actor & ref to step 1 bar -->
+  <line x1="434" y1="171" x2="434" y2="192" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="635" y1="171" x2="635" y2="192" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Step 1 badge + bar -->
+  <circle cx="317" cy="212" r="10.5" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.3"/>
+  <text x="317" y="216.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#4A4A4A">1</text>
+
+  <rect x="334" y="197" width="400" height="29" rx="6" fill="#FFFFFF" stroke="#A6A6A6" stroke-width="1.3"/>
+  <text x="534" y="216" text-anchor="middle" font-size="13.5" font-weight="500" fill="#3A3A3A">sum response token logprobs (exclude prompt / pad)</text>
+
+  <!-- Step 2 badge + implicit reward header + bar -->
+  <circle cx="750" cy="212" r="10.5" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.3"/>
+  <text x="750" y="216.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#4A4A4A">2</text>
+
+  <text x="828" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">implicit reward</text>
+  <rect x="765" y="197" width="128" height="29" rx="6" fill="#FFFFFF" stroke="#A6A6A6" stroke-width="1.3"/>
+  <text x="829" y="216" text-anchor="middle" font-size="14" font-weight="500" fill="#3A3A3A">β · (actor − ref)</text>
+
+  <!-- Chosen logprob row -->
+  <text x="325" y="256" text-anchor="end" font-size="14.5" font-weight="700" fill="#2A5815">chosen</text>
+
+  <rect x="334" y="231" width="196" height="40" rx="7" fill="#E6F1DD" stroke="#6B984A" stroke-width="1.4"/>
+  <text x="432" y="256" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2A5815">log π<tspan dy="3" font-size="10.5">θ</tspan><tspan dy="-3">(y</tspan><tspan dy="3" font-size="10.5">chosen</tspan><tspan dy="-3"> | x)</tspan></text>
+
+  <rect x="534" y="231" width="196" height="40" rx="7" fill="#E6F1DD" stroke="#6B984A" stroke-width="1.4"/>
+  <text x="632" y="256" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2A5815">log π<tspan dy="3" font-size="10.5">ref</tspan><tspan dy="-3">(y</tspan><tspan dy="3" font-size="10.5">chosen</tspan><tspan dy="-3"> | x)</tspan></text>
+
+  <!-- Connector from chosen logprobs to r_hat_chosen -->
+  <path d="M 432 271 L 432 284 L 758 284" fill="none" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="632" y1="271" x2="632" y2="284" stroke="#6E6E6E" stroke-width="1.5"/>
+
+  <!-- r_hat_chosen box -->
+  <rect x="763" y="264" width="130" height="40" rx="7" fill="#E6F1DD" stroke="#6B984A" stroke-width="1.5"/>
+  <g transform="translate(828, 289)">
+    <text x="-22" y="0" font-size="16" font-weight="700" fill="#2A5815">r<tspan dy="4" font-size="11">chosen</tspan></text>
+    <path d="M -22.5 -12.5 L -19.2 -15.8 L -15.9 -12.5" fill="none" stroke="#2A5815" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Rejected logprob row -->
+  <text x="325" y="325" text-anchor="end" font-size="14.5" font-weight="700" fill="#8F2626">rejected</text>
+
+  <rect x="334" y="299" width="196" height="40" rx="7" fill="#FCEBEB" stroke="#C96A6A" stroke-width="1.4"/>
+  <text x="432" y="324" text-anchor="middle" font-size="14.5" font-weight="600" fill="#8F2626">log π<tspan dy="3" font-size="10.5">θ</tspan><tspan dy="-3">(y</tspan><tspan dy="3" font-size="10.5">rejected</tspan><tspan dy="-3"> | x)</tspan></text>
+
+  <rect x="534" y="299" width="196" height="40" rx="7" fill="#FCEBEB" stroke="#C96A6A" stroke-width="1.4"/>
+  <text x="632" y="324" text-anchor="middle" font-size="14.5" font-weight="600" fill="#8F2626">log π<tspan dy="3" font-size="10.5">ref</tspan><tspan dy="-3">(y</tspan><tspan dy="3" font-size="10.5">rejected</tspan><tspan dy="-3"> | x)</tspan></text>
+
+  <!-- Connector from rejected logprobs to r_hat_rejected -->
+  <path d="M 432 339 L 432 352 L 758 352" fill="none" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="632" y1="339" x2="632" y2="352" stroke="#6E6E6E" stroke-width="1.5"/>
+
+  <!-- r_hat_rejected box -->
+  <rect x="763" y="332" width="130" height="40" rx="7" fill="#FCEBEB" stroke="#C96A6A" stroke-width="1.5"/>
+  <g transform="translate(828, 357)">
+    <text x="-24" y="0" font-size="16" font-weight="700" fill="#8F2626">r<tspan dy="4" font-size="11">rejected</tspan></text>
+    <path d="M -24.5 -12.5 L -21.2 -15.8 L -17.9 -12.5" fill="none" stroke="#8F2626" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Connectors to step 3 box -->
+  <path d="M 894 284 L 903 284 L 903 421 L 882 421" fill="none" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="828" y1="373" x2="828" y2="394" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Step 3 box: margin d -->
+  <rect x="648" y="399" width="231" height="44" rx="8" fill="#FFFFFF" stroke="#A6A6A6" stroke-width="1.4"/>
+  <circle cx="667" cy="421" r="10" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.3"/>
+  <text x="667" y="425.5" text-anchor="middle" font-size="12" font-weight="600" fill="#4A4A4A">3</text>
+
+  <!-- Formula d = r_hat_chosen - r_hat_rejected -->
+  <g transform="translate(692, 426)">
+    <text x="0" y="0" font-size="15.5" font-weight="700" fill="#1E1E1E">d =</text>
+    <text x="27" y="0" font-size="15.5" font-weight="700" fill="#1E1E1E">r<tspan dy="3.5" font-size="10.5">chosen</tspan></text>
+    <path d="M 26.5 -12.5 L 29.8 -15.8 L 33.1 -12.5" fill="none" stroke="#1E1E1E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="76" y="0" font-size="15.5" font-weight="700" fill="#1E1E1E">−</text>
+    <text x="91" y="0" font-size="15.5" font-weight="700" fill="#1E1E1E">r<tspan dy="3.5" font-size="10.5">rejected</tspan></text>
+    <path d="M 90.5 -12.5 L 93.8 -15.8 L 97.1 -12.5" fill="none" stroke="#1E1E1E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Arrow from step 3 to loss box -->
+  <line x1="646" y1="421" x2="629" y2="421" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Loss box -->
+  <rect x="380" y="399" width="246" height="44" rx="8" fill="#FFFFFF" stroke="#A6A6A6" stroke-width="1.4"/>
+  <text x="503" y="426" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1E1E1E">−log σ(d)  →  batch mean</text>
+
+  <!-- Dashed blue gradient line back to actor -->
+  <path d="M 377 421 L 26 421 L 26 151 L 357 151" fill="none" stroke="#145DA8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-blue)"/>
+  <text x="202" y="411" text-anchor="middle" font-size="14" font-weight="700" fill="#145DA8">grad flows only to actor</text>
+</svg>
+</body>
+</html>

@@ -4,276 +4,171 @@ title: "04-Diffusion (上): 从 VAE 到 DDPM / DDIM"
 
 # 04-Diffusion (上): 从 VAE 到 DDPM / DDIM
 
-> **TL; DR**：数学速通 → 生成模型框架（VAE：一步把高斯映射成图 → diffusion：拆成多步+预测噪声）→ DDPM 训练与推理loop → DDIM（同一个网络，把 1000 步推理砍到几十步）
+> **TL;DR**：数学速通 → VAE（单步映射高斯到图）→ DDPM（拆成 $T$ 步固定加噪 + 预测噪声 $\epsilon_\theta$）→ DDIM（训练不变，把 1000 步采样压到几十步）。
 
-- **[Quick Ref for 手写 code]**：Basic DDIM ｜ [ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/07_basic_ddim.ipynb) ｜ [colab](https://drive.google.com/file/d/1R8kfN8Qv2SQFy7XefKuEW2lebmiElTbP/view?usp=sharing)
-  - 训练 + 推理 + noise predictor 三段，配上模型 (U-Net) 数据 (MNIST)，几分钟训出会画数字的 toy model
-- **[可能会考的面试手写题]**：Basic DDIM 训练 / 推理 loop（§4 + §5.2）
-- 本篇只搭扩散框架；具体网络和工业级文生图系统（Latent Diffusion / SD、DiT、SD3 / FLUX）放在下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)
+- **[Quick Ref — 手写 code]**：BasicDDIM（训练 + 推理 + toy U-Net / MNIST）｜ [ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/07_basic_ddim.ipynb) ｜ [colab](https://drive.google.com/file/d/1R8kfN8Qv2SQFy7XefKuEW2lebmiElTbP/view?usp=sharing)
+- **[面试重点]**：BasicDDIM 训练 / 推理 loop（§4 + §5.2）。
 
 ## 前言
 
-前几篇讲的都是 **LLM / VLM 风格的自回归生成**：离散 token 依次生成，每步在词表上采 next token。但图像是连续、高维信号，像素间没有天然先后顺序。因此图像生成走另一条路：**diffusion 系列**。
+相比 LLM / VLM（[01_01](01_01_Transformer.md)、[01_03](01_03_VLM.md)）的离散自回归生成，图像是连续高维信号、无天然先后顺序，因此走 **Diffusion** 路线：把「从噪声一步生成图」拆成多步去噪，网络每步只预测噪声。
 
-**Diffusion 的整体逻辑** 可以一句话压缩：把「从噪声一步生成图」拆成多步去噪，网络每步只预测噪声。
+实现分两层：本篇只做**框架层**（加噪设计、训练目标、采样器，最小核 **BasicDDIM**，类比 [01_02](01_02_MoE.md) BasicMoE）；**噪声网络 $\epsilon_\theta$**（U-Net / DiT / MMDiT）暂当黑盒，工业级文生图系统详见下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)。
 
-Diffusion 的实现分两层，本篇只做框架层：
-
-- **框架**（idea 层）：加噪设计、训练目标、采样器。本篇在这层搭出最小核 **BasicDDIM**（§2–§5）
-- **噪声网络 $\epsilon_\theta$**（计算层）：框架每步调用的网络。本篇全程当黑盒，U-Net / DiT / MMDiT 的实现在下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)
-
-框架层内部，本篇的逻辑：
-
-- **前身 VAE（§2）**：encoder 和 decoder 各是独立 NN，单步映射 + 生成。但用于生成的 decoder 要一步从纯噪跳到结构复杂的图，太难，出图糊
-- **DDPM 解法（§3 / §4）**：encoder 写成多步固定加噪公式（无参），decoder 学反解，**两边共享同一个公式**。同时把一步拆成 T 步，生成时逐步去噪。代价是推理要串行调用网络 T 步，采样开销大
-- **DDIM 加速（§5）**：训练完全不动，只压缩采样步骤，把 1000 步推理压到几十步
-
-题外话：Diffusion 和 LLM 的数学，感觉堪比初中和大学数学的区别 :(
-
-
+- **§1 数学速通**：高斯分布、MLE、KL、ELBO、蒙特卡洛、重参数化、SNR（熟悉可跳）
+- **§2 前身 VAE**：独立 encoder / decoder 单步生成，一步跳到复杂图过难、出图偏糊
+- **§3–§4 DDPM**：前向改为无参固定加噪，反向学预测噪声 $\epsilon_\theta$，拆成 $T$ 步逐步去噪；代价是推理串行 $T$ 步
+- **§5 DDIM**：训练不变，仅压缩采样路径，把 1000 步推理压到几十步
 
 ## 1. 数学速通
 
-> 这一节快速过一下后面用到的数学概念，**熟悉的可以跳**。后面公式涉及概率 / log 似然 / KL 时，会反复指回这里。
+> 熟悉概率 / 似然 / KL / ELBO 可直接跳至 §2。
 
 ### 1.1 高斯分布（正态分布）
 
-记号 $\mathcal N(\mu, \sigma^2)$：一维上的正态概率分布，完全由**均值** $\mu$ 和**方差** $\sigma^2$ 决定。
+一维 $\mathcal N(\mu, \sigma^2)$ 由**均值** $\mu$ 和**方差** $\sigma^2$ 决定。多维标准高斯 $\mathcal N(0, I)$ 各维独立、均值 0、方差 1，概率密度只取决于到原点的欧氏距离 $|x|_2$（2D 为圆、3D 为球）。采样只需一行 `torch.randn`，这也是 §2 后反向去噪的起点。
 
-多维 $\mathcal N(0, I)$ 指每维独立、均值 0、方差 1。几何上它是「以原点为中心、各向同分布的随机噪声」，**概率密度只取决于到原点的欧氏距离 $|x|_2$**。二维可视为圆形，三维是球体，以此类推。采样只要 `torch.randn` 一行。
+<img src="../assets/07-diffusion/fig-01.png" alt="image-20260610143322135" style="width: 415px; max-width: 100%;" />
 
-<img src="../assets/07-diffusion/fig-01.png" alt="image-20260610143322135" style="zoom:40%;" />
+Diffusion 选用高斯有三个原因：
 
-> "$\mathcal N(0, I)$ 噪声"就是「从原点出发、各方向同概率撒一个点」。这正是 §2 之后扩散反向去噪的起点。
-
-Diffusion 偏爱它有三个理由：
-
-- **采样便宜**：一行调用就行
-- **高斯的线性组合还是高斯**：高斯族对加法 / 线性变换封闭
-- **两个高斯之间的 KL 散度有简单闭式**：§1.4 ELBO 能算到底，靠的也是这条
-
-> **「闭式」 / closed-form**：一个量能**用有限步基本运算直接写成一个公式**。基本运算指加减乘除 / log / exp / 开方 / …。不用数值积分、迭代逼近或采样估计。
->
-> 反义就是本篇反复说的「算不动」。例如 ELBO 里的 $\log p(x) = \log \int p(x,z)\,dz$ 要对所有 latent 积分，高维下没法写成公式。
-
-所以「为什么扩散的前向噪声非要是高斯」不是巧合，是**让数学和工程都能闭合**的选择。
+- **采样便宜**：单行 `torch.randn` 完成。
+- **线性组合封闭**：多个高斯线性叠加仍是高斯。
+- **两高斯 KL 有闭式**（closed-form：有限步初等运算直接写出，无需数值积分或采样估计），让 §1.4 ELBO 可算。
 
 ### 1.2 MLE 极大似然估计
 
-给一堆样本 $\{x_i\}$，想找一组模型参数 $\theta$，使得「在 $\theta$ 这个模型下，这些样本同时出现的概率」最大：
+给定样本 $\{x_i\}$，寻找模型参数 $\theta$ 最大化样本联合概率（取 $\log$ 把连乘变连加并稳数值，即**对数似然**）：
 
 $$
 \theta^* = \arg\max_\theta \prod_i p_\theta(x_i) \;\;=\;\; \arg\max_\theta \sum_i \log p_\theta(x_i)
 $$
 
-取 $\log$ 是为了把乘法变加法，数值也更稳定。取过 log 的似然叫**对数似然**。
-
-**几乎所有生成模型的训练都是这条线**：直接最大化数据似然，或者最大化它的某个下界（即下面的 ELBO）。VAE / DDPM 的 loss 都是它的具体化。
+主流生成模型训练均沿此线：直接最大化数据似然，或最大化其下界（ELBO）；VAE / DDPM loss 都是具体化。
 
 ### 1.3 KL 散度
 
-衡量两个概率分布有多「远」：
+衡量两分布差异，$q = p$ 时为 0，否则 $\ge 0$（常见于知识蒸馏 $D_{\mathrm{KL}}(\text{老师} \,\|\, \text{学生})$）：
 
 $$
 D_{\mathrm{KL}}(q \,\|\, p) = \mathbb E_{x \sim q}\!\left[\log \tfrac{q(x)}{p(x)}\right]
 $$
 
-$q = p$ 时为 0，其他时候 $\ge 0$。
-
-> **常见出处**：你最早大概率是在**知识蒸馏**里见到它——让学生模型的输出分布逼近老师，loss 就是一个 $D_{\mathrm{KL}}(\text{老师} \,\|\, \text{学生})$。
-
-本篇需要记两条：
-
-- **不对称**：$D_{\mathrm{KL}}(q \,\|\, p) \ne D_{\mathrm{KL}}(p \,\|\, q)$
-- **两个高斯之间有闭式**：可直接写成公式。这是 ELBO / DDPM loss 能算到底的关键（呼应 §1.1）
+- **不对称**：$D_{\mathrm{KL}}(q \,\|\, p) \ne D_{\mathrm{KL}}(p \,\|\, q)$。
+- **两高斯有闭式**：这是 ELBO / DDPM loss 可算的关键（呼应 §1.1）。
 
 ### 1.4 ELBO 变分下界 (!)
 
-> 和 VAE Loss 部分相关，跟 Diffusion 部分关系不大
+> 主要用于 §2.3 VAE loss，与后续 DDPM 简化 MSE 关系不大。
 
-目标：§1.2 MLE，让 $\log p_\theta(x)$ 尽量大：
+目标同 §1.2 MLE，最大化对数边际似然 $\log p_\theta(x)$——即对所有可能生成 $x$ 的 latent $z$ 按先验 $p(z)$ 加权求和：
 
 $$
 \log p_\theta(x) \;=\; \log \int p_\theta(x|z)\,p(z)\,dz
 $$
 
-**直观理解**：这是**生成方向**的 decoder 阶段，也是 §2.3 的主线。$z$ 是所有可能的 latent（隐空间），$x$ 是想生成的图。式子在说：
-
-> 「对所有可能产生 $x$ 的 $z$，按 prior $p(z)$ 加权累加，得到 $x$ 出现的总概率」
-
 <img src="../assets/07-diffusion/fig-02.png" alt="image-20260610144500492" style="zoom:60%;" />
 
-**问题：算不动 / 不是闭式**（§1.1）。两层根本理由：
+该积分**无闭式**，没法直接算。一是因为 $z$ 达几十至几百维，数值积分维度爆炸；二是积分内嵌 decoder NN $\mu_\theta(z)$，写不出原函数。
 
-- **高维**：$z$ 有几十到几百维，数值积分维度爆炸
-- **积分号里嵌着 NN**：每个 $z$ 要经 decoder NN $\mu_\theta(z)$ 才能算出 $p_\theta(x|z)$，写不出原函数
-
-**退而求其次**：找一个能算的下界，最大化它。下界抬高，$\log p(x)$ 跟着升：
+退而求其次，引入辅助分布 $q_\phi(z|x)$（VAE encoder）构造可算下界 **ELBO**。抬高下界即可带动 $\log p(x)$ 上升：
 
 <img src="../assets/07-diffusion/fig-03.png" alt="ELBO 与 log p(x) 的关系" style="zoom:50%;" />
 
-**怎么找？** 引入辅助分布 $q_\phi(z|x)$，也就是 VAE 的 encoder。有两条等价路径能推出同一个 ELBO，分别对应下面公式的两行。你也可以不看数学定义直接看结论。
-
--> **路径 1：贝叶斯配后验 KL → 第一行（不可算的几何形式）**
-
-从 $D_{\mathrm{KL}}(q_\phi(z|x) \| p(z|x))$ 出发，即 q 跟**真实后验**的 KL。用贝叶斯 $p(z|x) = p(x,z)/p(x)$ 展开，移项可得：
-
 $$
-\log p(x) \;=\; \underbrace{\text{ELBO}}_{\text{下界}} \;+\; \underbrace{D_{\mathrm{KL}}(q_\phi(z|x) \| p(z|x))}_{\text{posterior-KL gap (上图里那块空隙)}}
+\begin{aligned}
+\text{ELBO}(\theta, \phi;\, x)
+&= \underbrace{\log p(x)}_{\text{目标}} \;\;-\; \underbrace{D_{\mathrm{KL}}\!\big(q_\phi(z|x) \,\|\, p(z|x)\big)}_{\text{上图里那块 gap = posterior-KL}} && \text{（几何形式，两项均不可算）} \\[4pt]
+&= \underbrace{\mathbb E_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{重建项：decoder 要能还原}} - \underbrace{D_{\mathrm{KL}}\!\big(q_\phi(z|x) \,\|\, p(z)\big)}_{\text{KL 正则项 = prior-KL}} && \text{（loss 计算形式）}
+\end{aligned}
 $$
 
--> **路径 2：Jensen → 第二行（可算的 loss 形式）**
+- **第一行（几何意义）**：$\text{ELBO} = \log p(x) - \text{gap}$（$\text{gap} \ge 0$），两项均不可算。
+- **第二行（实际 loss）**：两项均可算。**重建项** $\approx -\text{MSE}(x, \hat x)$（$\le 0$，越大表示还原越准）；**prior-KL** $= D_{\mathrm{KL}}(q_\phi(z|x) \,\|\, \mathcal N(0,I))$ 为两高斯闭式，把 encoder 输出拉向标准高斯。
 
-用 **Jensen 不等式**（$\log$ 是凹函数）：先把积分写成 $q$ 下的期望，再用 Jensen 把 $\log$ 挪进期望里：
+<details>
+<summary>推导：Bayes 与 Jensen 两条等价路径</summary>
+
+- **路径 1（Bayes → 第一行）**：从 $D_{\mathrm{KL}}(q_\phi(z|x) \| p(z|x))$ 出发，代入 $p(z|x) = p(x,z)/p(x)$ 展开移项得：
+
+$$
+\log p(x) \;=\; \underbrace{\text{ELBO}}_{\text{下界}} \;+\; \underbrace{D_{\mathrm{KL}}(q_\phi(z|x) \| p(z|x))}_{\text{posterior-KL gap}}
+$$
+
+- **路径 2（Jensen → 第二行）**：把积分改写为 $q$ 下期望，由 $\log$ 凹性套用 **Jensen 不等式**，拆开 $\log$ 即得「重建项 − prior-KL」：
 
 $$
 \log p(x) = \log \mathbb E_{q_\phi(z|x)}\!\left[\frac{p(x|z)\,p(z)}{q_\phi(z|x)}\right] \;\;\overset{\text{Jensen}}{\ge}\;\; \mathbb E_{q_\phi(z|x)}\!\left[\log \frac{p(x|z)\,p(z)}{q_\phi(z|x)}\right] \;=\; \text{ELBO}
 $$
 
-把右边的 $\log$ 拆开，乘除变加减，就得到「重建项 − prior-KL」。
-
-**[结论：ELBO 的两种等价写法]**
-
-$$
-\begin{aligned}
-\text{ELBO}(\theta, \phi;\, x)
-&= \underbrace{\log p(x)}_{\text{目标}} \;\;-\; \underbrace{D_{\mathrm{KL}}\!\big(q_\phi(z|x) \,\|\, p(z|x)\big)}_{\text{上图里那块 gap = posterior-KL}} && \text{（图的具象化, 两项都算不动）} \\[4pt]
-&= \underbrace{\mathbb E_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{重建项：decoder 要能还原}} - \underbrace{D_{\mathrm{KL}}\!\big(q_\phi(z|x) \,\|\, p(z)\big)}_{\text{KL 正则项 = prior-KL}} && \text{（loss 用的形式）}
-\end{aligned}
-$$
-
-**第一行**：ELBO = $\log p(x)$ 减去 gap，gap ≥ 0。两项都算不动：前者要由所有 z 算 x，gap 同样没法算。
-
-**第二行**：ELBO = 重建项 − prior-KL。**两项都可算**，实际 loss 计算时用这个形式。
-
-- **重建项** $= \mathbb E_q[\log p_\theta(x|z)] \approx \text{MSE}(x, \hat x)$：$x$ 经 encoder 得到 $z$，decoder 还原出 $\hat x$，再比 MSE。MSE 即均方误差，衡量"原图 vs 生成图 align"
-- **prior-KL** $= D_{\mathrm{KL}}\!\big(q_\phi(z|x) \,\|\, \mathcal N(0,I)\big)$：encoder 输出离**先验**标准高斯多远。两个高斯之间的 KL 散度有简单闭式，可算
-
-两行都是 ELBO 的定义。第一行算不动，所以具体计算用第二行。
-
-
+</details>
 
 ### 1.5 蒙特卡洛估计
 
-$\mathbb E_{x \sim p}[f(x)]$ 是按 $p$ 采无穷多个 $x$，对 $f(x)$ 取平均。实操采不了无穷多个，**用 batch 平均近似，就是蒙特卡洛估计**：用多次抽样的均值逼近真实期望。
-
-后面看到 $\mathbb E_{t, x_0, \epsilon}[\dots]$ 这种式子（§3.1 DDPM loss），下标里三个变量分别是：
-
-- **$x_0 \sim p_{\text{data}}$**：训练数据图（实操 = batch element）
-- **$t \sim \text{Uniform}\{1, \dots, T\}$**：时间步（在第几步加噪），均匀分布
-- **$\epsilon \sim \mathcal N(0, I)$**：噪声向量
-
-实操是：每 step 给 batch 里的每个 $x_0$ 配一组 $(t, \epsilon)$，分别计算 loss 后取均值。单步只是粗估，靠**大量 step 反复抽样累计**逼近真实期望。蒙特卡洛 = 用大量随机样本模拟真实分布。
+实操无法对 $\mathbb E_{x \sim p}[f(x)]$ 采无穷样本，改用 **batch 均值近似**并靠多 step 累计逼近真实期望。如 §3.1 DDPM loss 中的 $\mathbb E_{t, x_0, \epsilon}[\dots]$：每步给 batch 里每个训练图 $x_0 \sim p_{\text{data}}$ 独立配一个均匀时间步 $t \sim \text{Uniform}\{1, \dots, T\}$ 与噪声 $\epsilon \sim \mathcal N(0, I)$，算 loss 后取均值。
 
 ### 1.6 重参数化 trick
 
-想从 $\mathcal N(\mu, \sigma^2)$ 采样，又要让梯度回传到 $\mu, \sigma$？把采样改写成：
+直接从 $\mathcal N(\mu, \sigma^2)$ 采样不可微；改写为下式后，随机性剥离到无参 $\epsilon$，梯度可穿过确定函数 $\mu, \sigma$ 回传（VAE encoder 与 §3.1 加噪均依赖此技巧）：
 
 $$
 z = \mu + \sigma \cdot \epsilon, \qquad \epsilon \sim \mathcal N(0, I)
 $$
 
-随机性来自变量 $\epsilon$，它和参数无关。$\mu / \sigma$ 是确定函数，梯度能穿过去。VAE encoder 和 §3.1 的加噪公式都依赖这招。
-
 ### 1.7 SNR 信噪比
 
-衡量"信号和噪声谁占上风"。给定观测 $y = a\cdot\text{signal} + \sigma\cdot\text{noise}$，噪声 $\sim \mathcal N(0,I)$。假设 signal 已归一化到单位方差，则：
+给定 $y = a\cdot\text{signal} + \sigma\cdot\text{noise}$（signal 单位方差，noise $\sim \mathcal N(0,I)$）：
 
 $$
 \text{SNR} = \frac{\text{信号方差}}{\text{噪声方差}} = \frac{a^2}{\sigma^2}
 $$
 
-- **SNR → ∞**：信号纯净
-- **SNR → 0**：信号被噪声完全淹没，分布上和纯噪声不可区分
-
-§2.4 / §3 会用到它。DDPM 的前向 $x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$ 对应 SNR $= \bar\alpha_t/(1-\bar\alpha_t)$。SNR 从 $t=0$ 的 ∞ 单调降到 $t=T$ 的 ≈0，即从纯图到纯噪声。这是"逐步销毁信号"的量化指标。
-
-
+$\text{SNR} \to \infty$ 为纯信号，$\text{SNR} \to 0$ 被噪声完全淹没。DDPM 前向 $x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$ 对应 $\text{SNR} = \bar\alpha_t/(1-\bar\alpha_t)$，随 $t: 0 \to T$ 从 $\infty$ 单调降至 $\approx 0$，量化信号销毁进度。
 
 ## 2. 从 VAE 到 Diffusion
 
-> 这一节顺着 Stanley Chan 的 *Tutorial on Diffusion Models for Imaging and Vision*（arXiv 2403.18103）的讲法，用我们自己的话压一遍。主线：扩散模型接在 VAE 这条「latent 生成模型」谱系后面。
+> 脉络参考 Stanley Chan *Tutorial on Diffusion Models for Imaging and Vision*（arXiv 2403.18103）：Diffusion 接在 VAE 这条 latent 生成谱系之后。
 
 ### 2.1 我们到底在学什么
 
-**生成模型的目标**：手上只有一堆图像样本 $\{x_i\}$，想学到它们背后的真实分布 $p(x)$，并且能从中**采样**出新的、没见过的样本。
+生成模型拿到样本 $\{x_i\}$，目标是学到数据分布 $p(x)$ 并采样新图。主流做法不直接写出 $p(x)$，而是固定无参标准高斯 $p(z) = \mathcal N(0, I)$，只训**从 $z$ 到 $x$ 的映射**（VAE decoder 或 diffusion noise predictor）。采样简化为两步：$z \sim \mathcal N(0,I) \to \text{映射} \to x$。
 
-主流思路是学一个**从简单分布到数据的映射**，不直接写出 $p(x)$。先指定一个简单的 latent 分布 $p(z) = \mathcal N(0, I)$，即标准高斯。再学习把从中采出的向量 $z$ **通过映射变成数据 $x$**。
-
-于是采样变成两步：**从 $\mathcal N(0,I)$ 采一个 $z$ → 映射 → 得到 $x$**。VAE 和 diffusion 都走这条路。
-
-两个基础约定：
-
-- **$z$ 是一个向量**：记号 $z \sim \mathcal N(0,I)$ 读作"$z$ 从标准高斯采"。维度是超参，有点类似 hidden dim
-- **$\mathcal N(0,I)$ 是标准分布**：无未知参数。要训的是**映射本身**，即 VAE 的 decoder、diffusion 的 noise predictor
-
-$z$ 的维度**远低于**像素维度：玩具 VAE 几十维，SD 的 VAE ≈ 16k 维，像素则有几十万维。这正是"latent"（隐空间）的字面意思：把图压进一个紧凑空间。
+$z$ 的维度远低于像素（玩具 VAE 几十维、SD VAE $\approx 16\text{k}$ 维 vs 几十万像素），即紧凑的 **latent（隐空间）**。
 
 ### 2.2 AE 起点
 
-原始的 AE（AutoEncoder）是"先压缩、再还原"的两段式：
+原始 **AE（AutoEncoder）**「压缩 → 还原」，用 MSE $\|x - \hat x\|^2$ 训练：
 
 ```
 x ──Encoder──► z ──Decoder──► x̂
 (图)         (低维向量)      (重建图)
 ```
 
-训练让 $\hat x$ 贴近原图，loss 用 MSE $\|x - \hat x\|^2$。
-
-AE 能学到紧凑的 latent 表征，但**不能生成**。从 $\mathcal N(0,I)$ 采一个 $z$ 输入 decoder，输出是无意义的图。为什么？AE 没约束 latent 空间长成什么形状。
-
-VAE 接着回答的就是：「怎么让 latent 空间长得齐整，能从 $\mathcal N(0,I)$ 直接采样生成」。
+AE 能学紧凑表征，但**不能生成**：latent 空间无形状约束，直接从 $\mathcal N(0,I)$ 采 $z$ 解码无意义。VAE 要解决的就是让 latent 空间规整对齐 $\mathcal N(0,I)$。
 
 ### 2.3 VAE = AE + 改造
 
-VAE 沿用 AE "压缩 → 还原" 的两段结构，再加几处改造，让 latent 空间长得"齐整"。目标是**从 $\mathcal N(0,I)$ 随便采就能直接出图**：
+VAE 在 AE 上加三处改造，使随机采样的 $z \sim \mathcal N(0,I)$ 能直接解码成图：
 
-<img src="../assets/07-diffusion/fig-04.png" alt="image-20260614205142061" style="zoom:50%;" />
+<img src="../assets/07-diffusion/fig-04.png" alt="image-20260614205142061" style="width: 621px; max-width: 100%;" />
 
-- **encoder 输出 latent 分布**：encoder 给出一对 $(\mu, \sigma)$，确定一个依赖输入 $x$ 的高斯 $\mathcal N(\mu(x), \sigma^2(x))$。它**不是标准高斯**，但 KL 项会把它拉向标准高斯，最终接近
-- **重参数化** $z = \mu + \sigma\epsilon$：直接"从 $\mathcal N(\mu, \sigma^2)$ 采 $z$"是个随机操作，梯度不可穿。等效写成带标准随机源 $\epsilon \sim \mathcal N(0, I)$ 的形式后，随机源不可学，算梯度时只走可学那一支即可（详见 §1.6）
-- **训练目标**：重建图贴近输入图
-
-**[Loss 部分]**（数学推导，可跳过）
-
-> **loss 用 ELBO**：理想 loss 是负对数似然 $-\log p(x)$。它对应 §1.2 MLE 的目标："模型给真实数据打的概率越高越好"。最大化 $\log p(x)$ 等价于最小化 $-\log p(x)$。
->
-> 但它**算不动**，所以找一个可算的下界 ELBO。max ELBO 等于把 $\log p(x)$ 抬高（完整推导见 [§1.4 ELBO 变分下界](#14-elbo-变分下界-)）。引入 VAE encoder $q_\phi(z|x)$ 后，ELBO = 重建项 − KL：
->
-> - **重建项**：$x$ → encoder → $z$ → decoder → $\hat x$，越接近原图越大（$\le 0$，越接近 0 越好）
-> - **KL 项**：encoder 输出离标准高斯多远，$\ge 0$。压向 0 等价于把 $q_\phi(z|x)$ 拉向 $\mathcal N(0,I)$
->
-> **两项都可算**：KL 是两个高斯之间的闭式，重建项靠 batch 平均做蒙特卡洛估计（§1.5）。所以 loss = $-$ELBO，可微、可训。
->
-> **KL 项把 encoder 输出拉向标准高斯**。训练完后，所有训练样本的 latent 加起来差不多铺满整个标准高斯球。推理时直接从 $\mathcal N(0, I)$ 采的 $z$ 大概率落进 decoder 见过的区域，能出图。
-
-AE / VAE 对比：
+- **Encoder 输出分布**：预测 $(\mu(x), \sigma(x))$ 定义 $\mathcal N(\mu, \sigma^2)$，由 KL 项拉向 $\mathcal N(0, I)$。
+- **重参数化**：用 $z = \mu + \sigma\epsilon$（§1.6）让梯度穿过采样回传。
+- **Loss = $-\text{ELBO}$**（§1.4）：展开为 $\text{MSE}(x,\hat x) + D_{\mathrm{KL}}(q_\phi(z|x)\,\|\,\mathcal N(0,I))$，重建项靠蒙特卡洛、KL 有闭式。KL 迫使全体训练样本的 latent 铺满标准高斯球，推理采样才能落进 decoder 见过的区域。
 
 | | AE | **VAE** |
 |---|---|---|
-| encoder 输出 | 一个点 $z$ | 分布 $\mathcal N(\mu, \sigma^2)$ |
-| 过 decoder 前 | 直接拿 $z$ | reparam 采 $z = \mu + \sigma\epsilon$ |
-| loss | 重建 MSE | **ELBO** = 重建项 − KL |
+| encoder 输出 | 单点 $z$ | 分布 $\mathcal N(\mu, \sigma^2)$ |
+| 过 decoder 前 | 直接传 $z$ | 重参数化 $z = \mu + \sigma\epsilon$ |
+| loss | 重建 MSE | **−ELBO** = 重建 MSE + KL |
 | 能从 $\mathcal N(0,I)$ 生成 | **不能** | **能** |
 
-**[VAE 训练：调两组参数，一起最大化 ELBO]**
-
-训练时 encoder + decoder 一起调，最大化 ELBO。两组参数各管什么，对着 §1.4 这张图看：
+**[训练与推理]**
 
 <img src="../assets/07-diffusion/fig-03.png" alt="ELBO 与 log p(x) 的关系" style="zoom:50%;" />
 
-- **$\theta$**（VAE 的 decoder / DDPM 的 noise predictor）：两条线一起抬高，实义是让生成的 $\hat x$ 贴近真实数据。$\theta$ 同时影响 $\log p$ 和 ELBO，但只有 ELBO 可算，所以调 $\theta$ 抬高 ELBO，$\log p$ 跟着升
-- **$\phi$**（VAE 的 encoder）：只贴下面那条，实义是让 ELBO 贴近 $\log p$。$\log p$ 不依赖 $\phi$，$\phi$ 只能动 ELBO。差距越小，优化 ELBO 越接近真正想最大化的 $\log p$
-
-**[VAE 推理：只用 decoder]**
-
-推理（= 生成）时**扔掉 encoder**，从 $\mathcal N(0,I)$ 采 $z$ → decoder → 出图。
-
-**由 $z$ 推 $\hat x$**：$z$ 是从 prior $\mathcal N(0, I)$ 采的**一个具体向量**，即 latent 空间中的一个点。decoder 把它映射成一张图 $\hat x$。
-
-**$\hat x$ 是什么？** 就是由参数推出的一张图（tensor），不是 ELBO，也不是数值。ELBO / KL 都是用来算训练 loss 的，推理时不算。decoder 之所以能出像样的图，是因为训练时 ELBO 把参数 $\theta^*$ 调好了。
-
-**文字 prompt 怎么进？** 纯 VAE 不带条件。文生图时，decoder 多加一个条件 $c$，即文本 embedding，由 CLIP / T5 编码出来：
+- **训练**：联合优化两组参数最大化 ELBO。$\theta$（VAE decoder / DDPM noise predictor）同时抬高 $\log p$ 与 ELBO，让 $\hat x$ 贴近真实图；$\phi$（encoder）只作用于下方的 ELBO 曲线，用于缩小 ELBO 与 $\log p$ 的 gap。
+- **推理**：丢弃 encoder，直接从 $\mathcal N(0,I)$ 采一个具体向量 $z$，经 decoder 输出图像 tensor $\hat x$（推理不算 ELBO / KL）。文生图时再拼入文本编码 $c$（CLIP / T5），cross-attn / adaLN 注入见下篇：
 
 ```
 text ── Text Encoder──► c ─┐
@@ -281,144 +176,82 @@ text ── Text Encoder──► c ─┐
 z ~ N(0, I) ───────────────┘
 ```
 
-具体怎么注入条件（cross-attention / adaLN）见下篇。
+**VAE 的弱点在「一步」**：decoder 需一步从 $\mathcal N(0,I)$ 映射到复杂图像，过难导致出图偏糊。§2.4 Diffusion 把这一步拆成 $T$ 步。
 
-**VAE 的弱点在"一步"**：decoder 要一步从 $\mathcal N(0,I)$ 跳到结构复杂的真实图像。这个映射太难学，VAE 出图通常偏糊。**§2.4 的 diffusion 把这一步拆成 T 步**。
-
-> 记住这个 VAE：它在下篇 latent diffusion 里会**原样回来**。那里只借它的 encoder/decoder 做压缩，生成交给 diffusion。
+> 该 VAE 在下篇 Latent Diffusion 会**原样复用**（只借其 encoder / decoder 做图像压缩，生成交给 diffusion）。
 
 ### 2.4 从 VAE 到 Diffusion
 
-VAE 难在"一步"：decoder 要一次从 $\mathcal N(0,I)$ 跳到真实图。Diffusion 的办法是**把这一大跳拆成 T 个简单的小步**。每步只去掉一点点噪声。每个小步就是一个简单的条件高斯，好学得多。
-
-**VAE vs Diffusion 对照**：
+Diffusion 把 VAE 的「一步大跳」拆成 **$T$ 个小步去噪**，每步是简单条件高斯，更易学习：
 
 | | 左端（图侧） | 右端（噪声侧） | 前向参数 | 后向参数 |
 | --- | --- | --- | --- | --- |
 | VAE | 训练图 $x$ | latent $z$（低维） | 有（encoder 学映射） | 有（decoder 学映射） |
-| Diffusion | 训练图 $x_0$ | 纯噪声 $x_T \approx \mathcal N(0,I)$（和图同维） | **无**（固定加噪步骤） | 有（noise predictor 学） |
+| Diffusion | 训练图 $x_0$ | 纯噪声 $x_T \approx \mathcal N(0,I)$（与图同维） | **无**（固定加噪） | 有（noise predictor 学） |
 
-两条主要差异：
-
-- **维度**：VAE 的 $z$ 是低维 latent（几十到几百维），diffusion 的 $x_T$ 和原图同维
-- **怎么变成 $\mathcal N(0,I)$**：映射 vs 销毁
-  - **VAE 靠 encoder 映射**：每张图被主动放进 $\mathcal N(0,I)$ 的不同位置，encoder 必须带参数学映射
-  - **Diffusion 靠 schedule 销毁**：给图反复加噪，SNR（§1.7）从 ∞ 一路压到 $\sim 4\times 10^{-5}$。$x_0$ 被彻底淹没，所有起点混成一团近似 $\mathcal N(0,I)$，所以前向不需要参数
-
-把"放到对的地方"换成"擦掉只剩噪声本身"，是 diffusion 摆脱前向参数的关键。**信息不在前向，全在反向网络的权重里**。
-
-**前后向流程**：
+两条核心差异：
+- **维度**：VAE 的 $z$ 为低维 latent，Diffusion 的 $x_T$ 与原图同维。
+- **到达 $\mathcal N(0,I)$ 的方式**：VAE 靠带参 encoder 主动摆放位置；Diffusion 靠固定 schedule 反复加噪把 SNR（§1.7）压到 $\sim 4\times 10^{-5}$，擦除原图信息使所有输入退化为 $\mathcal N(0,I)$。**前向零参数，信息全在反向权重里**。
 
 <img src="../assets/07-diffusion/fig-05.png" alt="image-20260614235634170" style="zoom:40%;" />
 
-- **前向 encoder**：固定的多轮加噪，**无参数**。整条 T 步前向最终可表示为：
+- **前向 encoder（无参）**：整条 $T$ 步链可合并写为 $x_T = \sqrt{\bar\alpha_T}\,x_0 + \sqrt{1-\bar\alpha_T}\,\epsilon$（$\epsilon \sim \mathcal N(0,I)$）。默认 $T=1000$ 下 $\sqrt{\bar\alpha_T} \approx 0.007$，故 $x_T \approx \mathcal N(0,I)$。
+- **反向 decoder（需训练）**：学「给定 $x_t$ 退回 $x_{t-1}$」；推理从纯噪 $x_T$ 走 $T$ 步得新图。
 
-  $$x_T = \underbrace{\sqrt{\bar\alpha_T}\,x_0}_{\mu\text{：确定}} + \underbrace{\sqrt{1-\bar\alpha_T}}_{\sigma\text{：确定}}\,\epsilon$$
+> **Note**：图中正反向共用 $x_t$ 仅表示同一**噪声等级**；训练由真图前向加噪，采样由模型反向去噪，存在近似与累计误差。
 
-  全场唯一的随机源是采一次 $\epsilon \sim \mathcal N(0,I)$。默认 schedule（T=1000）下 $\sqrt{\bar\alpha_T} \approx 0.007$，所以 $x_T$ 整体近似 $\mathcal N(0,I)$。
-
-- **反向 decoder**：网络要学的部分，学"给定 $x_t$ 怎么退回 $x_{t-1}$"。最终从随便采的噪声 $x_T$ 出发，走 T 步 decoder 即可得到新图
-
-> **Note**：图里正反向画成了同一个 $x_t$，表示同一组**噪声等级**。训练时 $x_t$ 来自真实图加噪，采样时 $x_t'$ 来自模型反向链去噪。但具体采样结果不保证逐步对齐，会有模型误差和累计误差。
-
-可以直接把 diffusion 看成一个**特殊的层级 VAE**：T 层，每层 latent 和数据同维。前向加噪固定，只有反向（去噪）要学。"难学的单步映射"于是化简成"T 个好学的小映射"。
-
-
+Diffusion 可视作**特殊层级 VAE**：$T$ 层同维 latent，前向固定，仅学反向去噪。
 
 ## 3. DDPM
 
-DDPM（Ho et al., 2020）把 §2.4 的"T 步小去噪"定型成第一个能跑的扩散模型。下面沿用 §2.4 的 encoder / decoder 划分：
+DDPM（Ho et al., 2020）定型了 §2.4 的 $T$ 步框架：前向固定无参，反向训噪声预测网络 $\epsilon_\theta(x_t, t)$。
 
-- **encoder（前向加噪，固定）**：固定 schedule，**无参数**。已知 $x_0$ 后可用公式表示任意 $x_t$
-- **decoder（反向去噪，训练）**：要训的网络 $\epsilon_\theta(x_t, t)$，预测当初加进 $x_0$ 的那个噪声 $\epsilon$
+先约定记号：总步数 $T$ 是固定超参（约定 1000），噪声调度 $\beta_1 < \dots < \beta_T$ 线性取 `1e-4 → 0.02`，令 $\alpha_t = 1-\beta_t$，$\bar\alpha_t = \prod_{s=1}^t \alpha_s$。当前步 $t \in \{1,\dots,T\}$ 是变量，送入网络标识噪声等级（$x_0$ 纯图，$x_T$ 纯噪）。
 
-先约定记号。每步噪声强度由调度 $\beta_t$ 控制：$\beta_1<\dots<\beta_T$，约定线性从 1e-4 到 0.02。令 $\alpha_t=1-\beta_t$，$\bar\alpha_t=\prod_{s=1}^t\alpha_s$。
+<img src="../assets/07-diffusion/fig-06.png" alt="980dff8b5c76000baa03509d2f918b75" style="width: 767px; max-width: 100%;" />
 
-**为什么多步 decoder 只需要预测"一个噪声"？**
-
-> 因为高斯的**加性封闭**（§1.1）。一轮和多轮加噪都能写成只含一个随机高斯噪声的形式：
-
-<img src="../assets/07-diffusion/fig-06.png" alt="980dff8b5c76000baa03509d2f918b75" style="zoom:30%;" />
-
-| 加多少轮 | 公式 |
+| 加噪步数 | 公式 |
 | --- | --- |
-| 1 轮（$x_{t-1} \to x_t$） | $x_t = \sqrt{\alpha_t}\,x_{t-1} + \sqrt{\beta_t}\,\epsilon_t,\;\;\epsilon_t \sim \mathcal N(0,I)$ |
-| t 轮合一（$x_0 \to x_t$） | $x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon,\;\;\epsilon \sim \mathcal N(0,I)$ |
+| 1 步（$x_{t-1} \to x_t$） | $x_t = \sqrt{\alpha_t}\,x_{t-1} + \sqrt{\beta_t}\,\epsilon_t,\;\;\epsilon_t \sim \mathcal N(0,I)$ |
+| $t$ 步合一（$x_0 \to x_t$） | $x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon,\;\;\epsilon \sim \mathcal N(0,I)$ |
 
-t 个独立 $\epsilon_s$ 的线性组合仍是 $\mathcal N(0,I)$，所以多轮可以**合成一个等效 $\epsilon$**。反函数也可以合并。
-
-记号上区分两个东西：
-
-- **T**：总步数，是**超参**，固定值（约定 1000）
-- **t**：当前在第几步（$1 \le t \le T$），是**变量**，作为输入送进网络、告知当前噪声等级。$x_0$ 为纯图，$x_T$ 为纯噪声
+凭高斯**加性封闭**（§1.1），$t$ 步独立噪声合为一个等效 $\epsilon \sim \mathcal N(0,I)$，因此可跳过中间步直接由 $x_0$ 算任意 $x_t$（$\bar\alpha_t: 1 \to \approx 0$）。这一闭式同时服务训练（正向造样本）与推理（反解去噪）。
 
 ### 3.1 训练与推理公式
 
-**[加噪公式（共用：训练 / 推理都要用）]**
-
-逐步加噪是马尔可夫链，每步只依赖上一步。但**高斯叠加还是高斯**（线性组合封闭），所以**可以跳过中间步，直接从 $x_0$ 算任意 $x_t$**：
-
-$$
-x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon,\qquad \epsilon\sim\mathcal N(0,I)
-$$
-
-$\bar\alpha_t$ 从 1 单调降到 ≈0。所以 $t$ 小时 $x_t$ 几乎是原图，$t$ 大时几乎是纯噪声。
-
-这个公式本身**不是一个独立的"训练 / 推理阶段"**，是下面两段共用的工具：
-
-- **训练**：正向用它造 input $x_t$。给定 $(x_0, \epsilon)$，一次运算出 $x_t$，当样本送入训练
-- **推理**：反解它去噪，即"$x_t$ − 噪声 → 干净方向"
-
-**[训练 = 训 decoder $\epsilon_\theta$]**
+**[训练：回归噪声 $\epsilon_\theta$]**
 
 <img src="../assets/07-diffusion/fig-07.png" alt="4b7e0504b683259da712cc0534a2f182" style="zoom:50%;" />
 
-每个 $x_0$ 在 $\{1, \dots, T\}$ 里均匀抽一个时间步 $t$。把加噪公式算出的 $x_t$ 输入网络，让它预测公式里用的那个 $\epsilon$。loss 是 MSE：
+> 注：此处与下方推理示意图沿用 Stanley Chan 教程的等价 $x_0$-prediction 写法 $\hat{x}_\theta(x_t)$，而 DDPM 在实际公式中采用与之等价的噪声预测参数化 $\epsilon_\theta(x_t, t)$。
 
-- **input**：加噪图 $x_t$ + 时间步 $t$。前者由加噪公式算出，后者由每个 $x_0$ 独立在 $\{1, \dots, T\}$ 内均匀抽一个
-- **GT**：加噪公式里那一步随机采的 $\epsilon$（self-supervised，`torch.randn` 就行）
-- **loss**：朴素 MSE。回归任务，没有对抗，也没有 KL
+- **输入**：加噪图 $x_t$ + 均匀抽样的时间步 $t \in \{1,\dots,T\}$（每张 $x_0$ 独立抽 $t$ 与 $\epsilon$，按闭式一步算出 $x_t$）。
+- **GT**：加噪时采的随机 $\epsilon$（自监督，`torch.randn` 生成）。
+- **Loss**：朴素 MSE，无对抗也无 KL；batch 平均即 §1.5 蒙特卡洛估计：
 
 $$
 L = \mathbb E_{t,\,x_0,\,\epsilon}\Big[\big\|\,\epsilon - \epsilon_\theta(\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon,\;t)\,\big\|^2\Big]
 $$
 
-期望对应实操（蒙特卡洛）：batch 里每个 $x_0$ 各随机抽一组 $(t, \epsilon)$，算 MSE 取平均。
-
-**[推理 = 用同一个 decoder 跑加噪公式的「反函数」]**
+**[推理：同一网络反向去噪]**
 
 <img src="../assets/07-diffusion/fig-08.png" alt="796682ef686b4ad814cc6d63cc4b93fa" style="zoom:50%;" />
 
-训练完后，**这个噪声预测网络 $\epsilon_\theta$ 拿来做推理**。从纯噪声起步，每步让 decoder 预测当前的 $\epsilon$，再按反向公式退一步。**DDPM 设计成 T 步退到 $x_0$**，§5 DDIM 会去掉这个约束。
+从 $x_T \sim \mathcal N(0, I)$ 起步，每步用 $\epsilon_\theta(x_t, t)$ 预测当前噪声，反解一步并补回随机项 $\sigma_t z$（最后一步 $t=1$ 不加 $z$，输出 $x_0$）：
 
-- **起点**：$x_T \sim \mathcal N(0, I)$（一次 `torch.randn`）
-- **每步**：$(x_t, t)$ 输入 decoder → $\hat\epsilon = \epsilon_\theta(x_t, t)$ → 按下面公式退到 $x_{t-1}$
+$$
+x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\Big(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\epsilon_\theta(x_t,t)\Big) + \sigma_t z,\qquad z\sim\mathcal N(0,I),\;\; \sigma_t=\sqrt{\beta_t}
+$$
 
-  $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\Big(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\epsilon_\theta(x_t,t)\Big) + \sigma_t z,\qquad z\sim\mathcal N(0,I),\;\; \sigma_t=\sqrt{\beta_t}$$
-
-  直觉：按加噪公式反解一步，再加 $\sigma_t z$ 补回一点随机性。
-
-- **终点**：$t = 0$ 时不加 $z$，输出 $x_0$（生成图）
-
-**这一步串行，要重复 T 次**。§3.2 讨论的采样开销问题就在这里。
-
-> 注："T 步"来自上面反向公式里的 Markov 假设（$x_{t-1}$ 只依赖 $x_t$），不是必须的。训练只让 $\epsilon_\theta$ 在 $t \in \{1,\dots,T\}$ 上能预测 $\epsilon$，反向流程可以重新设计。DDIM（§5）利用了这一点：**允许增大时间步间隔**，几十步出图。
+> 注：串行 $T$ 步源于反向公式的 Markov 假设（$x_{t-1}$ 只依赖 $x_t$），并非训练约束。训练仅要求 $\epsilon_\theta$ 在任意 $t$ 预测 $\epsilon$，故 §5 DDIM 可直接增大步长。
 
 ### 3.2 早期主要限制：采样慢
 
-DDPM 在 2020 年质量就够用了，但没法直接拿去做产品。问题不在算法，在工程：
-
-**生成一张图要串行调用网络 T=1000 次**。
-
-但这不是必须的。后续有一系列加速方案，最简单的一条是 **DDIM（§5）：不改训练，只换采样器**。
-
-
+DDPM 生成质量已可用，但推理需串行调用网络 $T=1000$ 次，采样开销大。最直接的解法是 **DDIM（§5）**：不改训练，只换采样器。
 
 ## 4. 手写最基本的 DDPM
 
-> 目的：看看「§3.1 训练与推理公式」落到代码到底几行，以及那个被反复调用的网络（noise predictor）该长什么样。
-
-先把调度预计算好（全程不变）：
+预计算噪声调度（全程不变）：
 
 ```python
 T = 1000
@@ -429,7 +262,7 @@ abar   = torch.cumprod(alphas, dim=0)        # ᾱ_t = Π α_s ，从 ≈1 单�
 
 ### 4.1 训练 loop
 
-对应 §3.1 的 ①前向闭式 + ②MSE。核心就三行：抽 t、加噪、回归噪声。
+对应 §3.1 闭式加噪 + MSE，核心三步：抽 $t$、加噪、回归噪声。
 
 ```python
 def train_step(x0, model):                   # x0: 一个 batch 的干净图 [B, C, H, W]
@@ -446,20 +279,19 @@ def train_step(x0, model):                   # x0: 一个 batch 的干净图 [B,
     return F.mse_loss(eps_pred, eps)          # 整个训练目标就是这个
 ```
 
-和 VAE 比，这里没有 KL 项，也没有重参数采样里的方差项。**就是一个回归**。
-
-训练稳定，几乎不会崩。这是 diffusion 能做大的重要原因。
+相比 VAE，这里无 KL 项与方差项，纯回归使训练极稳、易于扩展。
 
 ### 4.2 推理 loop
 
-对应 §3.1 的推理公式。从纯噪声起步，T 步串行去噪：
+对应 §3.1 反向公式，从纯噪起步串行去噪 $T$ 步：
 
 ```python
 @torch.no_grad()
 def sample(model, shape):                     # shape: [B, C, H, W]
     x = torch.randn(shape)                     # 从 x_T ~ N(0, I) 起步
     for t in reversed(range(T)):               # T 步串行 —— §3.2 讨论的采样开销
-        eps  = model(x, t)
+        t_batch = torch.full((shape[0],), t, dtype=torch.long)
+        eps  = model(x, t_batch)
         mean = (x - (1 - alphas[t]) / (1 - abar[t]).sqrt() * eps) / alphas[t].sqrt()
         if t > 0:
             x = mean + betas[t].sqrt() * torch.randn_like(x)   # 补回随机项
@@ -468,72 +300,52 @@ def sample(model, shape):                     # shape: [B, C, H, W]
     return x
 ```
 
-§4.1 + §4.2 + 下面 §4.3 的网络拼起来，配个 MNIST 量级数据集，单卡几分钟就能训出会画数字的 toy DDPM。核就这么大。
-
 ### 4.3 网络：noise predictor
 
-上面两段代码里，`model` 一直是个黑盒 `ε_θ(x_t, t)`。它输入一张和图同尺寸的 $x_t$ 和一个标量 t，输出一张同尺寸的噪声图。**这是个图到图（同分辨率）的映射**，约束只有两条：
+`model` 即黑盒 $\epsilon_\theta(x_t, t)$，做同分辨率图到图映射，接口仅两条约束：
 
-- **输入输出同形状**：预测的是逐像素噪声
-- **t 要作为输入**：「该去多少噪」强依赖当前在第几步。t 先过一个正弦位置编码变成向量，再注入网络每一层，思路同 [01_01_Transformer.md](01_01_Transformer.md) 的 PE
+- **输入输出同形**：预测逐像素噪声。
+- **注入时间步 $t$**：$t$ 经正弦位置编码（同 [01_01_Transformer.md](01_01_Transformer.md) PE）注入网络各层，告知当前噪声等级。
 
-满足这两条的网络都行。历史上的标准选择是 **U-Net**：CNN，下采样—上采样 + skip 连接，下篇细说。2023 年起它被 **DiT**（Transformer，下篇）取代。
+网络与扩散框架**解耦**：历史上标配 **U-Net**（下采样—上采样 + skip 连接），2023 年起转向 **DiT**（Transformer），均详见下篇。
 
-**网络结构和扩散框架是解耦的**：换网络不影响 §4.1 / §4.2 这套训练 / 采样逻辑。
-
-这个 BasicDDPM 由三部分组成：预测 ε 训练 + 迭代采样 + 任意 noise predictor。它是后续所有模型的公共最小核。后面每个模型 = 这个核 + 一处增量，具体对照见 §7。
-
-
+这套 **BasicDDPM**（预测 $\epsilon$ + 迭代采样 + 任意 noise predictor）是后续模型的公共最小核，增量对照见 §7。
 
 ## 5. DDIM：几十步出图
 
-DDIM（Song et al., 2020.10）是针对 §3.2 采样开销最直接的方案。它**不重新训练，只换 §4.2 的采样公式**。
+DDIM（Song et al., 2020.10）针对 §3.2 采样开销，**不改训练，只换 §4.2 采样公式**。
 
 ### 5.1 采样路径压缩
 
-<img src="../assets/07-diffusion/fig-09.png" alt="176240f9b108d5f699efd391493af730" style="zoom:45%;" />
+<img src="../assets/07-diffusion/fig-09.png" alt="176240f9b108d5f699efd391493af730" style="width: 748px; max-width: 100%;" />
 
 **[Markov 假设松绑]**
 
-DDPM 框架的初始 idea 基于一阶马尔可夫链：$x_{t-1}$ 只依赖紧邻的 $x_t$。按这个假设，每步都在前一个 state 上叠一个新高斯，只走一格。所以 DDPM 的推理设计是 T=1000 步全部走完。
-
-但**训练那边其实早就压缩过了**，定义上可以跳步。§3 开头的高斯加性封闭让 t 步合并成一步：$x_t = \sqrt{\bar\alpha_t}x_0 + \sqrt{1-\bar\alpha_t}\epsilon$ 直接从 $x_0$ 跳到任意 $t$。它根本不走 $\{1, 2, \dots, t-1\}$ 这串中间态。
-
-**反向同理，也可以跳步**：给定 $\hat x_0$ 和 $\hat\epsilon$，可以用同一个公式合成任意更早的 $x_{t'}$。所以推理也不必走完全部 1000 步，挑一个稀疏子序列就行。比如 $\{1000, 980, 960, \dots, 20, 0\}$，几十步出图。
-
-为什么允许这么改？训练 loss 只约束前向边缘分布 $q(x_t|x_0)$，不规定反向必须 Markov。所以反向流程可以重新设计，训好的 $\epsilon_\theta$ 不用动。
+DDPM 反向受一阶 Markov 约束，只能单步走完 $T=1000$。但训练 loss 只约束前向边缘分布 $q(x_t|x_0)$（闭式已允许从 $x_0$ 直接跳到任意 $t$），并未要求反向 Markov。因此反向同理可由 $(\hat x_0, \hat\epsilon)$ 直接合成任意更早时刻 $x_{t'}$，沿稀疏子序列（如 $\{1000, 980, \dots, 20, 0\}$）几十步出图，**已训好的 $\epsilon_\theta$ 无需重训**。
 
 **[DDIM 反向公式]**
 
-DDIM 对 §4.2 的推理 loop 做两处改动：
+相对 §4.2 改两处：在 $\{1,\dots,T\}$ 取稀疏子序列（典型 50 步），并把随机扰动 $\sigma_t z$ 置 0 或调小。单步反向拆成两小步：
 
-1. **跨步推理**：在 $\{1, \dots, T\}$ 里取一个子序列（典型 50 个时刻）
-2. **去掉随机扰动**：每步的 $\sigma_t z$ 设为 0
-
-每一步反向改写成两步走：
-
-- **估计 $x_0$**（由 §3.1 加噪公式反解）：
+- **由 §3.1 加噪闭式反解 $\hat x_0$**：
 
 $$
 \hat x_0 = \frac{x_t - \sqrt{1-\bar\alpha_t}\,\epsilon_\theta(x_t,t)}{\sqrt{\bar\alpha_t}}
 $$
 
-- **合成 $x_{t'}$**（用同一个加噪公式，$t' < t$，不必相邻）：
+- **代入同一闭式合成 $x_{t'}$（任意 $t' < t$）**：
 
 $$
-x_{t'} = \sqrt{\bar\alpha_{t'}}\,\hat x_0 + \sqrt{1-\bar\alpha_{t'}}\,\epsilon_\theta(x_t,t) + \sigma\,z, \qquad z \sim \mathcal N(0, I)
+x_{t'} = \sqrt{\bar\alpha_{t'}}\,\hat x_0 + \sqrt{1-\bar\alpha_{t'}-\sigma^2}\,\epsilon_\theta(x_t,t) + \sigma\,z, \qquad z \sim \mathcal N(0, I)
 $$
 
-公式里的 $\sigma$ 控制反向的随机性：
-
-- **$\sigma = 0$**：确定性反向（狭义 DDIM），整条反向路径由 $x_T$ 唯一决定。它等价于 probability-flow ODE 的离散化，score / SDE 视角下篇会用到时再展开
-- **$\sigma > 0$**：随机性介于 0 与 DDPM 之间。常用超参 $\eta$ 做插值：$\eta = 0$ 对应 $\sigma = 0$，$\eta = 1$ 退回 DDPM
-
-> 副产品：$\sigma = 0$ 时 $x_T \leftrightarrow x_0$ 是可逆映射，可用于图像插值、编辑（在噪声空间操作）。
+超参 $\eta$ 控制随机性 $\sigma$：
+- **$\sigma = 0$（$\eta = 0$，狭义 DDIM）**：确定性反向，等价于 probability-flow ODE 离散化（ODE 视角见下篇 §4.1）；$x_T \leftrightarrow x_0$ 可逆，支持噪声空间插值与编辑。
+- **$\sigma > 0$（$0 < \eta \le 1$）**：介于确定性与 DDPM 之间，$\eta = 1$ 退回 DDPM。
 
 ### 5.2 简化代码
 
-和 §4.2 比，改动只在采样：步数变少、按子序列跳、去掉（或调小）随机项。下面用 `# ≠§4.2` 标出不同的行：
+相对 §4.2 仅改采样逻辑（`# ≠§4.2` 标注差异行）：
 
 ```python
 @torch.no_grad()
@@ -541,74 +353,62 @@ def ddim_sample(model, shape, steps=50, eta=0.0):        # ≠§4.2: steps 远�
     seq = torch.linspace(T - 1, 0, steps).long()         # ≠§4.2: 在 1000 步里取一个子序列
     x = torch.randn(shape)
     for i in range(len(seq)):
-        t  = seq[i]
+        t  = seq[i].item()
         tp = seq[i + 1] if i + 1 < len(seq) else -1       # 下一个（更早的）时刻
-        eps     = model(x, t)
+        t_batch = torch.full((shape[0],), t, dtype=torch.long)
+        eps     = model(x, t_batch)
         x0_pred = (x - (1 - abar[t]).sqrt() * eps) / abar[t].sqrt()   # ≠§4.2: 先估计 x_0
         a_prev  = abar[tp] if tp >= 0 else torch.tensor(1.0)
-        # ≠§4.2: 直接跳到 t' ; eta=0 时无随机项 → 确定性
-        x = a_prev.sqrt() * x0_pred + (1 - a_prev).sqrt() * eps
+        # ≠§4.2: 直接跳到 t' ; eta=0 时 sigma=0 → 确定性；eta=1 退回 DDPM
+        sigma  = eta * ((1 - a_prev) / (1 - abar[t]) * (1 - abar[t] / a_prev)).sqrt()
+        dir_xt = (1 - a_prev - sigma**2).clamp(min=0).sqrt() * eps
+        noise  = sigma * torch.randn_like(x) if eta > 0 and tp >= 0 else 0
+        x = a_prev.sqrt() * x0_pred + dir_xt + noise
     return x
 ```
 
-实践里 DDIM 50 步、甚至 20 步的质量就接近 DDPM 1000 步。今天几乎没人用原始 DDPM 1000 步采样。默认是 DDIM 及其后继，即 DPM-Solver 等更高阶 ODE 求解器（本篇不展开）。再往下压到个位数步，要靠蒸馏 / flow matching（下篇）。
+实测 DDIM 20–50 步质量即逼近 DDPM 1000 步；目前默认使用 DDIM 或 DPM-Solver 等高阶 ODE 求解器，压到个位数步需靠蒸馏 / Flow Matching（下篇）。
 
 ### 5.3 时间线回顾
 
-| 时间 | 工作 | 一句话核心贡献 | 备注 |
+| 时间 | 工作 | 核心贡献 | 备注 |
 | --- | --- | --- | --- |
-| 2013–14 | VAE (Kingma & Welling) | latent 生成模型 + ELBO | diffusion 的前身 |
-| 2015 | Sohl-Dickstein et al. | 扩散概率模型雏形（受非平衡热力学启发） | 玩具规模 |
+| 2013–14 | VAE (Kingma & Welling) | latent 生成模型 + ELBO | diffusion 前身 |
+| 2015 | Sohl-Dickstein et al. | 扩散概率模型雏形（非平衡热力学启发） | 玩具规模 |
 | 2019 | Song & Ermon (SMLD) | score matching + Langevin 采样 | 连续视角源头 |
-| 2020.06 | **DDPM** | 定型「预测 ε + 简化 MSE」，质量首次达到可用 | 像素空间，1000 步 |
+| 2020.06 | **DDPM** | 定型「预测 $\epsilon$ + 简化 MSE」，首次达到可用质量 | 像素空间，1000 步 |
 | 2020.10 | **DDIM** | 非马尔可夫采样：确定性 + 跳步 | 训练不变，几十步出图 |
 | 2020–21 | Song et al. (Score SDE) | 用 SDE 统一 DDPM 与 score matching | probability-flow ODE |
 
-> 再往后是「从算法变成系统」的演化：CFG → Latent Diffusion / SD → DiT → SD3/FLUX。整条时间线在下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md) 前言接着列。
-
-
+> 后续系统化演进（CFG → Latent Diffusion / SD → DiT → SD3 / FLUX）接下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)。
 
 ## 6. 小结（上篇）
 
-一条线串起来：
-
-- **Idea（§2.1）**：生成模型的核心问题是「手上一堆样本 → 学到背后分布 $p(x)$ → 采样新样本」。Diffusion 的解法是训一个**高斯噪声预测器** $\epsilon_\theta$
-- **前身 VAE（§2.2 / §2.3）**：AE 起点 + 三处改造，一步到位的「Encoder + Decoder」框架。Encoder 把图映射成 latent，Decoder 把 latent 映射回图。但 decoder 一步从高斯跳到图太难，出图通常糊
-- **DDPM（§3–§4）**：在 VAE 的 encoder / decoder 框架上**把一步拆成 T 步**。两个简化：
-  - **encoder**：固定的多轮加噪，**无参数**。训练时用它从 $(x_0, \epsilon)$ 一步合成 $x_t$ 造数据
-  - **decoder**：同一个加噪公式的"反函数"，训练预测 $\epsilon$。推理时从纯噪 $x_T$ 起步，串行 T 步退到 $x_0$
-- **DDIM（§5）**：DDPM 推理 T=1000 步串行太慢。DDIM 再次利用「加性封闭」，把推理采样**压缩到几十步**
-
-**本篇还没正式上模型架构**。这里只搭起了 diffusion 的训练 / 推理框架，noise predictor $\epsilon_\theta$ 一直当黑盒处理。具体网络长啥样、$x$ 是像素还是 latent、文本条件怎么注入，下篇接着讲。
-
-接下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)：Latent Diffusion / Stable Diffusion → DiT → Flow Matching / SD3·FLUX。其中 Latent Diffusion 用 VAE latent + 文本条件 + CFG，DiT 把 U-Net 换成 Transformer。
-
-
+- **VAE（§2）**：单步 Encoder + Decoder；一步从 $\mathcal N(0,I)$ 映射到复杂图过难，出图偏糊。
+- **DDPM（§3–§4）**：把单步拆成 $T$ 步——前向无参固定加噪（闭式一步造 $x_t$），反向训 $\epsilon_\theta$ 用 MSE 回归噪声，推理串行 $T$ 步去噪。
+- **DDIM（§5）**：利用前向边缘分布与加性封闭松绑 Markov，不改权重把采样压到几十步。
+- **接下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)**：本篇把 $\epsilon_\theta$ 当黑盒；下篇展开网络架构与工业系统（Latent Diffusion / SD + CFG → DiT → Flow Matching / SD3·FLUX）。
 
 ## 7. 代码实现
 
-**框架结构**沿用 §4「手写最基本的 DDPM」三段：§4.1 训练 loop + §4.2 推理 loop + §4.3 noise predictor。其中推理部分换成 §5.1 的采样路径压缩。`eta` + `steps` 两个旋钮覆盖 DDIM 和 DDPM 两种推理。
+配套实现沿用 §4 三段骨架（训练 + 采样 + noise predictor），采样改用 §5.1 的压缩路径，`eta` 与 `steps` 两个参数同时覆盖 DDIM 和 DDPM。为端到端跑通 demo，网络和数据用占位组合：toy U-Net（`28×28 → 14×14 → 7×7` + skip + sinusoidal time embedding）配 MNIST。
 
-**模型和数据**是为了让 demo 能端到端跑通而拼凑的占位实现：toy U-Net + MNIST。toy U-Net 的结构是 28×28 → 14×14 → 7×7 + skip 连接，配 sinusoidal time embedding。工业级 noise predictor 架构下篇才展开，包括 U-Net 细节 / DiT / 文本条件注入。
+完整代码：[07_basic_ddim.ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/07_basic_ddim.ipynb) ｜ [colab](https://drive.google.com/file/d/1R8kfN8Qv2SQFy7XefKuEW2lebmiElTbP/view?usp=sharing)。
 
-单卡几分钟就能训出会画数字的 toy。完整 ipynb：[07_basic_ddim.ipynb](https://github.com/Zoey-Cheng/MLSys-Learning-Notes/blob/main/code/07_basic_ddim.ipynb) ｜ [colab](https://drive.google.com/file/d/1R8kfN8Qv2SQFy7XefKuEW2lebmiElTbP/view?usp=sharing)。
+单卡 T4 约 4 分钟训完（0.87M 参数，10 epoch，loss 从 ~0.09 收敛到 ~0.03）。下图为 DDPM 采样（`eta=1, steps=1000`）：
 
-T4 单卡 ~4 分钟运行完，模型 0.87M 参数。10 epoch 后 loss 从 ~0.09 收敛到 ~0.03。下图是 DDPM 反向（`eta=1, steps=1000`）的采样效果。
+<img src="../assets/07-diffusion/fig-10.png" alt="DDPM toy MNIST 采样" style="width: 465px; max-width: 100%;" />
 
-<img src="../assets/07-diffusion/fig-10.png" alt="DDPM toy MNIST 采样" style="zoom:50%;" />
+约 6 成数字可辨认、其余偏糊，源于三处 toy 规模妥协：
 
-可辨认的数字大约 6 成，其余偏糊。质量上不去主要是 toy 规模的妥协：
+- **网络过小**：0.87M 参数，远低于生产 MNIST diffusion 的 5–50M 量级。
+- **训练偏短**：10 epoch 距收敛较远（通常需 50+ epoch）。
+- **U-Net 简化**：仅 2 级 down/up 且无 self-attention，难建模长程关系。
 
-- **网络太小**：0.87M 参数远低于生产 MNIST diffusion 的 5–50M 量级
-- **训得太短**：10 epoch 离收敛还远（一般 50+ epoch）
-- **U-Net 简化**：只有 2 级 down/up，没有 self-attention 层，难以建模图像内部的长程关系
-
-为了 demo 能在几分钟内跑通，这三处都向 toy 量级妥协了。工业级架构在下篇展开。
-
-后续模型 = 这个 BasicDDIM 框架 + 一处增量，都在下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)：
+后续工业模型 = BasicDDIM + 一处增量，均在下篇 [01_05_Diffusion进阶.md](01_05_Diffusion进阶.md)：
 
 | 模型 | 增量 | 章节 |
 | --- | --- | --- |
-| **LDM / SD** | x 从「像素」换成「VAE latent」+ 文本条件 + CFG | 下篇 |
+| **LDM / SD** | $x$ 从像素换成 VAE latent + 文本条件 + CFG | 下篇 |
 | **DiT** | noise predictor 从 U-Net 换成 Transformer | 下篇 |
-| **Flow Matching** | 训练目标从「预测 ε」换成「预测速度 v」，路径拉直 | 下篇 |
+| **Flow Matching** | 训练目标从预测 $\epsilon$ 换成预测速度 $v$，路径拉直 | 下篇 |

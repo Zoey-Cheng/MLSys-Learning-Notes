@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 760px;
+    height: 336px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg { display: block; width: 760px; height: 336px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 760 336" xmlns="http://www.w3.org/2000/svg">
+  <rect width="760" height="336" fill="#FFFFFF" />
+
+  <!-- Panel Titles -->
+  <text x="192" y="38" text-anchor="middle" font-size="18" font-weight="600" fill="#222222">Forward KL: mass-covering (SFT)</text>
+  <text x="568" y="38" text-anchor="middle" font-size="18" font-weight="600" fill="#222222">Reverse KL: mode-seeking (RL)</text>
+
+  <!-- Left Panel: Forward KL -->
+  <g id="left-panel">
+    <!-- Baseline -->
+    <line x1="22" y1="234" x2="362" y2="234" stroke="#7A7A7A" stroke-width="1.3" />
+    <!-- Target bimodal distribution P (dashed) -->
+    <path id="p-left" fill="none" stroke="#A39E93" stroke-width="2.1" stroke-dasharray="5,5" stroke-linecap="round" />
+    <!-- Model distribution pi_theta: wide arch covering both modes -->
+    <path id="q-left" fill="none" stroke="#3B4FB8" stroke-width="3.2" stroke-linecap="round" />
+    <!-- Subtitle -->
+    <text x="192" y="264" text-anchor="middle" font-size="13.5" fill="#4B4B4B">Covers both modes; puts mass in the valley</text>
+  </g>
+
+  <!-- Right Panel: Reverse KL -->
+  <g id="right-panel">
+    <!-- Baseline -->
+    <line x1="398" y1="234" x2="738" y2="234" stroke="#7A7A7A" stroke-width="1.3" />
+    <!-- Target bimodal distribution P (dashed) -->
+    <path id="p-right" fill="none" stroke="#A39E93" stroke-width="2.1" stroke-dasharray="5,5" stroke-linecap="round" />
+    <!-- Model distribution pi_theta: sharp peak hugging right mode -->
+    <path id="q-right" fill="none" stroke="#3B4FB8" stroke-width="3.2" stroke-linecap="round" />
+    <!-- Subtitle -->
+    <text x="568" y="264" text-anchor="middle" font-size="13.5" fill="#4B4B4B">Hugs one mode; ignores the other completely</text>
+  </g>
+
+  <!-- Bottom Legend -->
+  <g transform="translate(0, 306)">
+    <line x1="186" y1="-5" x2="224" y2="-5" stroke="#A39E93" stroke-width="2.2" stroke-dasharray="5,4" />
+    <text x="234" y="0" font-size="14" fill="#444444">Target distribution <tspan font-family="Georgia, serif" font-style="italic">P</tspan></text>
+
+    <line x1="418" y1="-5" x2="456" y2="-5" stroke="#3B4FB8" stroke-width="3.2" />
+    <text x="466" y="0" font-size="14" fill="#444444">Model distribution <tspan font-family="Georgia, serif" font-style="italic">&#960;</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="10.5" dy="3.5">&#952;</tspan></text>
+  </g>
+</svg>
+
+<script>
+  function gauss(x, mu, sigma) {
+    const z = (x - mu) / sigma;
+    return Math.exp(-0.5 * z * z);
+  }
+
+  function buildPath(x0, x1, baseY, amp, fn, steps = 200) {
+    let d = "";
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = x0 + t * (x1 - x0);
+      const u = (t - 0.5) * 8; // u in [-4, 4]
+      const y = baseY - amp * fn(u);
+      d += (i === 0 ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+    }
+    return d;
+  }
+
+  // Bimodal target P: peaks at u = -1.9 and u = +1.9, sigma = 0.88
+  const pFn = (u) => {
+    const v = gauss(u, -1.85, 0.82) + gauss(u, 1.85, 0.82);
+    return Math.max(0, v - 0.015) / 1.02;
+  };
+
+  // Forward KL: wide single arch covering both modes, peak around 0.74 of P's peak
+  const qLeftFn = (u) => {
+    const raw = gauss(u, 0, 1.82);
+    const edge = Math.max(0, 1 - Math.pow(Math.abs(u) / 3.68, 6));
+    return 0.74 * raw * edge;
+  };
+
+  // Reverse KL: narrow peak hugging right mode u = +1.85, taller than P's peak (~1.18)
+  const qRightFn = (u) => {
+    if (u < 0.75 || u > 2.95) return 0;
+    const raw = gauss(u, 1.85, 0.35);
+    const edge = Math.max(0, 1 - Math.pow(Math.abs(u - 1.85) / 1.05, 6));
+    return 1.18 * raw * edge;
+  };
+
+  const baseY = 234;
+  const amp = 142;
+
+  document.getElementById("p-left").setAttribute("d", buildPath(34, 350, baseY, amp, pFn));
+  document.getElementById("p-right").setAttribute("d", buildPath(410, 726, baseY, amp, pFn));
+
+  // Build q-left cleanly over its support [-3.68, 3.68] so there are no flat tails
+  (function() {
+    const x0 = 34, x1 = 350;
+    let d = "";
+    const steps = 160;
+    for (let i = 0; i <= steps; i++) {
+      const u = -3.68 + (i / steps) * 7.36;
+      const t = u / 8 + 0.5;
+      const x = x0 + t * (x1 - x0);
+      const y = baseY - amp * qLeftFn(u);
+      d += (i === 0 ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+    }
+    document.getElementById("q-left").setAttribute("d", d);
+  })();
+
+  // Build q-right cleanly over its support [0.85, 2.85]
+  (function() {
+    const x0 = 410, x1 = 726;
+    let d = "";
+    const steps = 120;
+    for (let i = 0; i <= steps; i++) {
+      const u = 0.85 + (i / steps) * 2.0;
+      const t = u / 8 + 0.5;
+      const x = x0 + t * (x1 - x0);
+      const y = baseY - amp * qRightFn(u);
+      d += (i === 0 ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+    }
+    document.getElementById("q-right").setAttribute("d", d);
+  })();
+</script>
+</body>
+</html>

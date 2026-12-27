@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 940px;
+    height: 422px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 940px; height: 422px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 422" width="940" height="422">
+  <rect width="940" height="422" fill="#FFFFFF" />
+
+  <!-- Panel Divider -->
+  <line x1="602" y1="16" x2="602" y2="408" stroke="#E4E3DE" stroke-width="1.2" />
+
+  <!-- ==================== LEFT PANEL: Sync Rollout ==================== -->
+  <text x="18" y="31" font-size="15.5" font-weight="700" fill="#22252A">Sync rollout: fixed prompt batch, no mid-step arrivals</text>
+
+  <text x="18" y="68" font-size="12.5" fill="#4A4C52">Active requests</text>
+  <text x="18" y="86" font-size="12.5" fill="#4A4C52">per inference replica</text>
+
+  <!-- Coordinate System Left Chart:
+       x: 0..120 s -> 61..574 (width=513, 4.275 px/s)
+         0   -> 61
+         30  -> 189.25
+         60  -> 317.5
+         90  -> 445.75
+         120 -> 574
+       y: 0..32 -> 381..119 (height=262, 8.1875 px/req)
+         32 -> 119.0
+         24 -> 184.5
+         16 -> 250.0
+          8 -> 315.5
+          3 -> 356.4
+          0 -> 381.0
+  -->
+
+  <!-- Shaded Step Area -->
+  <polygon points="61,381 61,119 189.3,119 189.3,356.4 574,356.4 574,381" fill="#EAEFF8" />
+  <polyline points="61,119 189.3,119 189.3,356.4 574,356.4" fill="none" stroke="#6A89B8" stroke-width="2.6" stroke-linejoin="miter" />
+
+  <!-- Idle slots dashed box -->
+  <rect x="195" y="119" width="378" height="231" rx="5" fill="none" stroke="#999790" stroke-width="1.6" stroke-dasharray="6 4" />
+  <text x="224" y="228" font-size="15" font-weight="700" fill="#22252A">Idle slots</text>
+  <text x="224" y="253" font-size="13" fill="#55575C">No new prompts to backfill</text>
+
+  <!-- Area Labels -->
+  <text x="125" y="254" text-anchor="middle" font-size="14" font-weight="700" fill="#173A63">~32 reqs</text>
+  <text x="382" y="373.5" text-anchor="middle" font-size="13" font-weight="700" fill="#173A63">~3 reqs</text>
+
+  <!-- X-axis line & ticks -->
+  <line x1="61" y1="381" x2="574" y2="381" stroke="#999790" stroke-width="1.3" />
+  <g stroke="#999790" stroke-width="1.3">
+    <line x1="61"    y1="381" x2="61"    y2="387" />
+    <line x1="189.3" y1="381" x2="189.3" y2="387" />
+    <line x1="317.5" y1="381" x2="317.5" y2="387" />
+    <line x1="445.8" y1="381" x2="445.8" y2="387" />
+    <line x1="574"   y1="381" x2="574"   y2="387" />
+  </g>
+  <g text-anchor="middle" font-size="13" fill="#4A4C52">
+    <text x="61"    y="404">0</text>
+    <text x="189.3" y="404">30</text>
+    <text x="317.5" y="404">60</text>
+    <text x="445.8" y="404">90</text>
+    <text x="580"   y="404">120 s</text>
+  </g>
+
+  <!-- Y-axis ticks & labels -->
+  <g stroke="#999790" stroke-width="1.3">
+    <line x1="55" y1="119"   x2="61" y2="119" />
+    <line x1="55" y1="184.5" x2="61" y2="184.5" />
+    <line x1="55" y1="250"   x2="61" y2="250" />
+    <line x1="55" y1="315.5" x2="61" y2="315.5" />
+    <line x1="55" y1="381"   x2="61" y2="381" />
+  </g>
+  <g text-anchor="end" font-size="13" fill="#4A4C52">
+    <text x="49" y="123.5">32</text>
+    <text x="49" y="189.0">24</text>
+    <text x="49" y="254.5">16</text>
+    <text x="49" y="320.0">8</text>
+    <text x="49" y="385.5">0</text>
+  </g>
+
+  <!-- ==================== RIGHT PANEL: Online Serving ==================== -->
+  <text x="633" y="31" font-size="15.5" font-weight="700" fill="#22252A">Online serving: continuous batching</text>
+
+  <!-- Compact Chart (x=659..921, y=119..226) -->
+  <rect x="659" y="119" width="262" height="107" fill="#EAEFF8" />
+  <line x1="659" y1="119" x2="921" y2="119" stroke="#6A89B8" stroke-width="2.6" />
+  <line x1="659" y1="226" x2="921" y2="226" stroke="#999790" stroke-width="1.3" />
+
+  <text x="649" y="123.5" text-anchor="end" font-size="13" fill="#4A4C52">32</text>
+  <text x="649" y="230.5" text-anchor="end" font-size="13" fill="#4A4C52">0</text>
+  <text x="921" y="246" text-anchor="end" font-size="12.5" fill="#4A4C52">Time</text>
+
+  <text x="790" y="178" text-anchor="middle" font-size="14.5" font-weight="700" fill="#173A63">Always 32 reqs</text>
+
+  <text x="659" y="276" font-size="13.5" font-weight="600" fill="#22252A">Finished slots backfill immediately</text>
+</svg>
+</body>
+</html>

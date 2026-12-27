@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 518px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="518" viewBox="0 0 960 518" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94A3B8" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B91C1C" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="518" fill="#FFFFFF" />
+
+  <!-- Header -->
+  <text x="480" y="34" text-anchor="middle" font-size="19.5" font-weight="700" fill="#0F172A">DeepSeek-OCR · DeepEncoder (Base 1024²)</text>
+  <text x="480" y="58" text-anchor="middle" font-size="13.5" fill="#64748B">Contexts Optical Compression: 4096 → 256 tokens (16× compression)</text>
+
+  <!-- ==================== TOP ROW ==================== -->
+  <!-- Box 1: Input Image -->
+  <rect x="22" y="102" width="182" height="94" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3" />
+  <text x="113" y="134" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">Input Image</text>
+  <text x="113" y="158" text-anchor="middle" font-size="13" fill="#64748B">1024² × 3</text>
+  <text x="113" y="178" text-anchor="middle" font-size="13" fill="#64748B">+ Patch Embed</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="204" y1="149" x2="284" y2="149" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arrow-gray)" />
+  <text x="246" y="138" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">4096 tok</text>
+
+  <!-- Box 2: ① SAM-ViT -->
+  <rect x="288" y="102" width="182" height="94" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3" />
+  <text x="379" y="134" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">① SAM-ViT</text>
+  <text x="379" y="158" text-anchor="middle" font-size="13" fill="#64748B">Local window attn</text>
+  <text x="379" y="178" text-anchor="middle" font-size="13" fill="#64748B">fine-grained detail</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="470" y1="149" x2="550" y2="149" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arrow-gray)" />
+  <text x="512" y="138" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">4096 tok</text>
+  <text x="512" y="174" text-anchor="middle" font-size="12" fill="#64748B">(unchanged)</text>
+
+  <!-- Box 3: ② 16× Conv ★ -->
+  <rect x="554" y="96" width="186" height="106" rx="7" fill="#FFF5F5" stroke="#0F172A" stroke-width="2" />
+  <text x="647" y="129" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">② 16× Conv ★</text>
+  <text x="647" y="153" text-anchor="middle" font-size="13" fill="#64748B">4×4 stride 4</text>
+  <text x="647" y="178" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B91C1C">Compression core · ÷ 16</text>
+
+  <!-- Vertical crimson arrow down from Box 3 to Box 4 -->
+  <line x1="647" y1="202" x2="647" y2="318" stroke="#B91C1C" stroke-width="2" marker-end="url(#arrow-red)" />
+
+  <!-- Dashed leader line & 256 tok badge -->
+  <line x1="658" y1="260" x2="754" y2="260" stroke="#FCA5A5" stroke-width="1.3" stroke-dasharray="4 3" />
+  <rect x="756" y="234" width="108" height="52" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2" />
+  <text x="810" y="256" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">256 tok</text>
+  <text x="810" y="275" text-anchor="middle" font-size="13" font-weight="700" fill="#B91C1C">(↓ 16×)</text>
+
+  <!-- ==================== BOTTOM ROW (Right -> Left) ==================== -->
+  <!-- Box 4: ③ CLIP-ViT -->
+  <rect x="554" y="326" width="186" height="94" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3" />
+  <text x="647" y="358" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">③ CLIP-ViT</text>
+  <text x="647" y="382" text-anchor="middle" font-size="13" fill="#64748B">Global attention</text>
+  <text x="647" y="402" text-anchor="middle" font-size="13" fill="#64748B">language semantics (§1.3)</text>
+
+  <!-- Arrow 4 -> 5 (left) -->
+  <line x1="554" y1="373" x2="474" y2="373" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arrow-gray)" />
+  <text x="512" y="362" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">256 tok</text>
+
+  <!-- Box 5: MLP Projector -->
+  <rect x="288" y="326" width="182" height="94" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3" />
+  <text x="379" y="366" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">MLP Projector</text>
+  <text x="379" y="392" text-anchor="middle" font-size="13" fill="#64748B">§1.4 Paradigm C</text>
+
+  <!-- Arrow 5 -> 6 (left) -->
+  <line x1="288" y1="373" x2="208" y2="373" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arrow-gray)" />
+  <text x="246" y="362" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">256 tok</text>
+
+  <!-- Box 6: LLM -->
+  <rect x="22" y="326" width="182" height="94" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6" />
+  <text x="113" y="358" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">LLM</text>
+  <text x="113" y="382" text-anchor="middle" font-size="13" fill="#64748B">DeepSeek3B-MoE</text>
+  <text x="113" y="402" text-anchor="middle" font-size="13" fill="#64748B">(~500M active)</text>
+
+  <!-- ==================== LIGHT 1-LINE FOOTER BAR ==================== -->
+  <rect x="22" y="454" width="916" height="44" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="480" y="481" text-anchor="middle" font-size="13.2" fill="#334155">
+    <tspan font-weight="700" fill="#0F172A">Base 1024²</tspan>
+    <tspan> (4096 → 256 tokens)&#160;&#160;&#160;·&#160;&#160;&#160;</tspan>
+    <tspan font-weight="700" fill="#0F172A">Empirical:</tspan>
+    <tspan> 10× compression → ~97% decoding accuracy</tspan>
+  </text>
+</svg>
+</body>
+</html>

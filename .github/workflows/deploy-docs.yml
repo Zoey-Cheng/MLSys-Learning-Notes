@@ -8,7 +8,11 @@ on:
     paths:
       - 'docs/**'
       - 'notes/**'
+      - 'notes_en/**'
       - 'assets/**'
+      - 'assets_en/**'
+      - 'code/**'
+      - 'code_en/**'
       - 'mkdocs.yml'
       - 'hooks/**'
       - 'requirements.txt'

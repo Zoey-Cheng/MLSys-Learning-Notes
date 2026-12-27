@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 860px;
+    height: 348px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="860" height="348" viewBox="0 0 860 348" xmlns="http://www.w3.org/2000/svg">
+  <rect width="860" height="348" fill="#FFFFFF" />
+
+  <!-- ==================== COLUMN 1: 1D RoPE (center x=150) ==================== -->
+  <text x="150" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">1D RoPE</text>
+  <text x="150" y="55" text-anchor="middle" font-size="13" fill="#475569">Standard · Text LLM</text>
+
+  <rect x="28" y="68" width="244" height="46" rx="7" fill="#F2F0EA" stroke="#8C8980" stroke-width="1.2" />
+  <text x="150" y="96" text-anchor="middle" font-size="14.5" font-weight="600" fill="#1E293B">Full head_dim (1 block)</text>
+
+  <text x="150" y="142" text-anchor="middle" font-size="13.5" font-weight="500" fill="#334155">Position = i</text>
+
+  <!-- Token pills -->
+  <rect x="44" y="158" width="60" height="32" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="74" y="179" text-anchor="middle" font-size="12.5" fill="#334155">BOS·0</text>
+
+  <rect x="110" y="158" width="54" height="32" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="137" y="179" text-anchor="middle" font-size="12.5" fill="#334155">it·1</text>
+
+  <rect x="170" y="158" width="60" height="32" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="200" y="179" text-anchor="middle" font-size="12.5" fill="#334155">was·2</text>
+
+  <text x="244" y="179" text-anchor="middle" font-size="14" font-weight="600" fill="#475569">…</text>
+
+  <text x="150" y="254" text-anchor="middle" font-size="13.2" fill="#475569">For: text-only sequences</text>
+
+  <!-- ==================== COLUMN 2: 2D RoPE (center x=430) ==================== -->
+  <text x="430" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">2D RoPE</text>
+  <text x="430" y="55" text-anchor="middle" font-size="13" fill="#475569">Inside ViT</text>
+
+  <rect x="308" y="68" width="119" height="46" rx="7" fill="#ECEBFE" stroke="#8178D9" stroke-width="1.3" />
+  <text x="367.5" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="#39318B">h · 32</text>
+
+  <rect x="433" y="68" width="119" height="46" rx="7" fill="#FDF0EB" stroke="#C26B53" stroke-width="1.3" />
+  <text x="492.5" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="#7C2D12">w · 32</text>
+
+  <text x="430" y="142" text-anchor="middle" font-size="13.5" font-weight="500" fill="#334155">Position = (h, w)</text>
+
+  <!-- 2x2 coord tiles -->
+  <rect x="352" y="156" width="64" height="30" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="384" y="176" text-anchor="middle" font-size="12.5" fill="#334155">0, 0</text>
+
+  <rect x="422" y="156" width="64" height="30" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="454" y="176" text-anchor="middle" font-size="12.5" fill="#334155">0, 1</text>
+
+  <rect x="352" y="192" width="64" height="30" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="384" y="212" text-anchor="middle" font-size="12.5" fill="#334155">1, 0</text>
+
+  <rect x="422" y="192" width="64" height="30" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="454" y="212" text-anchor="middle" font-size="12.5" fill="#334155">1, 1</text>
+
+  <text x="502" y="194" text-anchor="middle" font-size="14" font-weight="600" fill="#475569">…</text>
+
+  <text x="430" y="254" text-anchor="middle" font-size="13.2" fill="#475569">For: ViT image patches</text>
+
+  <!-- ==================== COLUMN 3: 3D RoPE = M-RoPE (center x=710) ==================== -->
+  <text x="710" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">3D RoPE = M-RoPE</text>
+  <text x="710" y="55" text-anchor="middle" font-size="13" fill="#475569">Multimodal LLM · Qwen2-VL</text>
+
+  <rect x="588" y="68" width="60" height="46" rx="7" fill="#E6F6F0" stroke="#4FA88B" stroke-width="1.3" />
+  <text x="618" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="#0E5844">t·16</text>
+
+  <rect x="652" y="68" width="88" height="46" rx="7" fill="#ECEBFE" stroke="#8178D9" stroke-width="1.3" />
+  <text x="696" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="#39318B">h·24</text>
+
+  <rect x="744" y="68" width="88" height="46" rx="7" fill="#FDF0EB" stroke="#C26B53" stroke-width="1.3" />
+  <text x="788" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="#7C2D12">w·24</text>
+
+  <text x="710" y="142" text-anchor="middle" font-size="13.5" font-weight="500" fill="#334155">Position = (t, h, w)</text>
+
+  <text x="610" y="172" font-size="13" fill="#334155">Text: (i, i, i) → reduces to 1D</text>
+  <text x="610" y="196" font-size="13" fill="#334155">Image: (0, h, w) → t fixed</text>
+  <text x="610" y="220" font-size="13" fill="#334155">Video: (t, h, w) → all active</text>
+
+  <text x="710" y="254" text-anchor="middle" font-size="13.2" fill="#475569">For: text + image + video</text>
+
+  <!-- ==================== CONCISE 1-LINE SUMMARY BAR ==================== -->
+  <rect x="24" y="280" width="812" height="46" rx="8" fill="#F2F0EA" stroke="#9E9A90" stroke-width="1.2" />
+  <text x="430" y="308" text-anchor="middle" font-size="13" fill="#1E293B">
+    <tspan font-weight="700">Core idea:</tspan>
+    <tspan> Split head_dim into k segments for k position axes — equal (i, i, i) collapses 3D text back to 1D</tspan>
+  </text>
+</svg>
+</body>
+</html>

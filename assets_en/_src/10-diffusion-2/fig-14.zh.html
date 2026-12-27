@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 940px;
+    height: 484px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="484" viewBox="0 0 940 484">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#4B5563" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#B91C1C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#7C5295" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#3B71A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="940" height="484" fill="#FFFFFF" />
+
+  <!-- ==================== LEFT PANEL: DiT 时代 Cross-Attn ==================== -->
+  <rect x="20" y="16" width="376" height="394" rx="10" fill="#FAFAFA" stroke="#D1D5DB" stroke-width="1.3" />
+  <text x="208" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1F2937">DiT 时代：Cross-Attn 注入文本</text>
+  <text x="208" y="58" text-anchor="middle" font-size="10.2" fill="#6B7280">PixArt-α 等 · §2.2 U-Net 延续 · ≈ Flamingo</text>
+
+  <!-- 图像 token -->
+  <rect x="78" y="76" width="132" height="36" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="144" y="91" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4477">图像 token</text>
+  <text x="144" y="105" text-anchor="middle" font-size="9.2" fill="#3B6291">latent patchify 而来</text>
+
+  <line x1="144" y1="112" x2="144" y2="147" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Dashed x N block -->
+  <rect x="60" y="132" width="168" height="202" rx="8" fill="none" stroke="#9CA3AF" stroke-width="1.2" stroke-dasharray="5,3.5" />
+  <text x="213" y="147" text-anchor="middle" font-size="10" font-weight="600" fill="#6B7280">× N</text>
+
+  <!-- Self-Attn -->
+  <rect x="78" y="150" width="132" height="38" rx="6" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.3" />
+  <text x="144" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#4A2B6B">Self-Attn</text>
+  <text x="144" y="180" text-anchor="middle" font-size="9.2" fill="#6D4C8A">仅图像内部交互</text>
+
+  <line x1="144" y1="188" x2="144" y2="213" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Cross-Attn -->
+  <rect x="78" y="216" width="132" height="38" rx="6" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.3" />
+  <text x="144" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#4A2B6B">Cross-Attn</text>
+  <text x="144" y="246" text-anchor="middle" font-size="9.2" fill="#6D4C8A">Q = 图像 · K/V = 文本</text>
+
+  <!-- 文本 token c + 单向红箭头 -->
+  <rect x="260" y="216" width="118" height="38" rx="6" fill="#EDE4F5" stroke="#7C5295" stroke-width="1.2" />
+  <text x="319" y="232" text-anchor="middle" font-size="10.8" font-weight="700" fill="#4A2B6B">文本 token c</text>
+  <text x="319" y="246" text-anchor="middle" font-size="9" fill="#6D4C8A">编码器输出 · 冻结</text>
+
+  <line x1="260" y1="235" x2="213" y2="235" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arr-red)" />
+  <text x="237" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">单向</text>
+
+  <line x1="144" y1="254" x2="144" y2="280" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- FFN -->
+  <rect x="78" y="283" width="132" height="34" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="144" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4477">FFN</text>
+
+  <line x1="144" y1="317" x2="144" y2="352" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Crisp 1-line inline limitation caption -->
+  <text x="208" y="391" text-anchor="middle" font-size="10.2" font-weight="600" fill="#991B1B">单向信息流：文本每层仅被查询，不交互也不见图像</text>
+
+  <!-- ==================== RIGHT PANEL: MMDiT ==================== -->
+  <rect x="416" y="16" width="504" height="394" rx="10" fill="#F9F7FD" stroke="#9B7BB8" stroke-width="1.4" />
+  <text x="668" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#4A2B6B">MMDiT：拼接 + 联合 Self-Attn</text>
+  <text x="668" y="58" text-anchor="middle" font-size="10.2" fill="#6B7280">SD3 / FLUX · ≈ LLaVA（03 篇 §1.4 范式 C）</text>
+
+  <!-- Top inputs: 文本 token + 图像 token -->
+  <rect x="456" y="76" width="144" height="36" rx="6" fill="#EDE4F5" stroke="#7C5295" stroke-width="1.3" />
+  <text x="528" y="91" text-anchor="middle" font-size="10.8" font-weight="700" fill="#4A2B6B">文本 token [77+, d]</text>
+  <text x="528" y="105" text-anchor="middle" font-size="9.2" fill="#6D4C8A">CLIP + T5 编码</text>
+
+  <rect x="736" y="76" width="144" height="36" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="808" y="91" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1D4477">图像 token [256+, d]</text>
+  <text x="808" y="105" text-anchor="middle" font-size="9.2" fill="#3B6291">latent patchify</text>
+
+  <line x1="528" y1="112" x2="528" y2="147" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+  <line x1="808" y1="112" x2="808" y2="147" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arr-dark)" />
+
+  <!-- Dashed x N dual-stream container -->
+  <rect x="438" y="132" width="460" height="240" rx="8" fill="none" stroke="#9B7BB8" stroke-width="1.2" stroke-dasharray="5,3.5" />
+  <text x="668" y="146" text-anchor="middle" font-size="9.8" font-weight="600" fill="#6D4C8A">× N 双流 block</text>
+
+  <!-- 文本流 W_text -->
+  <rect x="456" y="152" width="144" height="38" rx="6" fill="#EDE4F5" stroke="#7C5295" stroke-width="1.3" />
+  <text x="528" y="167" text-anchor="middle" font-size="10.8" font-weight="700" fill="#4A2B6B">文本流 W<tspan font-size="8" dy="2.5">text</tspan></text>
+  <text x="528" y="182" text-anchor="middle" font-size="9" fill="#6D4C8A">各自 adaLN + QKV 投影</text>
+
+  <!-- Dual-stream center label -->
+  <text x="668" y="168" text-anchor="middle" font-size="9.8" font-weight="700" fill="#B91C1C">双流：</text>
+  <text x="668" y="181" text-anchor="middle" font-size="9.8" font-weight="700" fill="#B91C1C">两套独立参数</text>
+
+  <!-- 图像流 W_img -->
+  <rect x="736" y="152" width="144" height="38" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="808" y="167" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1D4477">图像流 W<tspan font-size="8" dy="2.5">img</tspan></text>
+  <text x="808" y="182" text-anchor="middle" font-size="9" fill="#3B6291">各自 adaLN + QKV 投影</text>
+
+  <!-- Curved converging arrows -->
+  <path d="M 528,190 C 528,214 552,226 582,231" fill="none" stroke="#7C5295" stroke-width="1.5" marker-end="url(#arr-purple)" />
+  <path d="M 808,190 C 808,214 784,226 754,231" fill="none" stroke="#3B71A8" stroke-width="1.5" marker-end="url(#arr-blue)" />
+  <text x="668" y="213" text-anchor="middle" font-size="9.8" fill="#4B5563">Q/K/V 沿序列维拼接 concat</text>
+
+  <!-- Joint Self-Attention Box -->
+  <rect x="462" y="234" width="412" height="44" rx="7" fill="#DDD0EE" stroke="#7C5295" stroke-width="1.4" />
+  <text x="668" y="252" text-anchor="middle" font-size="11.2" font-weight="700" fill="#4A2B6B">联合 Self-Attention（一次做完 · 无参数）</text>
+  <text x="668" y="268" text-anchor="middle" font-size="9" fill="#5B3B7D">[文本 ; 图像] 同一序列 · 文本↔文本、文本↔图像、图像↔图像全部双向可见</text>
+
+  <!-- Curved diverging arrows -->
+  <path d="M 582,278 C 552,282 528,294 528,310" fill="none" stroke="#7C5295" stroke-width="1.5" marker-end="url(#arr-purple)" />
+  <path d="M 754,278 C 784,282 808,294 808,310" fill="none" stroke="#3B71A8" stroke-width="1.5" marker-end="url(#arr-blue)" />
+  <text x="668" y="300" text-anchor="middle" font-size="9.8" fill="#4B5563">拆回各自的流</text>
+
+  <!-- Bottom FFNs -->
+  <rect x="456" y="313" width="144" height="34" rx="6" fill="#EDE4F5" stroke="#7C5295" stroke-width="1.3" />
+  <text x="528" y="334" text-anchor="middle" font-size="10.8" font-weight="700" fill="#4A2B6B">文本流 FFN</text>
+
+  <rect x="736" y="313" width="144" height="34" rx="6" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.3" />
+  <text x="808" y="334" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1D4477">图像流 FFN</text>
+
+  <text x="668" y="362" text-anchor="middle" font-size="9" fill="#6B7280">（W<tspan font-size="7.2" dy="2">o</tspan><tspan dy="-2"> 输出投影、残差与 adaLN 门控省略）</tspan></text>
+
+  <!-- Crisp 1-line inline FLUX note -->
+  <text x="668" y="391" text-anchor="middle" font-size="10.2" font-weight="600" fill="#4A2B6B">FLUX：前 19 层双流（模态独立）+ 后 38 层单流（图文共享权重）</text>
+
+  <!-- ==================== 1 CLEAN TAKEAWAY BAR ==================== -->
+  <rect x="20" y="426" width="900" height="42" rx="8" fill="#F4EFFA" stroke="#9B7BB8" stroke-width="1.2" />
+  <text x="470" y="451" text-anchor="middle" font-size="11.5" fill="#4A2B6B">
+    <tspan font-weight="700">核心结论：</tspan>
+    <tspan>Diffusion（Cross-Attn → 拼接）= VLM（Flamingo → LLaVA）——拼入同一序列即可实现图文双向融合。</tspan>
+  </text>
+</svg>
+</body>
+</html>

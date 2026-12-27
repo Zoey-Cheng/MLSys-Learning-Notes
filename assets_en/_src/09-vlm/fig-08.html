@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 800px;
+    height: 396px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="800" height="396" viewBox="0 0 800 396" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="396" fill="#FFFFFF" />
+
+  <!-- Top Box: Arbitrary Resolution Goal -->
+  <rect x="196" y="18" width="408" height="64" rx="10" fill="#F2F0EA" stroke="#8C8980" stroke-width="1.3" />
+  <text x="400" y="45" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1E293B">Handling Arbitrary-Resolution Inputs</text>
+  <text x="400" y="67" text-anchor="middle" font-size="13" fill="#475569">4K documents · vertical videos · ultra-wide tables ...</text>
+
+  <!-- Arrow down -->
+  <line x1="400" y1="82" x2="400" y2="117" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Middle Box: ① Dynamic Resolution -->
+  <rect x="134" y="122" width="532" height="88" rx="10" fill="#E6F6F0" stroke="#4FA88B" stroke-width="1.4" />
+  <text x="400" y="150" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0E5844">① Dynamic Resolution · §3.1</text>
+  <text x="400" y="174" text-anchor="middle" font-size="13.5" fill="#146C54">Solutions: NaViT / Dynamic Tiling</text>
+  <text x="400" y="196" text-anchor="middle" font-size="13.5" fill="#146C54">Cost: variable patch count per image + very large token count</text>
+
+  <!-- Two vertical arrows down -->
+  <line x1="194" y1="210" x2="194" y2="255" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="606" y1="210" x2="606" y2="255" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Bottom-left Box: ② Positional Encoding -->
+  <rect x="24" y="260" width="346" height="118" rx="10" fill="#FDF0EB" stroke="#C26B53" stroke-width="1.4" />
+  <text x="197" y="294" text-anchor="middle" font-size="15.5" font-weight="700" fill="#7C2D12">② Positional Encoding · §3.2</text>
+  <text x="197" y="324" text-anchor="middle" font-size="13.5" fill="#9A3412">1D RoPE breaks on 2D images &amp; video</text>
+  <text x="197" y="354" text-anchor="middle" font-size="14" font-weight="600" fill="#7C2D12">→ 2D-RoPE + M-RoPE</text>
+
+  <!-- Bottom-right Box: ③ Token Compression -->
+  <rect x="430" y="260" width="346" height="118" rx="10" fill="#FDF0EB" stroke="#C26B53" stroke-width="1.4" />
+  <text x="603" y="294" text-anchor="middle" font-size="15.5" font-weight="700" fill="#7C2D12">③ Visual Token Compression · §3.3</text>
+  <text x="603" y="324" text-anchor="middle" font-size="13.5" fill="#9A3412">Visual token explosion (O(T²) cost)</text>
+  <text x="603" y="354" text-anchor="middle" font-size="14" font-weight="600" fill="#7C2D12">→ PatchMerger (2×2 + MLP)</text>
+</svg>
+</body>
+</html>

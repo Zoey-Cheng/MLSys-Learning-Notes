@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Transformer Activation Memory Formula</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 780px;
+    height: 176px;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  .card {
+    width: 780px;
+    height: 176px;
+    padding: 18px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    background: #FFFFFF;
+  }
+  .formula-box {
+    position: relative;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 11px 24px 11px 26px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .formula-box::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #2563EB;
+  }
+  .math-display {
+    font-family: "Times New Roman", Georgia, serif;
+    font-variant-numeric: lining-nums;
+    font-size: 24px;
+    line-height: 1.2;
+    color: #0F172A;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .math-inline {
+    font-family: "Times New Roman", Georgia, serif;
+    font-variant-numeric: lining-nums;
+    font-size: 18px;
+    color: #0F172A;
+  }
+  .var {
+    font-style: italic;
+  }
+  .op {
+    padding: 0 6px;
+    color: #334155;
+  }
+  .mul {
+    padding: 0 5px;
+    color: #334155;
+  }
+  sub {
+    font-size: 0.68em;
+    vertical-align: sub;
+    line-height: 0;
+    margin-left: 1px;
+  }
+  .paren-svg {
+    width: 11px;
+    height: 54px;
+    flex-shrink: 0;
+    margin: 0 2px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  .frac-num {
+    padding: 0 7px 3px 7px;
+    border-bottom: 1.4px solid #0F172A;
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  .frac-den {
+    padding: 3px 7px 0 7px;
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  .note {
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: #334155;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="formula-box">
+      <div class="math-display">
+        <span><span class="var">m</span><sub class="var">act</sub></span>
+        <span class="op">=</span>
+        <span class="var">L</span>
+        <span class="mul">&middot;</span>
+        <span class="var">seq</span>
+        <span class="mul">&middot;</span>
+        <span class="var">bs</span>
+        <span class="mul">&middot;</span>
+        <span class="var">h</span>
+        <span class="mul">&middot;</span>
+        <svg class="paren-svg" viewBox="0 0 12 56" aria-hidden="true">
+          <path d="M 10,3 C 2.5,14 2.5,42 10,53" fill="none" stroke="#334155" stroke-width="1.65" stroke-linecap="round"/>
+        </svg>
+        <span>34</span>
+        <span class="op">+</span>
+        <span class="frac">
+          <span class="frac-num">5<span class="mul">&middot;</span><span class="var">n</span><sub class="var">heads</sub><span class="mul">&middot;</span><span class="var">seq</span></span>
+          <span class="frac-den"><span class="var">h</span></span>
+        </span>
+        <svg class="paren-svg" viewBox="0 0 12 56" aria-hidden="true">
+          <path d="M 2,3 C 9.5,14 9.5,42 2,53" fill="none" stroke="#334155" stroke-width="1.65" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <p class="note">
+      Here, <span class="math-inline var">L</span> is the number of layers, <span class="math-inline var">seq</span> is the sequence length, <span class="math-inline var">bs</span> is the batch size (in samples), <span class="math-inline var">h</span> is the model hidden dimension, and <span class="math-inline"><span class="var">n</span><sub class="var">heads</sub></span> is the number of attention heads.
+    </p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 715px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 960px;
+    height: 715px;
+  }
+  .main-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .main-sub {
+    font-size: 12px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+  .col-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  .box-main {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .box-main-sm {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .box-sub {
+    font-size: 11px;
+    font-weight: 500;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .caption-gray {
+    font-size: 11.5px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+  .side-note {
+    font-size: 11px;
+    font-weight: 600;
+    fill: #1E293B;
+  }
+  .bot-title {
+    font-size: 13px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .bot-text {
+    font-size: 10.9px;
+    fill: #334155;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 715" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#475569" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#7E22CE" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#3B82F6" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="715" fill="#FFFFFF" />
+
+  <!-- Header -->
+  <text x="480" y="30" class="main-title">Standard Transformer Block → Spatial Transformer (SD)</text>
+  <text x="480" y="52" class="main-sub">Left: Standard block from 01-Transformer (LLM / ViT)   |   Right: Two SD extensions for 2D feature maps + text conditioning</text>
+
+  <!-- ==================== LEFT COLUMN: Standard Transformer Block ==================== -->
+  <text x="150" y="92" class="col-title" fill="#475569">Standard Transformer Block</text>
+
+  <rect x="60" y="106" width="180" height="36" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="150" y="124" class="box-main" fill="#581C87">Token sequence [N, C]</text>
+
+  <line x1="150" y1="142" x2="150" y2="164" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <rect x="60" y="168" width="180" height="50" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="150" y="185" class="box-main" fill="#581C87">Self-Attention</text>
+  <text x="150" y="203" class="box-sub" fill="#6B21A8">+ LN + residual</text>
+
+  <line x1="150" y1="218" x2="150" y2="240" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <rect x="60" y="244" width="180" height="50" rx="6" fill="#FAFAFA" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5 4" />
+  <text x="150" y="261" class="box-sub" fill="#94A3B8">(no cross-attention)</text>
+  <text x="150" y="279" class="box-sub" fill="#94A3B8">pure self-attn structure</text>
+
+  <line x1="150" y1="294" x2="150" y2="316" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <rect x="60" y="320" width="180" height="50" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="150" y="337" class="box-main" fill="#581C87">FFN (GELU)</text>
+  <text x="150" y="355" class="box-sub" fill="#6B21A8">+ LN + residual</text>
+
+  <line x1="150" y1="370" x2="150" y2="392" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <rect x="60" y="396" width="180" height="36" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="150" y="414" class="box-main" fill="#581C87">Output [N, C]</text>
+
+  <text x="150" y="464" class="caption-gray">Both input &amp; output are sequences;</text>
+  <text x="150" y="482" class="caption-gray">agnostic to how tokens were formed</text>
+
+  <!-- Center Arrow -->
+  <text x="316" y="276" font-size="28" font-weight="700" fill="#7E22CE" text-anchor="middle">→</text>
+
+  <!-- ==================== RIGHT COLUMN: Spatial Transformer ==================== -->
+  <text x="615" y="92" class="col-title" fill="#581C87">Spatial Transformer</text>
+
+  <!-- 2D feature map [C, H, W] -->
+  <rect x="520" y="106" width="190" height="34" rx="6" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="615" y="123" class="box-main" fill="#1E3A8A">2D feature map [C, H, W]</text>
+  <text x="726" y="127" class="side-note">[Image input, not a sequence]</text>
+
+  <line x1="615" y1="140" x2="615" y2="156" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <!-- GN + proj_in + reshape (yellow) -->
+  <rect x="504" y="160" width="222" height="48" rx="6" fill="#FEFCE8" stroke="#CA8A04" stroke-width="1.5" />
+  <text x="615" y="176" class="box-main" fill="#854D0E">GN + proj_in + reshape</text>
+  <text x="615" y="194" class="box-sub" fill="#A16207">[C, H, W] → [H·W, C]  [NEW]</text>
+
+  <line x1="615" y1="208" x2="615" y2="225" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+  <text x="628" y="220" font-size="10.5" font-weight="500" fill="#64748B">1 pixel = 1 token</text>
+
+  <!-- Self-Attention (kept) -->
+  <rect x="520" y="229" width="190" height="48" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="615" y="245" class="box-main" fill="#581C87">Self-Attention (kept)</text>
+  <text x="615" y="263" class="box-sub" fill="#6B21A8">+ LN + residual</text>
+
+  <line x1="615" y1="277" x2="615" y2="294" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <!-- Cross-Attention [NEW] -->
+  <rect x="504" y="298" width="222" height="52" rx="6" fill="#F3E8FF" stroke="#6B21A8" stroke-width="1.9" />
+  <text x="615" y="316" class="box-main" fill="#581C87">Cross-Attention  [NEW]</text>
+  <text x="615" y="335" class="box-sub" fill="#6B21A8">Q ← image;  K/V ← text c</text>
+
+  <!-- text_emb c box + arrow -->
+  <rect x="794" y="302" width="136" height="44" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.4" />
+  <text x="862" y="317" class="box-main" fill="#581C87" font-size="12">text_emb c</text>
+  <text x="862" y="334" class="box-sub" fill="#6B21A8" font-size="10.5">CLIP [77, 768]</text>
+  <line x1="794" y1="324" x2="730" y2="324" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-purple)" />
+
+  <line x1="615" y1="350" x2="615" y2="367" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <!-- FFN (GEGLU) -->
+  <rect x="520" y="371" width="190" height="48" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="615" y="387" class="box-main" fill="#581C87">FFN (GEGLU)</text>
+  <text x="615" y="405" class="box-sub" fill="#6B21A8">GELU → GEGLU (gated variant)</text>
+
+  <line x1="615" y1="419" x2="615" y2="436" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <!-- proj_out + reshape back (yellow) -->
+  <rect x="504" y="440" width="222" height="48" rx="6" fill="#FEFCE8" stroke="#CA8A04" stroke-width="1.5" />
+  <text x="615" y="456" class="box-main" fill="#854D0E">proj_out + reshape back</text>
+  <text x="615" y="474" class="box-sub" fill="#A16207">[H·W, C] → [C, H, W]  [NEW]</text>
+
+  <line x1="615" y1="488" x2="615" y2="504" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-dark)" />
+
+  <!-- Output [C, H, W] -->
+  <rect x="504" y="508" width="222" height="34" rx="6" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="615" y="525" class="box-main-sm" fill="#1E3A8A">[C, H, W] back to CNN backbone</text>
+
+  <!-- Residual dashed blue curve from right of 2D feature map to output -->
+  <path d="M 710 123 C 758 123, 768 250, 768 525 L 731 525" fill="none" stroke="#3B82F6" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arr-blue)" />
+  <text x="778" y="470" font-size="11.5" font-weight="600" fill="#2563EB">residual</text>
+
+  <!-- ==================== BOTTOM SUMMARY CARD ==================== -->
+  <rect x="30" y="564" width="900" height="136" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="480" y="588" class="bot-title">Two Extensions Over a Standard Transformer Block</text>
+
+  <text x="52" y="614" class="bot-text">
+    <tspan font-weight="700" fill="#A16207">① Entry/Exit reshape (yellow):</tspan>
+    <tspan x="234">Attention expects sequences, not 2D grids — flatten → attend → unflatten makes the CNN backbone Transformer-compatible.</tspan>
+  </text>
+  <text x="234" y="633" class="bot-text">DiT's patchify (§3.1) follows the same idea, changing token granularity from 1 pixel to a 2×2 patch.</text>
+
+  <text x="52" y="661" class="bot-text">
+    <tspan font-weight="700" fill="#6B21A8">② Insert Cross-Attn (purple):</tspan>
+    <tspan x="234">Adds a layer between Self-Attn and FFN where Q comes from image and K/V from text — the injection entry point for</tspan>
+  </text>
+  <text x="234" y="680" class="bot-text">text conditioning (§2.2).</text>
+</svg>
+</body>
+</html>

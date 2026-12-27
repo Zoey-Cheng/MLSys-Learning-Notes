@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 454px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="454" viewBox="0 0 960 454" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#6E6B64" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-gray-start" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 9 1.5 L 1.5 5 L 9 8.5" fill="none" stroke="#6E6B64" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#B36B12" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#135CA5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="454" fill="#FFFFFF" />
+
+  <!-- Column layout:
+       Col 1 box: x=164..346 (w=182, center=255)
+       Gap 1->2:  x=346..464 (118px, center=405)
+       Col 2 box: x=464..646 (w=182, center=555)
+       Gap 2->3:  x=646..754 (108px, center=700)
+       Col 3 box: x=754..936 (w=182, center=845) -->
+
+  <!-- Top sync bracket spanning Col 1 and Col 2 -->
+  <text x="405" y="26" text-anchor="middle" font-size="12" fill="#737069">
+    Sync mode: same weight version in both columns (&#x2461; = 0)
+  </text>
+  <path d="M 164 44 L 164 36 L 646 36 L 646 44" fill="none" stroke="#9E9A90" stroke-width="1.2" stroke-dasharray="4 3" />
+
+  <!-- Column headers -->
+  <text x="255" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">At rollout</text>
+  <text x="255" y="82" text-anchor="middle" font-size="11.8" fill="#737069">e.g. async v15</text>
+
+  <text x="555" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">At step start</text>
+  <text x="555" y="82" text-anchor="middle" font-size="11.8" fill="#737069">v17</text>
+
+  <text x="845" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">During update</text>
+  <text x="845" y="82" text-anchor="middle" font-size="11.8" fill="#737069">v17, v18</text>
+
+  <!-- Row labels (left column) -->
+  <text x="28" y="136" font-size="13.5" font-weight="700" fill="#1A1A1A">Inference engine</text>
+  <text x="28" y="272" font-size="13.5" font-weight="700" fill="#1A1A1A">Training engine</text>
+  <text x="28" y="352" font-size="13.5" font-weight="700" fill="#1A1A1A">Recompute</text>
+  <text x="28" y="398" font-size="13.5" font-weight="700" fill="#8A520B">Bypass</text>
+
+  <!-- Row 1, Col 1: rollout_logp -->
+  <rect x="164" y="102" width="182" height="60" rx="10" fill="#EBF0F8" stroke="#6B8AB8" stroke-width="1.5" />
+  <text x="255" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">rollout_logp</text>
+  <text x="255" y="148" text-anchor="middle" font-size="11.5" fill="#4A607F">Returned during rollout</text>
+
+  <!-- Vertical Gap 1 arrow -->
+  <line x1="255" y1="168" x2="255" y2="232" stroke="#6E6B64" stroke-width="1.6" marker-start="url(#arrow-gray-start)" marker-end="url(#arrow-gray)" />
+  <text x="270" y="195" font-size="12.8" font-weight="700" fill="#1A1A1A">&#x2460; Engine mismatch (dominant)</text>
+  <text x="270" y="213" font-size="11.8" fill="#737069">Different fp32 &#x2192; low-precision cast points</text>
+
+  <!-- Row 2, Col 1: Same weights on training engine (dashed) -->
+  <rect x="164" y="238" width="182" height="60" rx="10" fill="#FFFFFF" stroke="#9E9A90" stroke-width="1.4" stroke-dasharray="5 4" />
+  <text x="255" y="264" text-anchor="middle" font-size="12" font-weight="600" fill="#6E6B64">Same weights (train engine)</text>
+  <text x="255" y="284" text-anchor="middle" font-size="11.2" fill="#8C8880">Not normally computed</text>
+
+  <!-- Horizontal Gap 2 arrow (amber, gap=118px) -->
+  <line x1="354" y1="268" x2="454" y2="268" stroke="#B36B12" stroke-width="1.7" marker-end="url(#arrow-amber)" />
+  <text x="405" y="257" text-anchor="middle" font-size="12" font-weight="700" fill="#8A520B">&#x2461; Rollout lag</text>
+  <text x="405" y="286" text-anchor="middle" font-size="10.6" fill="#8A520B">A few batches ahead</text>
+
+  <!-- Row 2, Col 2: old_logp -->
+  <rect x="464" y="238" width="182" height="60" rx="10" fill="#FFFFFF" stroke="#135CA5" stroke-width="1.7" />
+  <text x="555" y="264" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">old_logp</text>
+  <text x="555" y="284" text-anchor="middle" font-size="11.2" fill="#6E6B64">Computed once before update</text>
+
+  <!-- Horizontal Gap 3 arrow (blue, gap=108px) -->
+  <line x1="654" y1="268" x2="744" y2="268" stroke="#135CA5" stroke-width="1.7" marker-end="url(#arrow-blue)" />
+  <text x="700" y="257" text-anchor="middle" font-size="12" font-weight="700" fill="#135CA5">&#x2462; Intra-step</text>
+  <text x="700" y="286" text-anchor="middle" font-size="10.6" fill="#135CA5">Multiple updates</text>
+
+  <!-- Row 2, Col 3: new_logp -->
+  <rect x="754" y="238" width="182" height="60" rx="10" fill="#FFFFFF" stroke="#135CA5" stroke-width="1.7" />
+  <text x="845" y="264" text-anchor="middle" font-size="14" font-weight="700" fill="#1B3A6B">new_logp</text>
+  <text x="845" y="284" text-anchor="middle" font-size="11.2" fill="#6E6B64">Update's own forward pass</text>
+
+  <!-- Recompute brackets -->
+  <path d="M 255 326 L 255 334 L 545 334 L 545 326" fill="none" stroke="#6E6B64" stroke-width="1.4" />
+  <text x="400" y="354" text-anchor="middle" font-size="11.6" fill="#3D3A35">
+    w = exp(old_logp &#x2212; rollout_logp): &#x2460; + &#x2461;, outside clip
+  </text>
+
+  <path d="M 565 326 L 565 334 L 845 334 L 845 326" fill="none" stroke="#6E6B64" stroke-width="1.4" />
+  <text x="705" y="354" text-anchor="middle" font-size="11.6" fill="#3D3A35">
+    &#x03C1; = exp(new_logp &#x2212; old_logp): &#x2462;
+  </text>
+
+  <!-- Bypass bracket -->
+  <path d="M 255 372 L 255 380 L 845 380 L 845 372" fill="none" stroke="#B36B12" stroke-width="1.6" />
+  <text x="550" y="400" text-anchor="middle" font-size="12" font-weight="700" fill="#8A520B">
+    &#x03C1; = exp(new_logp &#x2212; rollout_logp): &#x2460; + &#x2461; + &#x2462; combined in one ratio
+  </text>
+
+  <!-- Bottom footnote -->
+  <text x="28" y="436" font-size="12" fill="#737069">
+    Both options are configurable on either side. LLM demo defaults to recompute; diffusion demo defaults to bypass.
+  </text>
+</svg>
+</body>
+</html>

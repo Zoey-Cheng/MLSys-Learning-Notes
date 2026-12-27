@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 940px;
+    height: 268px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="940" height="268" viewBox="0 0 940 268" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#6E6B64" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="940" height="268" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="36" y="40" font-size="18" font-weight="700" fill="#1A1A1A" letter-spacing="-0.2">
+    Same loss formula — only these two choices change
+  </text>
+
+  <!-- Column headers -->
+  <text x="164" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">LLM</text>
+  <text x="510" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">Diffusion</text>
+  <text x="676" y="76" text-anchor="start" font-size="13.5" font-weight="700" fill="#1A1A1A">Why</text>
+
+  <!-- Row 1: clip epsilon -->
+  <!-- LLM box (x=36..292, w=256) -->
+  <rect x="36" y="92" width="256" height="58" rx="10" fill="#FFFFFF" stroke="#C8C3B8" stroke-width="1.4" />
+  <text x="164" y="116" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A1A1A">0.2</text>
+  <text x="164" y="137" text-anchor="middle" font-size="11.5" fill="#6E6B64">Probability ratio of a single token</text>
+
+  <!-- Arrow 1 -->
+  <line x1="298" y1="121" x2="362" y2="121" stroke="#6E6B64" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+  <text x="330" y="113" text-anchor="middle" font-size="12.5" font-weight="600" fill="#55524C">clip &#x03B5;</text>
+
+  <!-- Diffusion box (x=370..650, w=280, highlighted amber) -->
+  <rect x="370" y="92" width="280" height="58" rx="10" fill="#FDF3E1" stroke="#B36B12" stroke-width="1.7" />
+  <text x="510" y="116" text-anchor="middle" font-size="15.5" font-weight="700" fill="#8A520B">1e-4</text>
+  <text x="510" y="137" text-anchor="middle" font-size="11.3" fill="#8A520B">Mean over 65,536 Gaussians &#x2192; smaller shifts</text>
+
+  <!-- Why 1 -->
+  <text x="676" y="125" font-size="12.5" fill="#55524C">clip bounds how far &#x03C1; strays from 1</text>
+
+  <!-- Row 2: KL -->
+  <!-- LLM box (x=36..292, w=256) -->
+  <rect x="36" y="176" width="256" height="58" rx="10" fill="#FFFFFF" stroke="#C8C3B8" stroke-width="1.4" />
+  <text x="164" y="200" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A1A1A">Sample-based estimate</text>
+  <text x="164" y="221" text-anchor="middle" font-size="11.3" fill="#6E6B64">Full dist. intractable; sample-estimated</text>
+
+  <!-- Arrow 2 -->
+  <line x1="298" y1="205" x2="362" y2="205" stroke="#6E6B64" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+  <text x="330" y="197" text-anchor="middle" font-size="12.5" font-weight="600" fill="#55524C">KL</text>
+
+  <!-- Diffusion box (x=370..650, w=280) -->
+  <rect x="370" y="176" width="280" height="58" rx="10" fill="#FFFFFF" stroke="#C8C3B8" stroke-width="1.4" />
+  <text x="510" y="198" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A1A1A">Closed-form</text>
+  <text x="510" y="221" text-anchor="middle" font-size="13" fill="#1A1A1A">
+    D<tspan dy="3" font-size="9.5">KL</tspan><tspan dy="-3"> = mean[(&#x03BC;</tspan><tspan dy="3" font-size="9.5">&#x03B8;</tspan><tspan dy="-3"> &#x2212; &#x03BC;</tspan><tspan dy="3" font-size="9.5">ref</tspan><tspan dy="-3">)</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">] / (2&#x03C3;</tspan><tspan dy="3" font-size="9.5">t</tspan><tspan dy="-7" font-size="9.5">2</tspan><tspan dy="4">)</tspan>
+  </text>
+
+  <!-- Why 2 -->
+  <text x="676" y="209" font-size="12.5" fill="#55524C">KL compares two full distributions</text>
+</svg>
+</body>
+</html>

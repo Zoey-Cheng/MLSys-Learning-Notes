@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 720px;
+    height: 720px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1E293B;
+    overflow: hidden;
+  }
+  svg { display: block; width: 720px; height: 720px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="720" fill="#FFFFFF" />
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#6E6A63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Node: x [B, T, dim] -->
+  <rect x="270" y="24" width="180" height="68" rx="12" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.6" />
+  <text x="360" y="53" text-anchor="middle" font-size="19" font-weight="700" fill="#27272A">x</text>
+  <text x="360" y="77" text-anchor="middle" font-size="15.5" font-weight="500" fill="#52525B">[B, T, dim]</text>
+
+  <!-- Split arrows from x to gate_proj and up_proj -->
+  <path d="M 360 92 L 360 116 L 148 116 L 148 142" fill="none" stroke="#6E6A63" stroke-width="2" marker-end="url(#arrow)" />
+  <path d="M 360 116 L 572 116 L 572 142" fill="none" stroke="#6E6A63" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Node: gate_proj -->
+  <rect x="28" y="144" width="240" height="68" rx="12" fill="#EEECFF" stroke="#7B73D6" stroke-width="1.6" />
+  <text x="148" y="173" text-anchor="middle" font-size="19" font-weight="700" fill="#352D8C">gate_proj</text>
+  <text x="148" y="198" text-anchor="middle" font-size="15.5" font-weight="500" fill="#493FA8">Linear(dim, hidden)</text>
+
+  <!-- Node: up_proj -->
+  <rect x="452" y="144" width="240" height="68" rx="12" fill="#EEECFF" stroke="#7B73D6" stroke-width="1.6" />
+  <text x="572" y="173" text-anchor="middle" font-size="19" font-weight="700" fill="#352D8C">up_proj</text>
+  <text x="572" y="198" text-anchor="middle" font-size="15.5" font-weight="500" fill="#493FA8">Linear(dim, hidden)</text>
+
+  <!-- Arrow from gate_proj to F.silu -->
+  <path d="M 148 212 L 148 264" fill="none" stroke="#6E6A63" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Node: F.silu -->
+  <rect x="28" y="266" width="240" height="68" rx="12" fill="#EEECFF" stroke="#7B73D6" stroke-width="1.6" />
+  <text x="148" y="295" text-anchor="middle" font-size="19" font-weight="700" fill="#352D8C">F.silu</text>
+  <text x="148" y="320" text-anchor="middle" font-size="16" font-weight="500" fill="#493FA8">x · σ(x)</text>
+
+  <!-- Path from F.silu to elementwise multiply (with "gate" label) -->
+  <path d="M 148 334 L 148 426 L 172 426" fill="none" stroke="#6E6A63" stroke-width="2" />
+  <text x="200" y="431" text-anchor="middle" font-size="15.5" font-weight="600" fill="#3F3F46">gate</text>
+  <path d="M 228 426 L 254 426" fill="none" stroke="#6E6A63" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Path from up_proj to elementwise multiply (with "value" label) -->
+  <path d="M 572 212 L 572 426 L 548 426" fill="none" stroke="#6E6A63" stroke-width="2" />
+  <text x="518" y="431" text-anchor="middle" font-size="15.5" font-weight="600" fill="#3F3F46">value</text>
+  <path d="M 488 426 L 466 426" fill="none" stroke="#6E6A63" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Node: elementwise multiply -->
+  <rect x="256" y="392" width="208" height="68" rx="12" fill="#EEECFF" stroke="#7B73D6" stroke-width="1.6" />
+  <text x="360" y="421" text-anchor="middle" font-size="22" font-weight="700" fill="#352D8C">⊗</text>
+  <text x="360" y="445" text-anchor="middle" font-size="15.5" font-weight="500" fill="#493FA8">elementwise multiply</text>
+
+  <!-- Arrow from multiply to down_proj -->
+  <path d="M 360 460 L 360 512" fill="none" stroke="#6E6A63" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Node: down_proj -->
+  <rect x="256" y="514" width="208" height="68" rx="12" fill="#EEECFF" stroke="#7B73D6" stroke-width="1.6" />
+  <text x="360" y="543" text-anchor="middle" font-size="19" font-weight="700" fill="#352D8C">down_proj</text>
+  <text x="360" y="568" text-anchor="middle" font-size="15.5" font-weight="500" fill="#493FA8">Linear(hidden, dim)</text>
+
+  <!-- Arrow from down_proj to y -->
+  <path d="M 360 582 L 360 626" fill="none" stroke="#6E6A63" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Node: y [B, T, dim] -->
+  <rect x="270" y="628" width="180" height="68" rx="12" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.6" />
+  <text x="360" y="657" text-anchor="middle" font-size="19" font-weight="700" fill="#27272A">y</text>
+  <text x="360" y="681" text-anchor="middle" font-size="15.5" font-weight="500" fill="#52525B">[B, T, dim]</text>
+</svg>
+</body>
+</html>

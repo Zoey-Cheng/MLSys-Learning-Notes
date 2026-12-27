@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 430px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="430" viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#6E6B64" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-top" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#6E6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.2 5 L 1 8.5" fill="none" stroke="#6E6B64" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="430" fill="#FFFFFF" />
+
+  <!-- Top Data flow bar -->
+  <text x="26" y="34" font-size="13" font-weight="700" fill="#1A1A1A">Data: Inference &#x2192; Training</text>
+  <line x1="26" y1="50" x2="932" y2="50" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-top)" />
+
+  <!-- Box horizontal layout (w=152 each):
+       Box 1: x=26..178  (center=102)
+       Gap 1-2: 48px (178..226, center=202) -> room for "images"
+       Box 2: x=226..378 (center=302)
+       Gap 2-3: 28px (378..406)
+       Box 3: x=406..558 (center=482)
+       Gap 3-4: 28px (558..586)
+       Box 4: x=586..738 (center=662)
+       Gap 4-5: 28px (738..766)
+       Box 5: x=766..934 (w=168, center=850) -->
+
+  <!-- Small amber connector + label above stage 5 -->
+  <line x1="850" y1="54" x2="850" y2="66" stroke="#B36B12" stroke-width="1.4" stroke-dasharray="2.5 2.5" />
+  <text x="850" y="81" text-anchor="middle" font-size="11.2" font-weight="600" fill="#8A520B">
+    latents + logprob + cond
+  </text>
+
+  <!-- ================= MAIN PIPELINE ROW (y=92..180, h=88) ================= -->
+  <!-- Box 1: Rollout -->
+  <rect x="26" y="92" width="152" height="88" rx="9" fill="#EBF0F8" stroke="#6B8AB8" stroke-width="1.5" />
+  <text x="102" y="124" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1B3A6B">&#x2460; Rollout</text>
+  <text x="102" y="145" text-anchor="middle" font-size="11.1" fill="#374C6B">16 trajectories / prompt</text>
+  <text x="102" y="162" text-anchor="middle" font-size="11.1" fill="#374C6B">10 steps, VAE decode</text>
+
+  <!-- Arrow 1 -> 2 with "images" label cleanly centered in 48px gap -->
+  <line x1="181" y1="136" x2="221" y2="136" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+  <text x="201" y="127" text-anchor="middle" font-size="10.2" fill="#737069">images</text>
+
+  <!-- Box 2: Reward -->
+  <rect x="226" y="92" width="152" height="88" rx="9" fill="#E5F1DF" stroke="#5A8C42" stroke-width="1.5" />
+  <text x="302" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2F631C">&#x2461; Reward</text>
+  <text x="302" y="150" text-anchor="middle" font-size="11.5" fill="#3D6E28">Score images</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="378" y1="136" x2="401" y2="136" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- Box 3: Advantage -->
+  <rect x="406" y="92" width="152" height="88" rx="9" fill="#FFFFFF" stroke="#9E9A90" stroke-width="1.4" />
+  <text x="482" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A1A1A">&#x2462; Advantage</text>
+  <text x="482" y="150" text-anchor="middle" font-size="11.2" fill="#55524C">Group stats &#x2192; pairs</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="558" y1="136" x2="581" y2="136" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- Box 4: Update prep -->
+  <rect x="586" y="92" width="152" height="88" rx="9" fill="#F2F2F0" stroke="#B5B1A8" stroke-width="1.4" stroke-dasharray="4 3" />
+  <text x="662" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9E9A90">&#x2463; Update prep</text>
+  <text x="662" y="150" text-anchor="middle" font-size="11.5" fill="#9E9A90">Skipped by default</text>
+
+  <!-- Note below Box 4 -->
+  <text x="662" y="205" text-anchor="middle" font-size="11" fill="#55524C">old_logp reused from rollout</text>
+  <text x="662" y="221" text-anchor="middle" font-size="11" fill="#55524C">ref merged into &#x2464;</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="738" y1="136" x2="761" y2="136" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- Box 5: Update -->
+  <rect x="766" y="92" width="168" height="88" rx="9" fill="#135CA5" />
+  <text x="850" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">&#x2464; Update</text>
+  <text x="850" y="150" text-anchor="middle" font-size="11.5" fill="#DCE8F6">1 fwd + bwd per pair</text>
+
+  <!-- ================= BOTTOM ENGINE ROW (y=254..308, h=54) ================= -->
+  <!-- Actor (inference) under Box 1 -->
+  <rect x="26" y="254" width="152" height="54" rx="9" fill="#EBF0F8" stroke="#6B8AB8" stroke-width="1.5" />
+  <text x="102" y="277" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1B3A6B">Actor (inference)</text>
+  <text x="102" y="295" text-anchor="middle" font-size="11.5" fill="#374C6B">sgl-d</text>
+  <line x1="102" y1="254" x2="102" y2="185" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- HPS under Box 2 -->
+  <rect x="238" y="254" width="128" height="54" rx="9" fill="#E5F1DF" stroke="#5A8C42" stroke-width="1.5" />
+  <text x="302" y="277" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2F631C">HPS</text>
+  <text x="302" y="295" text-anchor="middle" font-size="11.5" fill="#3D6E28">Frozen</text>
+  <line x1="302" y1="254" x2="302" y2="185" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- CPU under Box 3 -->
+  <text x="482" y="286" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6E6B64">CPU</text>
+  <line x1="482" y1="266" x2="482" y2="185" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- Ref under left side of Box 5 (x=688..804, w=116; arrow at x=786 into Box 5 [766..934]) -->
+  <rect x="688" y="254" width="116" height="54" rx="9" fill="#EBF0F8" stroke="#135CA5" stroke-width="1.8" />
+  <text x="746" y="277" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1B3A6B">Ref</text>
+  <text x="746" y="295" text-anchor="middle" font-size="11" fill="#374C6B">Actor (LoRA off)</text>
+  <line x1="786" y1="254" x2="786" y2="185" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- Actor (training) under right side of Box 5 (x=816..934, w=118; arrow at x=875 into Box 5) -->
+  <rect x="816" y="254" width="118" height="54" rx="9" fill="#135CA5" />
+  <text x="875" y="277" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Actor (training)</text>
+  <text x="875" y="295" text-anchor="middle" font-size="11.2" fill="#DCE8F6">DiT only</text>
+  <line x1="875" y1="254" x2="875" y2="185" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arrow-gray)" />
+
+  <!-- ================= WEIGHT SYNC RETURN LOOP ================= -->
+  <path d="M 875 308 L 875 334 Q 875 344 865 344 L 112 344 Q 102 344 102 334 L 102 315"
+        fill="none" stroke="#6E6B64" stroke-width="2.2" marker-end="url(#arrow-loop)" />
+  <text x="414" y="335" text-anchor="middle" font-size="12" fill="#4A4741">
+    Weight sync: LoRA only
+  </text>
+  <text x="875" y="368" text-anchor="end" font-size="13" font-weight="700" fill="#1A1A1A">
+    Weights: Training &#x2192; Inference
+  </text>
+
+  <!-- ================= LEGEND ROW (bottom left) ================= -->
+  <g transform="translate(26, 388)">
+    <rect x="0" y="0" width="26" height="15" rx="4" fill="#EBF0F8" stroke="#6B8AB8" stroke-width="1.4" />
+    <text x="34" y="12" font-size="12" fill="#4A4741">Inference</text>
+
+    <rect x="112" y="0" width="26" height="15" rx="4" fill="#E5F1DF" stroke="#5A8C42" stroke-width="1.4" />
+    <text x="146" y="12" font-size="12" fill="#4A4741">Scoring</text>
+
+    <rect x="218" y="0" width="26" height="15" rx="4" fill="#EBF0F8" stroke="#135CA5" stroke-width="1.8" />
+    <text x="252" y="12" font-size="12" fill="#4A4741">No-grad forward</text>
+
+    <rect x="372" y="0" width="26" height="15" rx="4" fill="#135CA5" />
+    <text x="406" y="12" font-size="12" fill="#4A4741">Training</text>
+  </g>
+</svg>
+</body>
+</html>

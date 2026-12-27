@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 880px;
+    height: 382px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg { display: block; width: 880px; height: 382px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 880 382" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="jumpArrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#334155" />
+    </marker>
+  </defs>
+
+  <rect width="880" height="382" fill="#FFFFFF" />
+
+  <!-- ==================== HEADER ==================== -->
+  <text x="440" y="34" text-anchor="middle" font-size="21" font-weight="700" fill="#1E293B">
+    DDPM vs. DDIM: Compressing the Sampling Path
+  </text>
+  <text x="440" y="59" text-anchor="middle" font-size="14" font-weight="400" fill="#64748B">
+    Same training (same ε<tspan baseline-shift="sub" font-size="10.5">θ</tspan>); only swap the reverse sampling timestep schedule
+  </text>
+
+  <!-- ==================== ROW 1: DDPM ==================== -->
+  <text x="24" y="128" font-size="16.5" font-weight="700" fill="#1E293B">DDPM</text>
+  <text x="24" y="150" font-size="12.5" fill="#64748B">Walks all T = 1000</text>
+  <text x="24" y="167" font-size="12.5" fill="#64748B">steps sequentially</text>
+
+  <!-- Note above DDPM track -->
+  <text x="506" y="106" text-anchor="middle" font-size="13.5" fill="#64748B">
+    One step at a time (strict Markov constraint)
+  </text>
+
+  <!-- DDPM Track line (x=172 to x=840, y=126) -->
+  <line x1="172" y1="126" x2="840" y2="126" stroke="#94A3B8" stroke-width="1.6" />
+  <g id="ddpmDots"></g>
+
+  <!-- DDPM Endpoint Labels -->
+  <text x="172" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1E293B">
+    x<tspan baseline-shift="sub" font-size="11">0</tspan>
+  </text>
+  <text x="840" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1E293B">
+    x<tspan baseline-shift="sub" font-size="11">T</tspan>
+  </text>
+
+  <!-- ==================== ROW 2: DDIM ==================== -->
+  <text x="24" y="242" font-size="16.5" font-weight="700" fill="#1E293B">DDIM</text>
+  <text x="24" y="264" font-size="12.5" fill="#64748B">Subsequence</text>
+  <text x="24" y="281" font-size="12.5" fill="#64748B">step-skipping</text>
+  <text x="24" y="298" font-size="12.5" fill="#64748B">(typically ~50 steps)</text>
+
+  <!-- DDIM Track line (x=172 to x=840, y=246) -->
+  <line x1="172" y1="246" x2="840" y2="246" stroke="#94A3B8" stroke-width="1.6" />
+  <g id="ddimArcs"></g>
+  <g id="ddimDots"></g>
+
+  <!-- DDIM Endpoint Labels -->
+  <text x="172" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#1E293B">
+    x<tspan baseline-shift="sub" font-size="11">0</tspan>
+  </text>
+  <text x="840" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#1E293B">
+    x<tspan baseline-shift="sub" font-size="11">T</tspan>
+  </text>
+
+  <!-- Note below DDIM track -->
+  <text x="506" y="302" text-anchor="middle" font-size="13.5" fill="#64748B">
+    Arbitrary Δt jumps allowed (relaxed Markov assumption)
+  </text>
+
+  <!-- ==================== BOTTOM CALLOUT BAR ==================== -->
+  <rect x="116" y="324" width="740" height="40" rx="8" fill="#F3F4F6" stroke="#CBD5E1" stroke-width="1.1" />
+  <text x="486" y="349" text-anchor="middle" font-size="12.8" font-weight="500" fill="#1E293B">
+    Mathematical basis: closed-form forward q(x<tspan baseline-shift="sub" font-size="9.5">t</tspan> | x<tspan baseline-shift="sub" font-size="9.5">0</tspan>) synthesizes in one step; reverse sampling can jump in one step too
+  </text>
+</svg>
+<script>
+  (function() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const xStart = 172, xEnd = 840;
+
+    // 41 evenly spaced DDPM dots
+    const ddpmG = document.getElementById('ddpmDots');
+    const nDDPM = 41;
+    for (let i = 0; i < nDDPM; i++) {
+      const cx = xStart + (xEnd - xStart) * (i / (nDDPM - 1));
+      const c = document.createElementNS(svgNS, 'circle');
+      c.setAttribute('cx', cx.toFixed(2));
+      c.setAttribute('cy', '126');
+      c.setAttribute('r', (i === 0 || i === nDDPM - 1) ? '4.5' : '3.1');
+      c.setAttribute('fill', '#3B82F6');
+      ddpmG.appendChild(c);
+    }
+
+    // 6 evenly spaced DDIM dots + 5 right-to-left jump arcs
+    const ddimDots = document.getElementById('ddimDots');
+    const ddimArcs = document.getElementById('ddimArcs');
+    const nDDIM = 6;
+    const xs = [];
+    for (let i = 0; i < nDDIM; i++) {
+      xs.push(xStart + (xEnd - xStart) * (i / (nDDIM - 1)));
+    }
+    for (let i = nDDIM - 1; i > 0; i--) {
+      const x1 = xs[i];
+      const x2 = xs[i - 1] + 5;
+      const mid = (x1 + x2) / 2;
+      const p = document.createElementNS(svgNS, 'path');
+      p.setAttribute('d', `M ${x1.toFixed(1)} 234 Q ${mid.toFixed(1)} 206 ${x2.toFixed(1)} 233`);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', '#D97706');
+      p.setAttribute('stroke-width', '2.0');
+      p.setAttribute('marker-end', 'url(#jumpArrow)');
+      ddimArcs.appendChild(p);
+    }
+    for (let i = 0; i < nDDIM; i++) {
+      const c = document.createElementNS(svgNS, 'circle');
+      c.setAttribute('cx', xs[i].toFixed(2));
+      c.setAttribute('cy', '246');
+      c.setAttribute('r', '5.8');
+      c.setAttribute('fill', '#D97706');
+      ddimDots.appendChild(c);
+    }
+  })();
+</script>
+</body>
+</html>

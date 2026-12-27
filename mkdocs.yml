@@ -9,14 +9,16 @@ use_directory_urls: false   # 让 URL 是 .html 而非目录，使 ../assets/ �
 
 watch:
   - notes
+  - notes_en
   - assets
+  - assets_en
 
 theme:
   name: material
   font: false                 # 不从 fonts.googleapis.com 拉 Roboto（大陆被墙）；改用 extra.css 里自托管的 woff2
   language: zh
   features:
-    - navigation.instant
+    # - navigation.instant     # 与 mkdocs-static-i18n 页面级语言切换不兼容，关闭以保证中/英切换正常刷新
     - navigation.tracking
     - navigation.top
     - navigation.expand        # 左侧目录默认全展开
@@ -67,6 +69,7 @@ markdown_extensions:
 
 extra_javascript:
   - javascripts/heading-font.js   # 标题思源宋体按可达性选源：国外走 Google，国内回落镜像
+  - javascripts/lang-switch.js    # 顶栏醒目 1-click「中文 | EN」胶囊切换器
   - javascripts/katex.js
   # - javascripts/expand-first-topic-on-home.js   # 改用 navigation.expand 全展开后不再需要；保留文件以备回退
   - javascripts/mmv.js
@@ -83,7 +86,25 @@ plugins:
         - zh
         - en
   - awesome-pages
+  - i18n:
+      docs_structure: folder
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: zh
+          default: true
+          name: 中文
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_name: MLSys Self-Study Notes
+          site_description: MLSys self-study notes with runnable code
+          nav_translations:
+            首页: Home
 
 hooks:
   - hooks/fix_canonical.py
-
+  - hooks/merge_assets_en.py
+  - hooks/en_translation_notice.py

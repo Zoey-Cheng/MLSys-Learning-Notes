@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 434px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg { display: block; width: 960px; height: 434px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 434" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Standard gray arrowhead -->
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.5 5 L 1.5 8.2" fill="none" stroke="#6E6E6E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <!-- Light gray arrowhead for inactive rows -->
+    <marker id="arr-light" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.5 5 L 1.5 8.2" fill="none" stroke="#9A9A9A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <!-- Bold dark arrowhead for highlighted math path -->
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.5 5 L 1.5 8.2" fill="none" stroke="#1E1E1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="434" fill="#FFFFFF"/>
+
+  <!-- Column headers -->
+  <text x="20" y="30" font-size="14.5" font-weight="600" fill="#4A4A4A">prompt + domain tag</text>
+  <text x="366" y="30" font-size="14.5" font-weight="600" fill="#4A4A4A">full sequence</text>
+  <text x="588" y="30" font-size="14.5" font-weight="600" fill="#4A4A4A">frozen teacher</text>
+  <text x="748" y="30" font-size="14.5" font-weight="600" fill="#4A4A4A">gather in batch row order</text>
+
+  <!-- Row 1: x1 + math -->
+  <rect x="20" y="66" width="50" height="38" rx="8" fill="#EFEEE9" stroke="#A8A498" stroke-width="1.4"/>
+  <text x="45" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">x<tspan dy="3" font-size="11.5">1</tspan></text>
+
+  <rect x="78" y="71" width="60" height="28" rx="14" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.7"/>
+  <text x="108" y="90" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1E1E1E">math</text>
+
+  <line x1="150" y1="85" x2="198" y2="85" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+  <!-- Row 2: x2 + IF -->
+  <rect x="20" y="152" width="50" height="38" rx="8" fill="#EFEEE9" stroke="#A8A498" stroke-width="1.4"/>
+  <text x="45" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">x<tspan dy="3" font-size="11.5">2</tspan></text>
+
+  <rect x="78" y="157" width="38" height="28" rx="14" fill="#FFFFFF" stroke="#9A9A9A" stroke-width="1.3"/>
+  <text x="97" y="176" text-anchor="middle" font-size="14" font-weight="500" fill="#555555">IF</text>
+
+  <line x1="150" y1="171" x2="198" y2="171" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+  <!-- Row 3: x3 + SWE -->
+  <rect x="20" y="238" width="50" height="38" rx="8" fill="#EFEEE9" stroke="#A8A498" stroke-width="1.4"/>
+  <text x="45" y="262" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">x<tspan dy="3" font-size="11.5">3</tspan></text>
+
+  <rect x="78" y="243" width="52" height="28" rx="14" fill="#FFFFFF" stroke="#9A9A9A" stroke-width="1.3"/>
+  <text x="104" y="262" text-anchor="middle" font-size="14" font-weight="500" fill="#555555">SWE</text>
+
+  <line x1="150" y1="257" x2="198" y2="257" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+  <!-- Student Rollout tall box -->
+  <rect x="206" y="49" width="128" height="244" rx="11" fill="#145DA8" stroke="#0F4D8C" stroke-width="1.5"/>
+  <text x="270" y="166" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">student</text>
+  <text x="270" y="190" text-anchor="middle" font-size="15.5" font-weight="400" fill="#DCEBFB">rollout</text>
+
+  <!-- Arrows from student rollout to full sequences -->
+  <line x1="336" y1="85" x2="361" y2="85" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+  <line x1="336" y1="171" x2="361" y2="171" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+  <line x1="336" y1="257" x2="361" y2="257" stroke="#6E6E6E" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+  <!-- Full sequence boxes -->
+  <rect x="366" y="66" width="124" height="38" rx="8" fill="#E8F1FB" stroke="#7BA8DA" stroke-width="1.4"/>
+  <text x="428" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#124782">x<tspan dy="3" font-size="11.5">1</tspan><tspan dy="-3"> + y</tspan><tspan dy="3" font-size="11.5">1</tspan></text>
+
+  <rect x="366" y="152" width="124" height="38" rx="8" fill="#E8F1FB" stroke="#7BA8DA" stroke-width="1.4"/>
+  <text x="428" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#124782">x<tspan dy="3" font-size="11.5">2</tspan><tspan dy="-3"> + y</tspan><tspan dy="3" font-size="11.5">2</tspan></text>
+
+  <rect x="366" y="238" width="124" height="38" rx="8" fill="#E8F1FB" stroke="#7BA8DA" stroke-width="1.4"/>
+  <text x="428" y="262" text-anchor="middle" font-size="16" font-weight="700" fill="#124782">x<tspan dy="3" font-size="11.5">3</tspan><tspan dy="-3"> + y</tspan><tspan dy="3" font-size="11.5">3</tspan></text>
+
+  <!-- Routing arrows to teachers -->
+  <text x="539" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#1E1E1E">d = math</text>
+  <line x1="493" y1="85" x2="583" y2="85" stroke="#1E1E1E" stroke-width="2.1" marker-end="url(#arr-dark)"/>
+  <line x1="493" y1="171" x2="583" y2="171" stroke="#9A9A9A" stroke-width="1.3" marker-end="url(#arr-light)"/>
+  <line x1="493" y1="257" x2="583" y2="257" stroke="#9A9A9A" stroke-width="1.3" marker-end="url(#arr-light)"/>
+
+  <!-- Frozen teacher boxes -->
+  <rect x="588" y="55" width="124" height="60" rx="10" fill="#E5F1DB" stroke="#6B984A" stroke-width="1.5"/>
+  <text x="650" y="81" text-anchor="middle" font-size="17" font-weight="700" fill="#2A5815">T<tspan dy="4" font-size="12">math</tspan></text>
+  <text x="650" y="102" text-anchor="middle" font-size="13.5" font-weight="500" fill="#2A5815">frozen</text>
+
+  <rect x="588" y="141" width="124" height="60" rx="10" fill="#E5F1DB" stroke="#6B984A" stroke-width="1.5"/>
+  <text x="650" y="167" text-anchor="middle" font-size="17" font-weight="700" fill="#2A5815">T<tspan dy="4" font-size="12">IF</tspan></text>
+  <text x="650" y="188" text-anchor="middle" font-size="13.5" font-weight="500" fill="#2A5815">frozen</text>
+
+  <rect x="588" y="227" width="124" height="60" rx="10" fill="#E5F1DB" stroke="#6B984A" stroke-width="1.5"/>
+  <text x="650" y="253" text-anchor="middle" font-size="17" font-weight="700" fill="#2A5815">T<tspan dy="4" font-size="12">SWE</tspan></text>
+  <text x="650" y="274" text-anchor="middle" font-size="13.5" font-weight="500" fill="#2A5815">frozen</text>
+
+  <!-- Arrows from teachers to gathered batch box -->
+  <line x1="714" y1="85" x2="753" y2="85" stroke="#1E1E1E" stroke-width="2.1" marker-end="url(#arr-dark)"/>
+  <line x1="714" y1="171" x2="753" y2="171" stroke="#9A9A9A" stroke-width="1.3" marker-end="url(#arr-light)"/>
+  <line x1="714" y1="257" x2="753" y2="257" stroke="#9A9A9A" stroke-width="1.3" marker-end="url(#arr-light)"/>
+
+  <!-- Gathered batch container -->
+  <rect x="760" y="48" width="178" height="247" rx="11" fill="#FFFFFF" stroke="#A6A6A6" stroke-width="1.4"/>
+  <line x1="760" y1="130" x2="938" y2="130" stroke="#B8B8B8" stroke-width="1.2"/>
+  <line x1="760" y1="213" x2="938" y2="213" stroke="#B8B8B8" stroke-width="1.2"/>
+
+  <text x="849" y="94" text-anchor="middle" font-size="14.5" font-weight="600" fill="#222222">Row 1 · math feedback</text>
+  <text x="849" y="177" text-anchor="middle" font-size="14.5" font-weight="500" fill="#4A4A4A">Row 2 · IF feedback</text>
+  <text x="849" y="259" text-anchor="middle" font-size="14.5" font-weight="500" fill="#4A4A4A">Row 3 · SWE feedback</text>
+
+  <!-- Arrow down to student update -->
+  <line x1="849" y1="298" x2="849" y2="320" stroke="#6E6E6E" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+
+  <!-- Student update box -->
+  <rect x="760" y="325" width="178" height="56" rx="10" fill="#145DA8" stroke="#0F4D8C" stroke-width="1.5"/>
+  <text x="849" y="349" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">student update</text>
+  <text x="849" y="370" text-anchor="middle" font-size="13.5" font-weight="400" fill="#DCEBFB">single shared</text>
+
+  <!-- Return arrow from student update to student rollout -->
+  <path d="M 758 353 L 270 353 L 270 299" fill="none" stroke="#6E6E6E" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+
+  <!-- Explanatory notes above return arrow -->
+  <text x="348" y="317" font-size="13.2" font-weight="500" fill="#4A4A4A">One teacher per prompt; a batch can mix multiple teachers.</text>
+  <text x="348" y="341" font-size="13.2" font-weight="500" fill="#4A4A4A">Updates the same student for the next rollout batch</text>
+
+  <!-- Bottom-left dashed summary pills -->
+  <rect x="20" y="381" width="218" height="34" rx="17" fill="#FFFFFF" stroke="#9A9A9A" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="129" y="403" text-anchor="middle" font-size="13" font-weight="500" fill="#4A4A4A">teacher routing: domain tag</text>
+
+  <rect x="248" y="381" width="222" height="34" rx="17" fill="#FFFFFF" stroke="#9A9A9A" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="359" y="403" text-anchor="middle" font-size="13" font-weight="500" fill="#4A4A4A">vocab signal: 1 / k / V entries</text>
+</svg>
+</body>
+</html>

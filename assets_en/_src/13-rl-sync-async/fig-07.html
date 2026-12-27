@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 304px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 960px; height: 304px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 304" width="960" height="304">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="304" fill="#FFFFFF" />
+
+  <!-- ==================== Left Rollout Container (x=15..357, y=13..253) ==================== -->
+  <rect x="15" y="13" width="342" height="240" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.4" />
+  <text x="32" y="40" font-size="14.5" font-weight="700" fill="#22252A">Continuous rollout</text>
+  <text x="176" y="40" font-size="11.2" fill="#55575C">pauses at K-version lag cap</text>
+
+  <!-- 5 Sequence Lanes (x=32..340, height=20, gap=6) -->
+  <!-- Lane 1 (y=58): gray 32..68, blue(1) 71..151, dashed 154..340 -->
+  <rect x="32"  y="58" width="36"  height="20" rx="5" fill="#EAE8E1" stroke="#9E9D97" stroke-width="1.2" />
+  <rect x="71"  y="58" width="80"  height="20" rx="5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="145" y="73" text-anchor="end" font-size="13.5" font-weight="700" fill="#173A63">①</text>
+  <rect x="154" y="58" width="186" height="20" rx="5" fill="#F6F8FC" stroke="#6A89B8" stroke-width="1.2" stroke-dasharray="4 3" />
+
+  <!-- Lane 2 (y=84): gray 32..95, blue(2) 98..186, dashed 189..340 -->
+  <rect x="32"  y="84" width="63"  height="20" rx="5" fill="#EAE8E1" stroke="#9E9D97" stroke-width="1.2" />
+  <rect x="98"  y="84" width="88"  height="20" rx="5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="180" y="99" text-anchor="end" font-size="13.5" font-weight="700" fill="#173A63">②</text>
+  <rect x="189" y="84" width="151" height="20" rx="5" fill="#F6F8FC" stroke="#6A89B8" stroke-width="1.2" stroke-dasharray="4 3" />
+
+  <!-- Lane 3 (y=110): gray 32..53, blue(3) 56..219, dashed 222..340 -->
+  <rect x="32"  y="110" width="21"  height="20" rx="5" fill="#EAE8E1" stroke="#9E9D97" stroke-width="1.2" />
+  <rect x="56"  y="110" width="163" height="20" rx="5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="213" y="125" text-anchor="end" font-size="13.5" font-weight="700" fill="#173A63">③</text>
+  <rect x="222" y="110" width="118" height="20" rx="5" fill="#F6F8FC" stroke="#6A89B8" stroke-width="1.2" stroke-dasharray="4 3" />
+
+  <!-- Lane 4 (y=136): gray 32..118, blue(4) 121..251, dashed 254..340 -->
+  <rect x="32"  y="136" width="86"  height="20" rx="5" fill="#EAE8E1" stroke="#9E9D97" stroke-width="1.2" />
+  <rect x="121" y="136" width="130" height="20" rx="5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.3" />
+  <text x="245" y="151" text-anchor="end" font-size="13.5" font-weight="700" fill="#173A63">④</text>
+  <rect x="254" y="136" width="86"  height="20" rx="5" fill="#F6F8FC" stroke="#6A89B8" stroke-width="1.2" stroke-dasharray="4 3" />
+
+  <!-- Lane 5 (y=162): gray 32..85, dashed 88..340 -->
+  <rect x="32"  y="162" width="53"  height="20" rx="5" fill="#EAE8E1" stroke="#9E9D97" stroke-width="1.2" />
+  <rect x="88"  y="162" width="252" height="20" rx="5" fill="#F6F8FC" stroke="#6A89B8" stroke-width="1.2" stroke-dasharray="4 3" />
+
+  <!-- Vertical dashed cutoff line at x=253 (end of #4) -->
+  <line x1="253" y1="51" x2="253" y2="192" stroke="#6B6B68" stroke-width="1.4" stroke-dasharray="4 4" />
+  <rect x="94" y="164" width="152" height="16" rx="3" fill="#F6F8FC" />
+  <text x="170" y="176" text-anchor="middle" font-size="10.8" font-weight="600" fill="#173A63">In-flight; enqueues next</text>
+  <text x="253" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#22252A">4th completes</text>
+
+  <!-- Inner Legend (y=227..242) -->
+  <rect x="32"  y="227" width="22" height="14" rx="4" fill="#EAE8E1" stroke="#9E9D97" stroke-width="1.2" />
+  <text x="60"  y="238.5" font-size="11.5" fill="#4A4C52">Processed</text>
+
+  <rect x="132" y="227" width="22" height="14" rx="4" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.2" />
+  <text x="160" y="238.5" font-size="11.5" fill="#4A4C52">This batch</text>
+
+  <rect x="234" y="227" width="22" height="14" rx="4" fill="#F6F8FC" stroke="#6A89B8" stroke-width="1.2" stroke-dasharray="3 2.5" />
+  <text x="262" y="238.5" font-size="11.5" fill="#4A4C52">In-flight</text>
+
+  <!-- ==================== Arrow: Rollout -> Score ==================== -->
+  <line x1="362" y1="133" x2="405" y2="133" stroke="#6B6B68" stroke-width="1.5" />
+
+  <!-- Score Pill (x=405..463, y=118..148) -->
+  <rect x="405" y="118" width="58" height="30" rx="8" fill="#EAF4E4" stroke="#6E9A4E" stroke-width="1.5" />
+  <text x="434" y="138" text-anchor="middle" font-size="13.5" font-weight="700" fill="#274E13">Score</text>
+
+  <!-- Arrow: Score -> Batch -->
+  <line x1="463" y1="133" x2="508" y2="133" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arr)" />
+
+  <!-- ==================== Assembled Batch of 4 (x=515..669, y=116..150) ==================== -->
+  <g fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4">
+    <rect x="515" y="116" width="33" height="34" rx="6" />
+    <rect x="555" y="116" width="33" height="34" rx="6" />
+    <rect x="595" y="116" width="33" height="34" rx="6" />
+    <rect x="635" y="116" width="33" height="34" rx="6" />
+  </g>
+  <g text-anchor="middle" font-size="15.5" font-weight="700" fill="#173A63">
+    <text x="531.5" y="139">①</text>
+    <text x="571.5" y="139">②</text>
+    <text x="611.5" y="139">③</text>
+    <text x="651.5" y="139">④</text>
+  </g>
+
+  <!-- Bracket below the 4 squares -->
+  <path d="M 515 153 L 515 160 L 668 160 L 668 153" fill="none" stroke="#6B6B68" stroke-width="1.5" />
+  <text x="591.5" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#22252A">First-finished form a batch</text>
+  <text x="591.5" y="198" text-anchor="middle" font-size="11.5" fill="#55575C">Mixed weight versions</text>
+
+  <!-- ==================== Arrow: Batch -> update ==================== -->
+  <line x1="678" y1="133" x2="800" y2="133" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arr)" />
+
+  <!-- ==================== update Box (x=807..943, y=106..160) ==================== -->
+  <rect x="807" y="106" width="136" height="54" rx="10" fill="#155CA0" stroke="#155CA0" stroke-width="1.5" />
+  <text x="875" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">update</text>
+
+  <!-- ==================== Bottom Feedback Arrow: New weights ==================== -->
+  <path d="M 875 160 L 875 273 Q 875 282 866 282 L 195 282 Q 186 282 186 273 L 186 258"
+        fill="none" stroke="#6B6B68" stroke-width="1.8" marker-end="url(#arr-fb)" />
+  <text x="530" y="274" text-anchor="middle" font-size="13" font-weight="600" fill="#33363C">New weights</text>
+</svg>
+</body>
+</html>

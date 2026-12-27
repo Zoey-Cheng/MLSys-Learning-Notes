@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 600px;
+    height: 850px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="850" viewBox="0 0 600 850">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#4B5563" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-rust" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#B85328" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8 5 L 1.5 8.5" fill="none" stroke="#C7921E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="600" height="850" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="300" y="29" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1F2937">adaLN-Zero: Conditioning Mechanism in a Single DiT Block</text>
+
+  <!-- ==================== LEFT COLUMN (BOTTOM TO TOP) ==================== -->
+  <!-- Output (top) -->
+  <rect x="48" y="52" width="224" height="38" rx="8" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.5" />
+  <text x="160" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1D4477">Output</text>
+
+  <!-- Arrow + -> Output -->
+  <line x1="160" y1="115" x2="160" y2="94" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Top Plus -->
+  <circle cx="160" cy="128" r="12" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.3" />
+  <text x="160" y="133" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">+</text>
+
+  <!-- Arrow Gate2 -> Top Plus -->
+  <line x1="160" y1="164" x2="160" y2="144" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Gate x alpha_2 -->
+  <rect x="48" y="166" width="224" height="38" rx="8" fill="#FCE4D4" stroke="#B85328" stroke-width="1.4" />
+  <text x="160" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="#8C3B16">Gate  ×α₂</text>
+
+  <!-- Arrow FFN -> Gate2 -->
+  <line x1="160" y1="227" x2="160" y2="208" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- FFN -->
+  <rect x="48" y="230" width="224" height="38" rx="8" fill="#EBF4FD" stroke="#5B8EC9" stroke-width="1.4" />
+  <text x="160" y="254" text-anchor="middle" font-size="13" font-weight="600" fill="#2B5C9B">FFN</text>
+
+  <!-- Arrow Mod2 -> FFN -->
+  <line x1="160" y1="291" x2="160" y2="272" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Affine modulate 2 -->
+  <rect x="48" y="294" width="224" height="38" rx="8" fill="#FCE4D4" stroke="#B85328" stroke-width="1.4" />
+  <text x="160" y="318" text-anchor="middle" font-size="13" font-weight="600" fill="#8C3B16">Affine modulate  x·(1+γ₂)+β₂</text>
+
+  <!-- Arrow LN2 -> Mod2 -->
+  <line x1="160" y1="355" x2="160" y2="336" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- LayerNorm 2 -->
+  <rect x="48" y="358" width="224" height="48" rx="8" fill="#EBF4FD" stroke="#5B8EC9" stroke-width="1.4" />
+  <text x="160" y="379" text-anchor="middle" font-size="13" font-weight="600" fill="#2B5C9B">LayerNorm</text>
+  <text x="160" y="396" text-anchor="middle" font-size="10.5" fill="#64748B">no built-in affine</text>
+
+  <!-- Arrow Mid Plus -> LN2 -->
+  <line x1="160" y1="432" x2="160" y2="410" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Mid Plus -->
+  <circle cx="160" cy="445" r="12" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.3" />
+  <text x="160" y="450" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">+</text>
+
+  <!-- Arrow Gate1 -> Mid Plus -->
+  <line x1="160" y1="481" x2="160" y2="461" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Gate x alpha_1 -->
+  <rect x="48" y="483" width="224" height="38" rx="8" fill="#FCE4D4" stroke="#B85328" stroke-width="1.4" />
+  <text x="160" y="507" text-anchor="middle" font-size="13" font-weight="600" fill="#8C3B16">Gate  ×α₁</text>
+
+  <!-- Arrow Self-Attn -> Gate1 -->
+  <line x1="160" y1="544" x2="160" y2="525" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Self-Attention -->
+  <rect x="48" y="547" width="224" height="38" rx="8" fill="#EBF4FD" stroke="#5B8EC9" stroke-width="1.4" />
+  <text x="160" y="571" text-anchor="middle" font-size="13" font-weight="600" fill="#2B5C9B">Self-Attention</text>
+
+  <!-- Arrow Mod1 -> Self-Attn -->
+  <line x1="160" y1="608" x2="160" y2="589" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Affine modulate 1 -->
+  <rect x="48" y="611" width="224" height="38" rx="8" fill="#FCE4D4" stroke="#B85328" stroke-width="1.4" />
+  <text x="160" y="635" text-anchor="middle" font-size="13" font-weight="600" fill="#8C3B16">Affine modulate  x·(1+γ₁)+β₁</text>
+
+  <!-- Arrow LN1 -> Mod1 -->
+  <line x1="160" y1="672" x2="160" y2="653" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- LayerNorm 1 -->
+  <rect x="48" y="675" width="224" height="48" rx="8" fill="#EBF4FD" stroke="#5B8EC9" stroke-width="1.4" />
+  <text x="160" y="696" text-anchor="middle" font-size="13" font-weight="600" fill="#2B5C9B">LayerNorm</text>
+  <text x="160" y="713" text-anchor="middle" font-size="10.5" fill="#64748B">no built-in affine</text>
+
+  <!-- Arrow Input -> LN1 -->
+  <line x1="160" y1="749" x2="160" y2="727" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+  <!-- Input x [B, T, d] (bottom) -->
+  <rect x="48" y="751" width="224" height="38" rx="8" fill="#C4DCF7" stroke="#487BBF" stroke-width="1.5" />
+  <text x="160" y="775" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1D4477">Input  x [B, T, d]</text>
+
+  <!-- ==================== RESIDUAL DASHED GOLD LINES ==================== -->
+  <!-- Lower residual -->
+  <path d="M 160,739 L 20,739 L 20,445 L 145,445" fill="none" stroke="#C7921E" stroke-width="1.4" stroke-dasharray="5,3.5" marker-end="url(#arr-gold)" />
+  <text x="35" y="592" font-size="10.5" font-weight="600" fill="#A67610" transform="rotate(-90 35,592)" text-anchor="middle">Residual</text>
+
+  <!-- Upper residual -->
+  <path d="M 160,421 L 20,421 L 20,128 L 145,128" fill="none" stroke="#C7921E" stroke-width="1.4" stroke-dasharray="5,3.5" marker-end="url(#arr-gold)" />
+  <text x="35" y="275" font-size="10.5" font-weight="600" fill="#A67610" transform="rotate(-90 35,275)" text-anchor="middle">Residual</text>
+
+  <!-- ==================== RIGHT COLUMN: CONDITIONING BRANCH ==================== -->
+  <!-- Condition vector c -->
+  <rect x="370" y="746" width="206" height="48" rx="8" fill="#FCE4D4" stroke="#B85328" stroke-width="1.4" />
+  <text x="473" y="766" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8C3B16">Condition vector c</text>
+  <text x="473" y="784" text-anchor="middle" font-size="10.5" fill="#9A4A24">t embedding + pooled text</text>
+
+  <line x1="473" y1="746" x2="473" y2="714" stroke="#B85328" stroke-width="1.5" marker-end="url(#arr-rust)" />
+
+  <!-- SiLU -->
+  <rect x="370" y="672" width="206" height="38" rx="8" fill="#FCE4D4" stroke="#B85328" stroke-width="1.4" />
+  <text x="473" y="696" text-anchor="middle" font-size="13" font-weight="600" fill="#8C3B16">SiLU</text>
+
+  <line x1="473" y1="672" x2="473" y2="639" stroke="#B85328" stroke-width="1.5" marker-end="url(#arr-rust)" />
+
+  <!-- Linear (Zero-init) -->
+  <rect x="370" y="587" width="206" height="48" rx="8" fill="#FEF9D7" stroke="#C29D22" stroke-width="1.5" />
+  <text x="473" y="608" text-anchor="middle" font-size="13" font-weight="700" fill="#7D5A0D">Linear</text>
+  <text x="473" y="625" text-anchor="middle" font-size="10.5" fill="#8C6B14">Zero-initialized (Zero)</text>
+
+  <line x1="473" y1="587" x2="473" y2="554" stroke="#B85328" stroke-width="1.5" marker-end="url(#arr-rust)" />
+
+  <!-- chunk into 6 parts -->
+  <rect x="370" y="512" width="206" height="38" rx="8" fill="#FCE4D4" stroke="#B85328" stroke-width="1.4" />
+  <text x="473" y="536" text-anchor="middle" font-size="13" font-weight="600" fill="#8C3B16">chunk into 6 parts</text>
+
+  <!-- ==================== 6 FAN-OUT ARROWS ==================== -->
+  <!-- alpha_2 -->
+  <line x1="370" y1="523" x2="276" y2="186" stroke="#B85328" stroke-width="1.25" marker-end="url(#arr-rust)" />
+  <text x="292" y="182" font-size="11.5" font-weight="600" fill="#8C3B16">α₂</text>
+
+  <!-- gamma_2 -->
+  <line x1="370" y1="527" x2="276" y2="307" stroke="#B85328" stroke-width="1.25" marker-end="url(#arr-rust)" />
+  <text x="290" y="301" font-size="11.5" font-weight="600" fill="#8C3B16">γ₂</text>
+
+  <!-- beta_2 -->
+  <line x1="370" y1="531" x2="276" y2="321" stroke="#B85328" stroke-width="1.25" marker-end="url(#arr-rust)" />
+  <text x="290" y="331" font-size="11.5" font-weight="600" fill="#8C3B16">β₂</text>
+
+  <!-- alpha_1 -->
+  <line x1="370" y1="534" x2="276" y2="502" stroke="#B85328" stroke-width="1.25" marker-end="url(#arr-rust)" />
+  <text x="292" y="497" font-size="11.5" font-weight="600" fill="#8C3B16">α₁</text>
+
+  <!-- gamma_1 -->
+  <line x1="370" y1="538" x2="276" y2="623" stroke="#B85328" stroke-width="1.25" marker-end="url(#arr-rust)" />
+  <text x="278" y="601" font-size="11.5" font-weight="600" fill="#8C3B16">γ₁</text>
+
+  <!-- beta_1 -->
+  <line x1="370" y1="542" x2="276" y2="637" stroke="#B85328" stroke-width="1.25" marker-end="url(#arr-rust)" />
+  <text x="292" y="650" font-size="11.5" font-weight="600" fill="#8C3B16">β₁</text>
+
+  <!-- Bottom Summary Line -->
+  <text x="300" y="830" text-anchor="middle" font-size="12" font-weight="700" fill="#8C3B16">Initial α = 0  ⇒  both branches gated to 0  ⇒  block starts as identity</text>
+</svg>
+</body>
+</html>

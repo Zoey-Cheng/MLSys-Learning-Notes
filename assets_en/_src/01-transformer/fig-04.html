@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 720px; height: 528px; overflow: hidden;
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #111827;
+  }
+</style>
+</head>
+<body>
+<svg width="720" height="528" viewBox="0 0 720 528" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-blk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111827" />
+    </marker>
+    <marker id="arr-blu" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+  </defs>
+
+  <!-- Title & subtitle -->
+  <text x="20" y="34" font-size="25" font-weight="700" font-style="italic" fill="#111827" text-decoration="underline">Self-attention</text>
+  <text x="20" y="68" font-size="19" font-weight="500" fill="#2563EB">Compute attention between each query q and every key k</text>
+
+  <!-- Formula -->
+  <text x="108" y="114" font-size="19.5" fill="#111827">Scaled Dot-Product Attention:</text>
+  <text x="392" y="115" font-size="22" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#111827">
+    &#945;<tspan dy="5" font-size="14" font-style="normal">1,i</tspan><tspan dy="-5"> = q</tspan><tspan dy="-8" font-size="14" font-style="normal">1</tspan><tspan dy="8"> &#183; k</tspan><tspan dy="-8" font-size="14">i</tspan><tspan dy="8"> / &#8730;d</tspan>
+  </text>
+
+  <!-- Top score nodes alpha_{1,1..4} -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="20" text-anchor="middle" fill="#111827">
+    <text x="72"  y="186">&#945;<tspan dy="5" font-size="13">1,1</tspan></text>
+    <text x="252" y="186">&#945;<tspan dy="5" font-size="13">1,2</tspan></text>
+    <text x="432" y="186">&#945;<tspan dy="5" font-size="13">1,3</tspan></text>
+    <text x="612" y="186">&#945;<tspan dy="5" font-size="13">1,4</tspan></text>
+    <circle cx="72"  cy="202" r="7.5" fill="#111827" />
+    <circle cx="252" cy="202" r="7.5" fill="#111827" />
+    <circle cx="432" cy="202" r="7.5" fill="#111827" />
+    <circle cx="612" cy="202" r="7.5" fill="#111827" />
+  </g>
+
+  <!-- Arrows from q^1 to all 4 alphas -->
+  <g stroke="#111827" stroke-width="1.8" fill="none" marker-end="url(#arr-blk)">
+    <line x1="48" y1="286" x2="69"  y2="211" />
+    <line x1="56" y1="286" x2="244" y2="207" />
+    <line x1="60" y1="286" x2="423" y2="205" />
+    <line x1="63" y1="286" x2="603" y2="204" />
+  </g>
+
+  <!-- Arrows from k^1..k^4 to alpha_{1,1..4} -->
+  <g stroke="#111827" stroke-width="1.8" fill="none" marker-end="url(#arr-blk)">
+    <line x1="94"  y1="286" x2="75"  y2="211" />
+    <line x1="274" y1="286" x2="255" y2="211" />
+    <line x1="454" y1="286" x2="435" y2="211" />
+    <line x1="634" y1="286" x2="615" y2="211" />
+  </g>
+
+  <!-- Red highlight around q^1 -->
+  <rect x="27" y="279" width="44" height="63" rx="3" fill="none" stroke="#DC2626" stroke-width="4.5" />
+
+  <!-- Helper macro expanded for 4 token columns -->
+  <!-- Column 1 (center k = 94) -->
+  <g>
+    <!-- q1, k1, v1 -->
+    <rect x="34"  y="287" width="30" height="47" fill="#FDBA8C" stroke="#C27848" stroke-width="1.2" />
+    <rect x="79"  y="287" width="30" height="47" fill="#FDE68A" stroke="#D4A938" stroke-width="1.2" />
+    <rect x="124" y="287" width="30" height="47" fill="#93C5FD" stroke="#5B8FD6" stroke-width="1.2" />
+    <g font-family="Georgia, serif" font-size="18" font-style="italic" text-anchor="middle" fill="#111827">
+      <text x="49"  y="317">q<tspan dy="-7" font-size="12" font-style="normal">1</tspan></text>
+      <text x="94"  y="317">k<tspan dy="-7" font-size="12" font-style="normal">1</tspan></text>
+      <text x="139" y="317">v<tspan dy="-7" font-size="12" font-style="normal">1</tspan></text>
+    </g>
+    <!-- branch arrows from a1 -->
+    <path d="M 94 374 L 94 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 49 356 L 49 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 139 356 L 139 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <!-- a1 -->
+    <rect x="75" y="375" width="38" height="48" fill="#A7D18C" stroke="#6E9A53" stroke-width="1.2" />
+    <text x="94" y="406" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">a<tspan dy="-7" font-size="13" font-style="normal">1</tspan></text>
+    <!-- x1 -> a1 -->
+    <line x1="94" y1="452" x2="94" y2="426" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-blu)" />
+    <rect x="75" y="454" width="38" height="52" fill="#8EAADB" stroke="#5D7BB3" stroke-width="1.2" />
+    <text x="94" y="487" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">x<tspan dy="-7" font-size="13" font-style="normal">1</tspan></text>
+  </g>
+
+  <!-- Column 2 (offset +180) -->
+  <g transform="translate(180,0)">
+    <rect x="34"  y="287" width="30" height="47" fill="#FDBA8C" stroke="#C27848" stroke-width="1.2" />
+    <rect x="79"  y="287" width="30" height="47" fill="#FDE68A" stroke="#D4A938" stroke-width="1.2" />
+    <rect x="124" y="287" width="30" height="47" fill="#93C5FD" stroke="#5B8FD6" stroke-width="1.2" />
+    <g font-family="Georgia, serif" font-size="18" font-style="italic" text-anchor="middle" fill="#111827">
+      <text x="49"  y="317">q<tspan dy="-7" font-size="12" font-style="normal">2</tspan></text>
+      <text x="94"  y="317">k<tspan dy="-7" font-size="12" font-style="normal">2</tspan></text>
+      <text x="139" y="317">v<tspan dy="-7" font-size="12" font-style="normal">2</tspan></text>
+    </g>
+    <path d="M 94 374 L 94 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 49 356 L 49 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 139 356 L 139 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <rect x="75" y="375" width="38" height="48" fill="#A7D18C" stroke="#6E9A53" stroke-width="1.2" />
+    <text x="94" y="406" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">a<tspan dy="-7" font-size="13" font-style="normal">2</tspan></text>
+    <line x1="94" y1="452" x2="94" y2="426" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-blu)" />
+    <rect x="75" y="454" width="38" height="52" fill="#8EAADB" stroke="#5D7BB3" stroke-width="1.2" />
+    <text x="94" y="487" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">x<tspan dy="-7" font-size="13" font-style="normal">2</tspan></text>
+  </g>
+
+  <!-- Column 3 (offset +360) -->
+  <g transform="translate(360,0)">
+    <rect x="34"  y="287" width="30" height="47" fill="#FDBA8C" stroke="#C27848" stroke-width="1.2" />
+    <rect x="79"  y="287" width="30" height="47" fill="#FDE68A" stroke="#D4A938" stroke-width="1.2" />
+    <rect x="124" y="287" width="30" height="47" fill="#93C5FD" stroke="#5B8FD6" stroke-width="1.2" />
+    <g font-family="Georgia, serif" font-size="18" font-style="italic" text-anchor="middle" fill="#111827">
+      <text x="49"  y="317">q<tspan dy="-7" font-size="12" font-style="normal">3</tspan></text>
+      <text x="94"  y="317">k<tspan dy="-7" font-size="12" font-style="normal">3</tspan></text>
+      <text x="139" y="317">v<tspan dy="-7" font-size="12" font-style="normal">3</tspan></text>
+    </g>
+    <path d="M 94 374 L 94 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 49 356 L 49 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 139 356 L 139 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <rect x="75" y="375" width="38" height="48" fill="#A7D18C" stroke="#6E9A53" stroke-width="1.2" />
+    <text x="94" y="406" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">a<tspan dy="-7" font-size="13" font-style="normal">3</tspan></text>
+    <line x1="94" y1="452" x2="94" y2="426" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-blu)" />
+    <rect x="75" y="454" width="38" height="52" fill="#8EAADB" stroke="#5D7BB3" stroke-width="1.2" />
+    <text x="94" y="487" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">x<tspan dy="-7" font-size="13" font-style="normal">3</tspan></text>
+  </g>
+
+  <!-- Column 4 (offset +540) -->
+  <g transform="translate(540,0)">
+    <rect x="34"  y="287" width="30" height="47" fill="#FDBA8C" stroke="#C27848" stroke-width="1.2" />
+    <rect x="79"  y="287" width="30" height="47" fill="#FDE68A" stroke="#D4A938" stroke-width="1.2" />
+    <rect x="124" y="287" width="30" height="47" fill="#93C5FD" stroke="#5B8FD6" stroke-width="1.2" />
+    <g font-family="Georgia, serif" font-size="18" font-style="italic" text-anchor="middle" fill="#111827">
+      <text x="49"  y="317">q<tspan dy="-7" font-size="12" font-style="normal">4</tspan></text>
+      <text x="94"  y="317">k<tspan dy="-7" font-size="12" font-style="normal">4</tspan></text>
+      <text x="139" y="317">v<tspan dy="-7" font-size="12" font-style="normal">4</tspan></text>
+    </g>
+    <path d="M 94 374 L 94 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 49 356 L 49 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <path d="M 94 356 L 139 356 L 139 337" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blu)" />
+    <rect x="75" y="375" width="38" height="48" fill="#A7D18C" stroke="#6E9A53" stroke-width="1.2" />
+    <text x="94" y="406" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">a<tspan dy="-7" font-size="13" font-style="normal">4</tspan></text>
+    <line x1="94" y1="452" x2="94" y2="426" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-blu)" />
+    <rect x="75" y="454" width="38" height="52" fill="#8EAADB" stroke="#5D7BB3" stroke-width="1.2" />
+    <text x="94" y="487" font-family="Georgia, serif" font-size="20" font-style="italic" text-anchor="middle" fill="#111827">x<tspan dy="-7" font-size="13" font-style="normal">4</tspan></text>
+  </g>
+</svg>
+</body>
+</html>

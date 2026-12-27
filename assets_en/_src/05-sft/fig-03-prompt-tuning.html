@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Prompt Tuning Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 650px;
+    height: 504px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 650px; height: 504px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 504" width="650" height="504">
+  <!-- Pure white canvas -->
+  <rect x="0" y="0" width="650" height="504" fill="#FFFFFF"/>
+
+  <!-- Top Predicted Output box -->
+  <rect x="255" y="18" width="140" height="42" rx="8" fill="#E3F5EE" stroke="#4D9A7E" stroke-width="1.3"/>
+  <text x="325" y="44" text-anchor="middle" font-size="14.5" font-weight="700" fill="#156349">Predicted Output</text>
+
+  <!-- Upward arrow: Frozen LLM -> Predicted Output -->
+  <line x1="325" y1="112" x2="325" y2="66" stroke="#78756C" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M320 72 L325 65 L330 72" fill="none" stroke="#78756C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Frozen Pre-trained LLM dashed container -->
+  <rect x="34" y="112" width="582" height="250" rx="16" fill="#FAF9F5" stroke="#A3A096" stroke-width="1.4" stroke-dasharray="6 5"/>
+
+  <!-- Container Header -->
+  <text x="58" y="144" font-size="15.5" font-weight="700" fill="#1C1B18">Frozen Pre-trained LLM</text>
+  <text x="58" y="166" font-size="13" fill="#5A574F">All parameters fixed &#x2014; no updates during backpropagation</text>
+
+  <!-- 3 Transformer Layers inside dashed box -->
+  <rect x="84" y="191" width="482" height="36" rx="7" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.2"/>
+  <text x="325" y="214" text-anchor="middle" font-size="14" font-weight="500" fill="#4A4842">Transformer Layer N</text>
+
+  <rect x="84" y="239" width="482" height="36" rx="7" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.2"/>
+  <text x="325" y="262" text-anchor="middle" font-size="17" font-weight="600" fill="#4A4842">&#x22EE;</text>
+
+  <rect x="84" y="287" width="482" height="36" rx="7" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.2"/>
+  <text x="325" y="310" text-anchor="middle" font-size="14" font-weight="500" fill="#4A4842">Transformer Layer 1</text>
+
+  <!-- Upward arrow: Input tokens -> Frozen LLM -->
+  <line x1="325" y1="416" x2="325" y2="369" stroke="#78756C" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M320 375 L325 368 L330 375" fill="none" stroke="#78756C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom token row: 3 Soft Prompt tokens + 4 Real Token Embeddings -->
+  <!-- Box width = 64, intra-group gap = 8, inter-group gap = 14 -> total = 7*64 + 5*8 + 14 = 502; start x = 74, end x = 576 (center = 325) -->
+  <g id="soft-prompt-tokens">
+    <rect x="74"  y="416" width="64" height="46" rx="7" fill="#F8ECDA" stroke="#B58445" stroke-width="1.3"/>
+    <text x="106" y="444" text-anchor="middle" font-size="15.5" font-weight="700" fill="#784A12">P<tspan dy="3.5" font-size="10.5">1</tspan></text>
+
+    <rect x="146" y="416" width="64" height="46" rx="7" fill="#F8ECDA" stroke="#B58445" stroke-width="1.3"/>
+    <text x="178" y="444" text-anchor="middle" font-size="15.5" font-weight="700" fill="#784A12">P<tspan dy="3.5" font-size="10.5">2</tspan></text>
+
+    <rect x="218" y="416" width="64" height="46" rx="7" fill="#F8ECDA" stroke="#B58445" stroke-width="1.3"/>
+    <text x="250" y="444" text-anchor="middle" font-size="15.5" font-weight="700" fill="#784A12">P<tspan dy="3.5" font-size="10.5">3</tspan></text>
+  </g>
+
+  <g id="real-tokens">
+    <rect x="296" y="416" width="64" height="46" rx="7" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.2"/>
+    <text x="328" y="444" text-anchor="middle" font-size="13.5" font-weight="500" fill="#4A4842">The</text>
+
+    <rect x="368" y="416" width="64" height="46" rx="7" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.2"/>
+    <text x="400" y="444" text-anchor="middle" font-size="13.5" font-weight="500" fill="#4A4842">cat</text>
+
+    <rect x="440" y="416" width="64" height="46" rx="7" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.2"/>
+    <text x="472" y="444" text-anchor="middle" font-size="13.5" font-weight="500" fill="#4A4842">is</text>
+
+    <rect x="512" y="416" width="64" height="46" rx="7" fill="#EEEDE6" stroke="#8C897F" stroke-width="1.2"/>
+    <text x="544" y="444" text-anchor="middle" font-size="12.5" font-weight="500" fill="#4A4842">sleeping</text>
+  </g>
+
+  <!-- Group Captions -->
+  <!-- Center of P1..P3 = (74 + 282) / 2 = 178 -->
+  <text x="178" y="486" text-anchor="middle" font-size="12.5" fill="#44423C">Soft Prompts (trainable vectors)</text>
+  <!-- Center of The..sleeping = (296 + 576) / 2 = 436 -->
+  <text x="436" y="486" text-anchor="middle" font-size="12.5" fill="#44423C">Real Token Embeddings (frozen)</text>
+</svg>
+</body>
+</html>

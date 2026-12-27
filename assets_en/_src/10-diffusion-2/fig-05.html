@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 560px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 960px;
+    height: 560px;
+  }
+  .banner-title {
+    font-size: 12px;
+    font-weight: 700;
+    fill: #6B21A8;
+    text-anchor: middle;
+  }
+  .banner-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: #334155;
+    text-anchor: middle;
+  }
+  .main-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .ch-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #334155;
+    text-anchor: middle;
+  }
+  .note-label {
+    font-size: 10px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+  .io-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    fill: #1E293B;
+  }
+  .badge-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  .badge-sub {
+    font-size: 9.8px;
+    font-weight: 500;
+    text-anchor: middle;
+  }
+  .legend-text {
+    font-size: 10.8px;
+    font-weight: 600;
+  }
+  .bar-blue {
+    fill: #B3D4EE;
+    stroke: #5B9BD5;
+    stroke-width: 1.1;
+  }
+  .bar-purple {
+    fill: #D8C4EB;
+    stroke: #8B5CF6;
+    stroke-width: 1.1;
+  }
+  .bar-white {
+    fill: #FFFFFF;
+    stroke: #5B9BD5;
+    stroke-width: 1.1;
+  }
+  .bar-dashed {
+    fill: #FFFFFF;
+    stroke: #5B9BD5;
+    stroke-width: 1.0;
+    stroke-dasharray: 4 3;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#1E3A5F" />
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#7E22CE" />
+    </marker>
+    <marker id="arr-copy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="#94A3B8" />
+    </marker>
+    <marker id="arr-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#991B1B" />
+    </marker>
+    <marker id="arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#166534" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="560" fill="#FFFFFF" />
+
+  <!-- Top Summary Banner -->
+  <rect x="44" y="12" width="872" height="56" rx="8" fill="#FAF5FF" stroke="#9333EA" stroke-width="1.1" />
+  <text x="480" y="33" class="banner-title">↓ SD Modifications (same skeleton, updated per-level internals; purple = newly added)</text>
+  <text x="480" y="54" class="banner-sub">① Conv×2 → ResNet Block (blue)   ② Add Transformer Block after each R (purple)   ③ Max Pool → Conv s=2   ④ Dual time / text cond   ⑤ valid → same pad</text>
+
+  <!-- Main Title -->
+  <text x="480" y="96" class="main-title">SD 1.5 U-Net: Each Level Alternates (ResNet + Transformer), Taking z_t + t + c</text>
+
+  <!-- Input / Output labels -->
+  <text x="58" y="176" class="io-label" text-anchor="end">noisy</text>
+  <text x="58" y="192" class="io-label" text-anchor="end">latent z_t</text>
+
+  <text x="880" y="176" class="io-label" text-anchor="start">predicted</text>
+  <text x="880" y="192" class="io-label" text-anchor="start">noise ε</text>
+
+  <!-- Center Conditioning Badges -->
+  <rect x="348" y="224" width="132" height="42" rx="6" fill="#FEF3E2" stroke="#C2410C" stroke-width="1.2" />
+  <text x="414" y="241" class="badge-title" fill="#9A3412">time_emb t [NEW]</text>
+  <text x="414" y="257" class="badge-sub" fill="#9A3412">→ injected into every R</text>
+
+  <rect x="494" y="224" width="132" height="42" rx="6" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.2" />
+  <text x="560" y="241" class="badge-title" fill="#6B21A8">text_emb c [NEW]</text>
+  <text x="560" y="257" class="badge-sub" fill="#6B21A8">→ injected into every T</text>
+
+  <!-- ==================== LEVEL 1 (y: 120..236, h=116) ==================== -->
+  <!-- Left: thin(4) -> R -> T -> R -> T + dashed -->
+  <rect x="68" y="120" width="5" height="116" class="bar-blue" />
+  <text x="70.5" y="113" class="ch-label">4</text>
+  <line x1="76" y1="178" x2="90" y2="178" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+
+  <rect x="93" y="120" width="9" height="116" class="bar-blue" />
+  <line x1="105" y1="178" x2="119" y2="178" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+
+  <rect x="122" y="120" width="9" height="116" class="bar-purple" />
+  <text x="128" y="113" class="ch-label">320</text>
+  <line x1="134" y1="178" x2="148" y2="178" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+
+  <rect x="151" y="120" width="9" height="116" class="bar-blue" />
+  <line x1="163" y1="178" x2="177" y2="178" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+
+  <rect x="180" y="120" width="9" height="116" class="bar-purple" />
+  <rect x="192" y="120" width="9" height="116" class="bar-dashed" />
+
+  <!-- Skip L1 -->
+  <line x1="205" y1="154" x2="718" y2="154" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr-copy)" />
+
+  <!-- Downsample L1 -> L2 -->
+  <line x1="133" y1="241" x2="133" y2="258" stroke="#991B1B" stroke-width="2.2" marker-end="url(#arr-down)" />
+
+  <!-- Right Level 1: [white][blue] -> [R][T] [purple] -> [R][T] [purple] -> [R][T] [purple] -> [thin 4] -->
+  <text x="786" y="113" class="ch-label">320 · (R+T)×3</text>
+  <rect x="723" y="120" width="9" height="116" class="bar-white" />
+  <rect x="735" y="120" width="9" height="116" class="bar-blue" />
+
+  <line x1="746" y1="178" x2="754" y2="178" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="757" y1="178" x2="765" y2="178" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="768" y="120" width="9" height="116" class="bar-purple" />
+
+  <line x1="779" y1="178" x2="787" y2="178" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="790" y1="178" x2="798" y2="178" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="801" y="120" width="9" height="116" class="bar-purple" />
+
+  <line x1="812" y1="178" x2="820" y2="178" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="823" y1="178" x2="831" y2="178" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="834" y="120" width="9" height="116" class="bar-purple" />
+
+  <line x1="846" y1="178" x2="859" y2="178" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="863" y="120" width="5" height="116" class="bar-blue" />
+  <text x="875" y="113" class="ch-label">4</text>
+
+  <!-- ==================== LEVEL 2 (y: 264..346, h=82) ==================== -->
+  <!-- Left -->
+  <rect x="104" y="264" width="10" height="82" class="bar-blue" />
+  <line x1="116" y1="305" x2="130" y2="305" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="133" y="264" width="10" height="82" class="bar-blue" />
+  <line x1="145" y1="305" x2="159" y2="305" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+  <rect x="162" y="264" width="10" height="82" class="bar-purple" />
+  <text x="168" y="257" class="ch-label">640</text>
+  <line x1="174" y1="305" x2="188" y2="305" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="191" y="264" width="10" height="82" class="bar-blue" />
+  <line x1="203" y1="305" x2="217" y2="305" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+  <rect x="220" y="264" width="10" height="82" class="bar-purple" />
+  <rect x="233" y="264" width="10" height="82" class="bar-dashed" />
+
+  <!-- Skip L2 -->
+  <line x1="247" y1="292" x2="634" y2="292" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr-copy)" />
+
+  <!-- Downsample L2 -> L3 -->
+  <line x1="171" y1="350" x2="171" y2="366" stroke="#991B1B" stroke-width="2.2" marker-end="url(#arr-down)" />
+
+  <!-- Right Level 2 -->
+  <text x="703" y="257" class="ch-label">640 · (R+T)×3</text>
+  <rect x="639" y="264" width="10" height="82" class="bar-white" />
+  <rect x="652" y="264" width="10" height="82" class="bar-blue" />
+
+  <line x1="664" y1="305" x2="672" y2="305" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="675" y1="305" x2="683" y2="305" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="686" y="264" width="10" height="82" class="bar-purple" />
+
+  <line x1="698" y1="305" x2="706" y2="305" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="709" y1="305" x2="717" y2="305" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="720" y="264" width="10" height="82" class="bar-purple" />
+
+  <line x1="732" y1="305" x2="740" y2="305" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="743" y1="305" x2="751" y2="305" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="754" y="264" width="10" height="82" class="bar-purple" />
+
+  <!-- Upsample L2 -> L1 -->
+  <line x1="764" y1="260" x2="764" y2="243" stroke="#166534" stroke-width="2.2" marker-end="url(#arr-up)" />
+
+  <!-- ==================== LEVEL 3 (y: 372..428, h=56) ==================== -->
+  <!-- Left -->
+  <rect x="158" y="372" width="11" height="56" class="bar-blue" />
+  <line x1="171" y1="400" x2="185" y2="400" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="188" y="372" width="11" height="56" class="bar-blue" />
+  <line x1="201" y1="400" x2="215" y2="400" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+  <rect x="218" y="372" width="11" height="56" class="bar-purple" />
+  <text x="224" y="366" class="ch-label">1280</text>
+  <line x1="231" y1="400" x2="245" y2="400" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="248" y="372" width="11" height="56" class="bar-blue" />
+  <line x1="261" y1="400" x2="275" y2="400" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+  <rect x="278" y="372" width="11" height="56" class="bar-purple" />
+  <rect x="292" y="372" width="11" height="56" class="bar-dashed" />
+
+  <!-- Skip L3 -->
+  <line x1="307" y1="392" x2="584" y2="392" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr-copy)" />
+
+  <!-- Downsample L3 -> L4 -->
+  <line x1="230" y1="432" x2="230" y2="447" stroke="#991B1B" stroke-width="2.2" marker-end="url(#arr-down)" />
+
+  <!-- Right Level 3 -->
+  <text x="654" y="366" class="ch-label">1280 · (R+T)×3</text>
+  <rect x="589" y="372" width="11" height="56" class="bar-white" />
+  <rect x="603" y="372" width="11" height="56" class="bar-blue" />
+
+  <line x1="616" y1="400" x2="624" y2="400" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="627" y1="400" x2="635" y2="400" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="638" y="372" width="11" height="56" class="bar-purple" />
+
+  <line x1="651" y1="400" x2="659" y2="400" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="662" y1="400" x2="670" y2="400" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="673" y="372" width="11" height="56" class="bar-purple" />
+
+  <line x1="686" y1="400" x2="694" y2="400" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-r)" />
+  <line x1="697" y1="400" x2="705" y2="400" stroke="#7E22CE" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="708" y="372" width="11" height="56" class="bar-purple" />
+
+  <!-- Upsample L3 -> L2 -->
+  <line x1="718" y1="368" x2="718" y2="352" stroke="#166534" stroke-width="2.2" marker-end="url(#arr-up)" />
+
+  <!-- ==================== LEVEL 4 (y: 452..486, h=34) ==================== -->
+  <!-- Left (R only, no T) -->
+  <rect x="230" y="452" width="12" height="34" class="bar-blue" />
+  <line x1="244" y1="469" x2="258" y2="469" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="261" y="452" width="12" height="34" class="bar-blue" />
+  <text x="267" y="446" class="ch-label">1280</text>
+  <line x1="275" y1="469" x2="289" y2="469" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="292" y="452" width="12" height="34" class="bar-blue" />
+  <rect x="307" y="452" width="12" height="34" class="bar-dashed" />
+  <text x="272" y="499" class="note-label">R only, no T</text>
+
+  <!-- Skip L4 -->
+  <line x1="323" y1="466" x2="522" y2="466" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr-copy)" />
+
+  <!-- Downsample L4 -> Mid -->
+  <line x1="278" y1="504" x2="278" y2="520" stroke="#991B1B" stroke-width="2.2" marker-end="url(#arr-down)" />
+
+  <!-- Right Level 4 (R×3, no T) -->
+  <text x="577" y="446" class="ch-label">1280</text>
+  <rect x="527" y="452" width="12" height="34" class="bar-white" />
+  <rect x="542" y="452" width="12" height="34" class="bar-blue" />
+  <line x1="556" y1="469" x2="570" y2="469" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="573" y="452" width="12" height="34" class="bar-blue" />
+  <line x1="587" y1="469" x2="601" y2="469" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="604" y="452" width="12" height="34" class="bar-blue" />
+  <text x="574" y="499" class="note-label">R×3, no T</text>
+
+  <!-- Upsample L4 -> L3 -->
+  <line x1="613" y1="448" x2="613" y2="432" stroke="#166534" stroke-width="2.2" marker-end="url(#arr-up)" />
+
+  <!-- ==================== MID BOTTLENECK (y: 522..536, h=14) ==================== -->
+  <text x="442" y="515" class="ch-label">Mid: R+T+R</text>
+  <rect x="383" y="522" width="15" height="14" class="bar-blue" />
+  <line x1="400" y1="529" x2="414" y2="529" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="417" y="522" width="15" height="14" class="bar-blue" />
+  <line x1="434" y1="529" x2="448" y2="529" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+  <rect x="451" y="522" width="15" height="14" class="bar-purple" />
+  <line x1="468" y1="529" x2="482" y2="529" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+  <rect x="485" y="522" width="15" height="14" class="bar-blue" />
+
+  <!-- Upsample Mid -> L4 -->
+  <line x1="520" y1="524" x2="520" y2="496" stroke="#166534" stroke-width="2.2" marker-end="url(#arr-up)" />
+
+  <!-- ==================== LEGEND (bottom right) ==================== -->
+  <g transform="translate(762, 456)">
+    <!-- R: ResNet Block -->
+    <line x1="0" y1="10" x2="18" y2="10" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arr-r)" />
+    <rect x="24" y="4" width="12" height="12" class="bar-blue" />
+    <text x="43" y="14" class="legend-text" fill="#1E3A5F">R: ResNet Block</text>
+
+    <!-- T: Transformer [NEW] -->
+    <line x1="0" y1="34" x2="18" y2="34" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr-t)" />
+    <rect x="24" y="28" width="12" height="12" class="bar-purple" />
+    <text x="43" y="38" class="legend-text" fill="#6B21A8">T: Transformer [NEW]</text>
+
+    <!-- Conv s=2 & interp+Conv -->
+    <line x1="12" y1="52" x2="12" y2="69" stroke="#991B1B" stroke-width="2.2" marker-end="url(#arr-down)" />
+    <text x="24" y="64" class="legend-text" fill="#991B1B">Conv s=2</text>
+
+    <line x1="100" y1="71" x2="100" y2="54" stroke="#166534" stroke-width="2.2" marker-end="url(#arr-up)" />
+    <text x="112" y="64" class="legend-text" fill="#166534">interp+Conv</text>
+  </g>
+</svg>
+</body>
+</html>

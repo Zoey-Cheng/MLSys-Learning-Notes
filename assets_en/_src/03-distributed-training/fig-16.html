@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Transformer Parameter Count Formula</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 780px;
+    height: 176px;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  .card {
+    width: 780px;
+    height: 176px;
+    padding: 18px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+    background: #FFFFFF;
+  }
+  .lead {
+    font-size: 16px;
+    line-height: 1.45;
+    color: #1E293B;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .lead .underline {
+    text-decoration: underline;
+    text-decoration-color: #64748B;
+    text-underline-offset: 3px;
+  }
+  .formula-box {
+    position: relative;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 12px 24px 12px 26px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .formula-box::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #2563EB;
+  }
+  .math-display {
+    font-family: "Times New Roman", Georgia, serif;
+    font-variant-numeric: lining-nums;
+    font-size: 24px;
+    line-height: 1.25;
+    color: #0F172A;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .math-inline {
+    font-family: "Times New Roman", Georgia, serif;
+    font-variant-numeric: lining-nums;
+    font-size: 18px;
+    color: #0F172A;
+  }
+  .var {
+    font-style: italic;
+  }
+  .op {
+    padding: 0 6px;
+    color: #334155;
+  }
+  .mul {
+    padding: 0 4.5px;
+    color: #334155;
+  }
+  .paren {
+    color: #334155;
+  }
+  sup {
+    font-size: 0.68em;
+    vertical-align: super;
+    line-height: 0;
+    margin-left: 1px;
+  }
+  .note {
+    font-size: 15.5px;
+    line-height: 1.5;
+    color: #334155;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p class="lead">
+      For a simplified Transformer LLM, its parameter count can be computed by the following formula:
+    </p>
+
+    <div class="formula-box">
+      <div class="math-display">
+        <span class="var">N</span><span class="op">=</span><span class="var">h</span><span class="mul">&middot;</span><span class="var">v</span><span class="op">+</span><span class="var">L</span><span class="mul">&middot;</span><span class="paren">(</span>12<span class="mul">&middot;</span><span class="var">h</span><sup>2</sup><span class="op">+</span>13<span class="mul">&middot;</span><span class="var">h</span><span class="paren">)</span><span class="op">+</span>2<span class="mul">&middot;</span><span class="var">h</span>
+      </div>
+    </div>
+
+    <p class="note">
+      where <span class="math-inline var">h</span> is the hidden dimension, <span class="math-inline var">v</span> is the vocabulary size, and <span class="math-inline var">L</span> is the number of layers. Clearly, as <span class="math-inline var">h</span> grows, the <span class="math-inline"><span class="var">h</span><sup>2</sup></span> term dominates the parameter count.
+    </p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 640px;
+    height: 320px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1A1D21;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+</head>
+<body>
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
+  <rect width="640" height="320" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="58" y="34" font-size="14.5" font-weight="700" fill="#1A1D21">logprob = log(density): higher when closer to target mean</text>
+
+  <!-- Formula row in Georgia / serif math -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#1A1D21">
+    <text x="58" y="72" font-size="16">density(<tspan font-style="italic">x</tspan>) =</text>
+
+    <!-- Fraction: 1 / (σ√2π) -->
+    <text x="176" y="61" font-size="14.5" text-anchor="middle">1</text>
+    <line x1="152" y1="67" x2="201" y2="67" stroke="#1A1D21" stroke-width="1.2"/>
+    <text x="176" y="85" font-size="14.5" text-anchor="middle"><tspan font-style="italic">&#963;</tspan>&#8730;2&#960;</text>
+    <line x1="178.5" y1="72.5" x2="196.5" y2="72.5" stroke="#1A1D21" stroke-width="1"/>
+
+    <!-- e^(-(x-μ)^2 / 2σ^2) -->
+    <text x="208" y="72" font-size="16.5" font-style="italic">e</text>
+    <text x="217" y="62" font-size="12">&#8722;</text>
+    <text x="244" y="54" font-size="10.5" text-anchor="middle">(<tspan font-style="italic">x</tspan> &#8722; <tspan font-style="italic">&#956;</tspan>)<tspan baseline-shift="super" font-size="8">2</tspan></text>
+    <line x1="227" y1="58" x2="262" y2="58" stroke="#1A1D21" stroke-width="1"/>
+    <text x="244" y="69" font-size="10.5" text-anchor="middle">2<tspan font-style="italic">&#963;</tspan><tspan baseline-shift="super" font-size="8">2</tspan></text>
+
+    <!-- , (σ = 0.10) -->
+    <text x="267" y="72" font-size="16">,</text>
+    <text x="292" y="72" font-size="16">(<tspan font-style="italic">&#963;</tspan> = 0.10)</text>
+  </g>
+
+  <!-- Plot container -->
+  <g id="plot"></g>
+</svg>
+
+<script>
+(function() {
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  const g = document.getElementById("plot");
+
+  // Map x in [0.10, 0.90] -> px [60, 580], so mu=0.50 -> 320, sigma=0.10 -> 65px
+  const xMin = 0.10, xMax = 0.90;
+  const pxLeft = 60, pxRight = 580;
+  const baseY = 274;
+  const peakH = 144; // height for density = 3.9894
+  const mu = 0.50, sigma = 0.10;
+  const peakDensity = 1 / (sigma * Math.sqrt(2 * Math.PI));
+
+  function xToPx(x) { return pxLeft + ((x - xMin) / (xMax - xMin)) * (pxRight - pxLeft); }
+  function pdf(x) {
+    const z = (x - mu) / sigma;
+    return peakDensity * Math.exp(-0.5 * z * z);
+  }
+  function yToPx(d) { return baseY - (d / peakDensity) * peakH; }
+
+  // Baseline
+  g.appendChild(el("line", { x1: pxLeft, y1: baseY, x2: pxRight, y2: baseY, stroke: "#DCDAD2", "stroke-width": "1.6" }));
+
+  // Curve
+  let dPath = "";
+  for (let i = 0; i <= 200; i++) {
+    const x = xMin + (xMax - xMin) * (i / 200);
+    const px = xToPx(x), py = yToPx(pdf(x));
+    dPath += (i === 0 ? "M" : "L") + px.toFixed(1) + "," + py.toFixed(2);
+  }
+  g.appendChild(el("path", { d: dPath, fill: "none", stroke: "#1D5A96", "stroke-width": "2.4" }));
+
+  // Vertical dashed lines for 0.50 and 0.60
+  [0.50, 0.60].forEach(val => {
+    const px = xToPx(val), py = yToPx(pdf(val));
+    g.appendChild(el("line", { x1: px, y1: py, x2: px, y2: baseY, stroke: "#8C8A83", "stroke-width": "1.5", "stroke-dasharray": "5,4" }));
+  });
+
+  // Three amber dots & annotations
+  const pts = [
+    { x: 0.50, label: "Sample 0.50: density 3.99", lx: xToPx(0.50), ly: yToPx(pdf(0.50)) - 15, anchor: "middle" },
+    { x: 0.60, label: "Sample 0.60: density 2.42", lx: xToPx(0.60) + 12, ly: yToPx(pdf(0.60)) - 12, anchor: "start" },
+    { x: 0.80, label: "Sample 0.80: density 0.04", lx: xToPx(0.80) - 5, ly: yToPx(pdf(0.80)) - 42, anchor: "middle" }
+  ];
+
+  pts.forEach(p => {
+    const px = xToPx(p.x), py = yToPx(pdf(p.x));
+    g.appendChild(el("circle", { cx: px, cy: py, r: "5.2", fill: "#C57C18" }));
+    g.appendChild(el("text", { x: p.lx, y: p.ly, "font-size": "13", "font-weight": "600", fill: "#8E580E", "text-anchor": p.anchor }, p.label));
+  });
+
+  // Axis captions
+  g.appendChild(el("text", { x: xToPx(0.50), y: baseY + 23, "font-size": "13", fill: "#6E6D68", "text-anchor": "middle" }, "Target mean μ = 0.50"));
+  g.appendChild(el("text", { x: pxRight, y: baseY + 23, "font-size": "13", fill: "#6E6D68", "text-anchor": "end" }, "Sample x"));
+})();
+</script>
+</body>
+</html>

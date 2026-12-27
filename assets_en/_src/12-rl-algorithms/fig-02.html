@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>fig-02: What DPO, GRPO, and OPD change relative to PPO</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 945px;
+    height: 550px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 945px; height: 550px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 945 550" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t-title { font-size: 16px; font-weight: 700; fill: #1E293B; }
+      .t-branch { font-size: 15.5px; font-weight: 700; fill: #1E293B; }
+      .t-box-w { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .t-sub-w { font-size: 12.5px; font-weight: 400; fill: #E2EEF9; }
+      .t-box-d { font-size: 14px; font-weight: 700; fill: #1E293B; }
+      .t-sub-d { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .t-box-g { font-size: 14px; font-weight: 700; fill: #2B5322; }
+      .t-sub-g { font-size: 12.5px; font-weight: 400; fill: #3E6B33; }
+      .t-note { font-size: 13px; font-weight: 400; fill: #475569; }
+      .t-pill-b { font-size: 13.5px; font-weight: 700; fill: #1E293B; }
+      .t-pill-t { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .t-legend { font-size: 13px; font-weight: 400; fill: #475569; }
+      .t-label { font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .box-train { fill: #1759A0; stroke: #12467E; stroke-width: 1.4; }
+      .box-frozen { fill: #E8EDF5; stroke: #8C9BB0; stroke-width: 1.4; }
+      .box-data { fill: #EFECE6; stroke: #A39F97; stroke-width: 1.4; }
+      .box-teacher { fill: #E7F3E2; stroke: #6D9F5A; stroke-width: 1.4; }
+      .box-white { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1.4; }
+      .line-conn { fill: none; stroke: #64748B; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <!-- Pure white canvas -->
+  <rect width="945" height="550" fill="#FFFFFF" />
+
+  <!-- ==================== LEFT: PPO BASELINE ==================== -->
+  <rect x="28" y="138" width="168" height="174" rx="11" class="box-white" />
+  <text x="112" y="164" text-anchor="middle" class="t-title">PPO</text>
+  <text x="112" y="185" text-anchor="middle" class="t-sub-d">baseline · with rollout</text>
+
+  <!-- 2x2 grid inside PPO -->
+  <rect x="40" y="200" width="68" height="44" rx="8" class="box-train" />
+  <text x="74" y="218" text-anchor="middle" class="t-box-w" style="font-size:13px;">actor</text>
+  <text x="74" y="235" text-anchor="middle" class="t-sub-w" style="font-size:11.5px;">trainable</text>
+
+  <rect x="116" y="200" width="68" height="44" rx="8" class="box-train" />
+  <text x="150" y="218" text-anchor="middle" class="t-box-w" style="font-size:13px;">critic</text>
+  <text x="150" y="235" text-anchor="middle" class="t-sub-w" style="font-size:11.5px;">trainable</text>
+
+  <rect x="40" y="254" width="68" height="44" rx="8" class="box-frozen" />
+  <text x="74" y="272" text-anchor="middle" class="t-box-d" style="font-size:13px;">RM</text>
+  <text x="74" y="289" text-anchor="middle" class="t-sub-d" style="font-size:11.5px;">frozen</text>
+
+  <rect x="116" y="254" width="68" height="44" rx="8" class="box-frozen" />
+  <text x="150" y="272" text-anchor="middle" class="t-box-d" style="font-size:13px;">ref</text>
+  <text x="150" y="289" text-anchor="middle" class="t-sub-d" style="font-size:11.5px;">frozen</text>
+
+  <!-- ==================== LEGEND (BOTTOM-LEFT) ==================== -->
+  <g transform="translate(34, 348)">
+    <rect x="0" y="0" width="16" height="16" rx="4" class="box-train" />
+    <text x="26" y="13" class="t-legend">Trainable</text>
+
+    <rect x="0" y="27" width="16" height="16" rx="4" class="box-frozen" />
+    <text x="26" y="40" class="t-legend">Frozen</text>
+
+    <rect x="0" y="54" width="16" height="16" rx="4" class="box-teacher" />
+    <text x="26" y="67" class="t-legend">teacher (frozen)</text>
+
+    <rect x="0" y="81" width="16" height="16" rx="4" class="box-data" />
+    <text x="26" y="94" class="t-legend">Preference data</text>
+  </g>
+
+  <!-- ==================== MAIN TREE TRUNK ==================== -->
+  <path d="M 196 225 L 226 225" class="line-conn" />
+  <path d="M 226 57 L 226 429" class="line-conn" />
+  <path d="M 226 57 L 244 57" class="line-conn" />
+  <path d="M 226 225 L 244 225" class="line-conn" />
+  <path d="M 226 429 L 244 429" class="line-conn" />
+
+  <!-- ==================== BRANCH 1: DPO ==================== -->
+  <text x="250" y="63" class="t-branch">DPO</text>
+
+  <!-- Box 1: Fixed preference pairs -->
+  <rect x="326" y="30" width="154" height="54" rx="10" class="box-data" />
+  <text x="403" y="52" text-anchor="middle" class="t-box-d" style="font-size:12.5px;">Fixed preference pairs</text>
+  <text x="403" y="71" text-anchor="middle" class="t-sub-d" style="font-size:12px;">prepared offline</text>
+
+  <line x1="480" y1="57" x2="498" y2="57" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box 2: actor trainable -->
+  <rect x="501" y="30" width="96" height="54" rx="10" class="box-train" />
+  <text x="549" y="52" text-anchor="middle" class="t-box-w">actor</text>
+  <text x="549" y="71" text-anchor="middle" class="t-sub-w">trainable</text>
+
+  <text x="608" y="62" text-anchor="middle" class="t-box-d" style="font-size:16px;">+</text>
+
+  <!-- Box 3: ref frozen -->
+  <rect x="619" y="30" width="96" height="54" rx="10" class="box-frozen" />
+  <text x="667" y="52" text-anchor="middle" class="t-box-d">ref</text>
+  <text x="667" y="71" text-anchor="middle" class="t-sub-d">frozen</text>
+
+  <line x1="715" y1="57" x2="739" y2="57" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box 4: Preference loss -->
+  <rect x="742" y="30" width="176" height="54" rx="10" class="box-white" />
+  <text x="830" y="52" text-anchor="middle" class="t-box-d">Preference loss</text>
+  <text x="830" y="71" text-anchor="middle" class="t-sub-d">−log σ(d)</text>
+
+  <text x="330" y="106" class="t-note">No online rollout; no RM or critic</text>
+
+  <!-- ==================== BRANCH 2: GRPO ==================== -->
+  <text x="250" y="231" class="t-branch">GRPO</text>
+
+  <!-- Box 1: actor rollout -->
+  <rect x="330" y="198" width="108" height="54" rx="10" class="box-train" />
+  <text x="384" y="220" text-anchor="middle" class="t-box-w">actor</text>
+  <text x="384" y="239" text-anchor="middle" class="t-sub-w">rollout</text>
+
+  <!-- Split to RM / RLVR -->
+  <path d="M 438 225 L 456 225" class="line-conn" />
+  <path d="M 456 193 L 456 257" class="line-conn" />
+  <line x1="456" y1="193" x2="473" y2="193" class="line-conn" marker-end="url(#arrow)" />
+  <line x1="456" y1="257" x2="473" y2="257" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Label above reward choices -->
+  <text x="539" y="159" text-anchor="middle" class="t-label">Reward source · pick one</text>
+
+  <!-- Choice 1: RM frozen -->
+  <rect x="476" y="168" width="126" height="48" rx="9" class="box-frozen" />
+  <text x="539" y="188" text-anchor="middle" class="t-box-d">RM</text>
+  <text x="539" y="206" text-anchor="middle" class="t-sub-d">frozen</text>
+
+  <!-- Choice 2: Rule-based RLVR optional -->
+  <rect x="476" y="233" width="126" height="48" rx="9" class="box-white" />
+  <text x="539" y="253" text-anchor="middle" class="t-box-d" style="font-size:12.3px;">Rule-based RLVR</text>
+  <text x="539" y="271" text-anchor="middle" class="t-sub-d">optional</text>
+
+  <!-- Merge from RM / RLVR -->
+  <path d="M 602 193 L 617 193 L 617 257 L 602 257" class="line-conn" />
+  <line x1="617" y1="225" x2="637" y2="225" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box: Group statistics -->
+  <rect x="640" y="198" width="126" height="54" rx="10" class="box-white" />
+  <text x="703" y="220" text-anchor="middle" class="t-box-d" style="font-size:13.5px;">Group statistics</text>
+  <text x="703" y="239" text-anchor="middle" class="t-sub-d">replaces critic</text>
+
+  <line x1="766" y1="225" x2="790" y2="225" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box: actor update -->
+  <rect x="793" y="198" width="108" height="54" rx="10" class="box-train" />
+  <text x="847" y="220" text-anchor="middle" class="t-box-w">actor</text>
+  <text x="847" y="239" text-anchor="middle" class="t-sub-w">update</text>
+
+  <!-- Box above: ref frozen -> KL -->
+  <rect x="793" y="128" width="108" height="44" rx="9" class="box-frozen" />
+  <text x="847" y="146" text-anchor="middle" class="t-box-d" style="font-size:13.5px;">ref</text>
+  <text x="847" y="164" text-anchor="middle" class="t-sub-d" style="font-size:12px;">frozen</text>
+
+  <line x1="847" y1="172" x2="847" y2="195" class="line-conn" marker-end="url(#arrow)" />
+  <text x="857" y="189" class="t-box-d" style="font-size:12.5px;">KL</text>
+
+  <!-- GRPO note -->
+  <text x="330" y="304" class="t-note">Keeps rollout; critic → group statistics</text>
+
+  <!-- DAPO sub-branch -->
+  <path d="M 274 242 L 274 353 L 328 353" class="line-conn" />
+  <rect x="330" y="334" width="320" height="38" rx="9" class="box-white" />
+  <text x="348" y="358" class="t-pill-b">DAPO</text>
+  <text x="400" y="358" class="t-pill-t">Builds on GRPO; further drops ref KL</text>
+
+  <!-- ==================== BRANCH 3: OPD ==================== -->
+  <text x="250" y="435" class="t-branch">OPD</text>
+
+  <!-- Box 1: student rollout -->
+  <rect x="330" y="402" width="118" height="54" rx="10" class="box-train" />
+  <text x="389" y="424" text-anchor="middle" class="t-box-w">student</text>
+  <text x="389" y="443" text-anchor="middle" class="t-sub-w">rollout</text>
+
+  <line x1="448" y1="429" x2="476" y2="429" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box 2: teacher frozen feedback -->
+  <rect x="479" y="402" width="142" height="54" rx="10" class="box-teacher" />
+  <text x="550" y="424" text-anchor="middle" class="t-box-g">teacher</text>
+  <text x="550" y="443" text-anchor="middle" class="t-sub-g">frozen · feedback</text>
+
+  <line x1="621" y1="429" x2="649" y2="429" class="line-conn" marker-end="url(#arrow)" />
+
+  <!-- Box 3: student update -->
+  <rect x="652" y="402" width="118" height="54" rx="10" class="box-train" />
+  <text x="711" y="424" text-anchor="middle" class="t-box-w">student</text>
+  <text x="711" y="443" text-anchor="middle" class="t-sub-w">update</text>
+
+  <!-- OPD note -->
+  <text x="330" y="478" class="t-note">No separate RM / critic / ref</text>
+
+  <!-- MOPD sub-branch -->
+  <path d="M 269 446 L 269 512 L 328 512" class="line-conn" />
+  <rect x="330" y="493" width="268" height="38" rx="9" class="box-white" />
+  <text x="348" y="517" class="t-pill-b">MOPD</text>
+  <text x="403" y="517" class="t-pill-t">Routes teacher by domain</text>
+</svg>
+</body>
+</html>

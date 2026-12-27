@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 960px;
+    height: 608px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 960px;
+    height: 608px;
+  }
+  .main-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .col-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  .box-main {
+    font-size: 12.5px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .box-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .tag-amber {
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #B45309;
+  }
+  .tag-sub {
+    font-size: 10px;
+    font-weight: 500;
+    fill: #B45309;
+  }
+  .group-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #9A3412;
+  }
+  .dim-text {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: #9A3412;
+  }
+  .caption-gray {
+    font-size: 10.8px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+  .takeaway-text {
+    font-size: 11.5px;
+    fill: #334155;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 960 608" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5" fill="none" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5" fill="none" stroke="#CA8A04" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="608" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="480" y="30" class="main-title">Conv Unit Upgrade: Conv×2 (2015) → SD ResNet Block</text>
+
+  <!-- ==================== LEFT COLUMN: Original U-Net Conv Unit ==================== -->
+  <text x="122" y="66" class="col-title" fill="#475569">Original U-Net Conv Unit</text>
+
+  <!-- x -->
+  <rect x="38" y="86" width="168" height="35" rx="6" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="122" y="103.5" class="box-main" fill="#1E3A8A">x</text>
+  <line x1="122" y1="121" x2="122" y2="140" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- Conv 3x3 -->
+  <rect x="38" y="144" width="168" height="35" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3" />
+  <text x="122" y="161.5" class="box-main" fill="#1D4ED8">Conv 3×3</text>
+  <line x1="122" y1="179" x2="122" y2="198" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- ReLU -->
+  <rect x="38" y="202" width="168" height="35" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="122" y="219.5" class="box-main" fill="#475569">ReLU</text>
+  <line x1="122" y1="237" x2="122" y2="256" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- Conv 3x3 -->
+  <rect x="38" y="260" width="168" height="35" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3" />
+  <text x="122" y="277.5" class="box-main" fill="#1D4ED8">Conv 3×3</text>
+  <line x1="122" y1="295" x2="122" y2="314" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- ReLU -->
+  <rect x="38" y="318" width="168" height="35" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="122" y="335.5" class="box-main" fill="#475569">ReLU</text>
+  <line x1="122" y1="353" x2="122" y2="372" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- out -->
+  <rect x="38" y="376" width="168" height="35" rx="6" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="122" y="393.5" class="box-main" fill="#1E3A8A">out</text>
+
+  <!-- Left note -->
+  <text x="122" y="442" class="caption-gray">No normalization, no residual,</text>
+  <text x="122" y="460" class="caption-gray">no conditioning input</text>
+
+  <!-- Transition Arrow Left -> Center -->
+  <text x="242" y="264" font-size="25" font-weight="600" fill="#C2410C" text-anchor="middle">→</text>
+
+  <!-- ==================== CENTER COLUMN: time_emb Side Branch ==================== -->
+  <text x="380" y="56" class="col-title" fill="#9A3412">time_emb Branch [NEW]</text>
+
+  <!-- Top dashed group: Shared across network -->
+  <rect x="278" y="68" width="204" height="146" rx="8" fill="#FFFDF9" stroke="#EA580C" stroke-width="1.1" stroke-dasharray="4 3" />
+  <text x="288" y="83" class="group-label">Shared across network (1 copy)</text>
+
+  <rect x="290" y="92" width="180" height="43" rx="6" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.2" />
+  <text x="380" y="106.5" class="box-main" fill="#7C2D12">Scalar t → sin PE</text>
+  <text x="380" y="122.5" class="box-sub" fill="#9A3412">t = current noise level</text>
+
+  <line x1="380" y1="135" x2="380" y2="157" stroke="#C2410C" stroke-width="1.3" marker-end="url(#arr-orange)" />
+  <text x="390" y="150" class="dim-text">[320]</text>
+
+  <rect x="290" y="161" width="180" height="43" rx="6" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.2" />
+  <text x="380" y="175.5" class="box-main" fill="#7C2D12">MLP</text>
+  <text x="380" y="191.5" class="box-sub" fill="#9A3412">Linear → SiLU → Linear</text>
+
+  <!-- Connector between dashed groups -->
+  <line x1="380" y1="214" x2="380" y2="236" stroke="#C2410C" stroke-width="1.3" marker-end="url(#arr-orange)" />
+  <text x="390" y="229" class="dim-text">[1280]</text>
+
+  <!-- Bottom dashed group: Per-block independent -->
+  <rect x="278" y="240" width="204" height="152" rx="8" fill="#FFFDF9" stroke="#EA580C" stroke-width="1.1" stroke-dasharray="4 3" />
+  <text x="288" y="255" class="group-label">Per-block independent (1 each)</text>
+
+  <rect x="290" y="264" width="180" height="43" rx="6" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.2" />
+  <text x="380" y="278.5" class="box-main" fill="#7C2D12">Independent Linear</text>
+  <text x="380" y="294.5" class="box-sub" fill="#9A3412">project to layer channels</text>
+
+  <line x1="380" y1="307" x2="380" y2="331" stroke="#C2410C" stroke-width="1.3" marker-end="url(#arr-orange)" />
+  <text x="390" y="323" class="dim-text">[C]</text>
+
+  <rect x="290" y="335" width="180" height="45" rx="6" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.2" />
+  <text x="380" y="350" class="box-main" fill="#7C2D12">reshape</text>
+  <text x="380" y="366.5" class="box-sub" fill="#9A3412">[C] → [C, 1, 1]</text>
+
+  <!-- Horizontal broadcast add arrow to + -->
+  <line x1="470" y1="358" x2="664" y2="358" stroke="#C2410C" stroke-width="1.4" marker-end="url(#arr-orange)" />
+  <text x="536" y="348" font-size="11" font-weight="600" fill="#9A3412" text-anchor="middle">broadcast add</text>
+
+  <!-- ==================== RIGHT COLUMN: SD ResNet Block ==================== -->
+  <text x="680" y="66" class="col-title" fill="#1E3A8A">SD ResNet Block</text>
+
+  <!-- x [C, H, W] -->
+  <rect x="589" y="86" width="182" height="35" rx="6" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="680" y="103.5" class="box-main" fill="#1E3A8A">x [C, H, W]</text>
+  <line x1="680" y1="121" x2="680" y2="138" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- GroupNorm -->
+  <rect x="589" y="142" width="182" height="35" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3" />
+  <text x="680" y="159.5" class="box-main" fill="#92400E">GroupNorm</text>
+  <text x="782" y="163" class="tag-amber">[NEW]</text>
+  <line x1="680" y1="177" x2="680" y2="194" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- SiLU -->
+  <rect x="589" y="198" width="182" height="35" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3" />
+  <text x="680" y="215.5" class="box-main" fill="#92400E">SiLU</text>
+  <text x="782" y="219" class="tag-amber">[Replaces ReLU]</text>
+  <line x1="680" y1="233" x2="680" y2="250" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- Conv 3x3 (kept) -->
+  <rect x="589" y="254" width="182" height="35" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3" />
+  <text x="680" y="271.5" class="box-main" fill="#1D4ED8">Conv 3×3 (kept)</text>
+  <line x1="680" y1="289" x2="680" y2="342" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- + (time_emb add) -->
+  <circle cx="680" cy="358" r="12" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.4" />
+  <text x="680" y="358" class="box-main" fill="#9A3412" font-size="14">+</text>
+  <line x1="680" y1="370" x2="680" y2="386" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- GN -> SiLU -> Conv 3x3 -->
+  <rect x="589" y="390" width="182" height="35" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3" />
+  <text x="680" y="407.5" class="box-main" fill="#1D4ED8">GN → SiLU → Conv 3×3</text>
+  <line x1="680" y1="425" x2="680" y2="449" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- + (residual add) -->
+  <circle cx="680" cy="465" r="12" fill="#FEF3C7" stroke="#CA8A04" stroke-width="1.4" />
+  <text x="680" y="465" class="box-main" fill="#92400E" font-size="14">+</text>
+  <line x1="680" y1="477" x2="680" y2="495" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-gray)" />
+
+  <!-- out [C, H, W] -->
+  <rect x="589" y="499" width="182" height="35" rx="6" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1.3" />
+  <text x="680" y="516.5" class="box-main" fill="#1E3A8A">out [C, H, W]</text>
+
+  <!-- Residual skip dashed line (generous clearance right of [Replaces ReLU]) -->
+  <path d="M 771 103.5 L 916 103.5 L 916 465 L 696 465" fill="none" stroke="#CA8A04" stroke-width="1.35" stroke-dasharray="5 4" marker-end="url(#arr-amber)" />
+  <text x="806" y="454" class="tag-amber" text-anchor="middle">[NEW] residual</text>
+  <text x="806" y="481" class="tag-sub" text-anchor="middle">1×1 Conv if channels differ</text>
+
+  <!-- ==================== 1-LINE TAKEAWAY BAR ==================== -->
+  <rect x="38" y="552" width="884" height="40" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="480" y="572" class="takeaway-text">
+    <tspan font-weight="700" fill="#1E293B">Takeaway:</tspan>
+    <tspan> GroupNorm removes batch-size sensitivity, SiLU + residual stabilizes deep training, and time_emb injects noise level t into every block.</tspan>
+  </text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 840px;
+    height: 330px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg { display: block; width: 840px; height: 330px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 840 330" xmlns="http://www.w3.org/2000/svg">
+  <rect width="840" height="330" fill="#FFFFFF" />
+
+  <!-- Top Row: Prompt + 6 Token Boxes -->
+  <rect x="18" y="18" width="152" height="44" rx="8" fill="#F2EFE9" stroke="#8E8A80" stroke-width="1.2" />
+  <text x="94" y="45" text-anchor="middle" font-size="16" font-weight="500" fill="#333333">prompt</text>
+
+  <!-- Token boxes: centers at 238, 340, 442, 544, 646, 748 (width 88, gap 14) -->
+  <g font-size="14.5" fill="#1D568E" text-anchor="middle">
+    <rect x="194" y="18" width="88" height="44" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="238" y="45">t = 1</text>
+
+    <rect x="296" y="18" width="88" height="44" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="340" y="45">t = 2</text>
+
+    <rect x="398" y="18" width="88" height="44" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="442" y="45">t = 3</text>
+
+    <rect x="500" y="18" width="88" height="44" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="544" y="45">...</text>
+
+    <rect x="602" y="18" width="88" height="44" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="646" y="45">T &#8722; 1</text>
+
+    <rect x="704" y="18" width="88" height="44" rx="8" fill="#E8F2FC" stroke="#5B9BD5" stroke-width="1.2" />
+    <text x="748" y="45">T</text>
+  </g>
+
+  <!-- Vertical dashed guide lines from token centers to 0-axis (y=196) -->
+  <g stroke="#C8C8C8" stroke-width="1.1" stroke-dasharray="4,4">
+    <line x1="238" y1="66" x2="238" y2="196" />
+    <line x1="340" y1="66" x2="340" y2="196" />
+    <line x1="442" y1="66" x2="442" y2="196" />
+    <line x1="544" y1="66" x2="544" y2="196" />
+    <line x1="646" y1="66" x2="646" y2="196" />
+    <line x1="748" y1="66" x2="748" y2="196" />
+  </g>
+
+  <!-- Green annotation with subtle white backdrop for crisp readability over dashed lines -->
+  <rect x="184" y="75" width="444" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.92" />
+  <text x="190" y="92" font-size="14" font-weight="500" fill="#3D6D1F">
+    +r<tspan font-size="10" dy="3">RM</tspan><tspan dy="-3">: single sequence RM score, added only at the final token &#8594;</tspan>
+  </text>
+
+  <!-- Positive RM bar at t = T -->
+  <rect x="733" y="84" width="30" height="112" fill="#79A844" />
+
+  <!-- Negative KL bars at every token -->
+  <rect x="223" y="196" width="30" height="31" fill="#E86464" />
+  <rect x="325" y="196" width="30" height="36" fill="#E86464" />
+  <rect x="427" y="196" width="30" height="29" fill="#E86464" />
+  <rect x="529" y="196" width="30" height="34" fill="#E86464" />
+  <rect x="631" y="196" width="30" height="31" fill="#E86464" />
+  <rect x="733" y="196" width="30" height="36" fill="#E86464" />
+
+  <!-- Zero-axis line -->
+  <line x1="184" y1="196" x2="808" y2="196" stroke="#666666" stroke-width="1.3" />
+  <text x="816" y="201" font-size="14" fill="#4A4A4A">0</text>
+
+  <!-- Red annotation below negative bars -->
+  <text x="194" y="261" font-size="14" font-weight="500" fill="#A62B2B">
+    &#8722;&#946; &#183; KL: applied at every token (including final token, summed with r<tspan font-size="10" dy="3">RM</tspan><tspan dy="-3">)</tspan>
+  </text>
+
+  <!-- Bottom formula -->
+  <text x="420" y="311" text-anchor="middle" font-size="17" font-weight="600" fill="#222222">
+    r<tspan font-size="12" dy="3.5">t</tspan><tspan dy="-3.5"> = &#8722;&#946; &#183; KL + &#120793;[t = T] &#183; r</tspan><tspan font-size="12" dy="3.5">RM</tspan>
+  </text>
+</svg>
+</body>
+</html>

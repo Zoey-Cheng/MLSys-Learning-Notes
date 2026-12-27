@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 800px;
+    height: 382px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<svg width="800" height="382" viewBox="0 0 800 382" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="382" fill="#FFFFFF" />
+
+  <!-- Top row: Image Tower -->
+  <rect x="24" y="28" width="124" height="66" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
+  <text x="86" y="66" text-anchor="middle" font-size="15.5" font-weight="600" fill="#1E293B">Image Batch</text>
+
+  <line x1="148" y1="61" x2="178" y2="61" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <rect x="182" y="28" width="174" height="66" rx="10" fill="#E6F6F0" stroke="#4FA88B" stroke-width="1.4" />
+  <text x="269" y="57" text-anchor="middle" font-size="16" font-weight="600" fill="#0E5844">Image Tower</text>
+  <text x="269" y="79" text-anchor="middle" font-size="13.5" fill="#146C54">ViT</text>
+
+  <line x1="356" y1="61" x2="394" y2="61" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <text x="466" y="67" text-anchor="middle" font-size="16.5" font-weight="600" fill="#0F172A">v<tspan dy="4" font-size="11.5">1</tspan><tspan dy="-4">, …, v</tspan><tspan dy="4" font-size="11.5">N</tspan></text>
+
+  <!-- Diagonal arrow top -> matrix -->
+  <line x1="538" y1="70" x2="570" y2="146" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Bottom row: Text Tower -->
+  <rect x="24" y="274" width="124" height="66" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
+  <text x="86" y="312" text-anchor="middle" font-size="15.5" font-weight="600" fill="#1E293B">Text Batch</text>
+
+  <line x1="148" y1="307" x2="178" y2="307" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <rect x="182" y="274" width="174" height="66" rx="10" fill="#ECEBFE" stroke="#8178D9" stroke-width="1.4" />
+  <text x="269" y="303" text-anchor="middle" font-size="16" font-weight="600" fill="#39318B">Text Tower</text>
+  <text x="269" y="325" text-anchor="middle" font-size="13.5" fill="#4C42A8">Transformer</text>
+
+  <line x1="356" y1="307" x2="394" y2="307" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <text x="466" y="313" text-anchor="middle" font-size="16.5" font-weight="600" fill="#0F172A">t<tspan dy="4" font-size="11.5">1</tspan><tspan dy="-4">, …, t</tspan><tspan dy="4" font-size="11.5">N</tspan></text>
+
+  <!-- Diagonal arrow bottom -> matrix -->
+  <line x1="538" y1="302" x2="570" y2="278" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Right side: N x N Similarity Matrix -->
+  <text x="675" y="98" text-anchor="middle" font-size="14" font-weight="500" fill="#334155">N×N Similarity Matrix  v<tspan dy="3" font-size="10.5">i</tspan><tspan dy="-3"> · t</tspan><tspan dy="3" font-size="10.5">j</tspan></text>
+
+  <!-- 5x5 Matrix at x=575, y=112, cell=40 (total 200x200) -->
+  <g transform="translate(575, 112)">
+    <rect x="0" y="0" width="200" height="200" fill="#FAFAFA" stroke="#94A3B8" stroke-width="1.2" />
+    <!-- Grid lines -->
+    <line x1="40" y1="0" x2="40" y2="200" stroke="#E2E8F0" stroke-width="1" />
+    <line x1="80" y1="0" x2="80" y2="200" stroke="#E2E8F0" stroke-width="1" />
+    <line x1="120" y1="0" x2="120" y2="200" stroke="#E2E8F0" stroke-width="1" />
+    <line x1="160" y1="0" x2="160" y2="200" stroke="#E2E8F0" stroke-width="1" />
+    <line x1="0" y1="40" x2="200" y2="40" stroke="#E2E8F0" stroke-width="1" />
+    <line x1="0" y1="80" x2="200" y2="80" stroke="#E2E8F0" stroke-width="1" />
+    <line x1="0" y1="120" x2="200" y2="120" stroke="#E2E8F0" stroke-width="1" />
+    <line x1="0" y1="160" x2="200" y2="160" stroke="#E2E8F0" stroke-width="1" />
+
+    <!-- Highlighted diagonal cells -->
+    <rect x="0" y="0" width="40" height="40" fill="#FDEFD9" stroke="#B4844C" stroke-width="1.2" />
+    <rect x="40" y="40" width="40" height="40" fill="#FDEFD9" stroke="#B4844C" stroke-width="1.2" />
+    <rect x="80" y="80" width="40" height="40" fill="#FDEFD9" stroke="#B4844C" stroke-width="1.2" />
+    <rect x="120" y="120" width="40" height="40" fill="#FDEFD9" stroke="#B4844C" stroke-width="1.2" />
+    <rect x="160" y="160" width="40" height="40" fill="#FDEFD9" stroke="#B4844C" stroke-width="1.2" />
+  </g>
+
+  <!-- Matrix footer captions -->
+  <text x="675" y="338" text-anchor="middle" font-size="13.5" font-weight="500" fill="#334155">Diagonal = positive pairs</text>
+  <text x="675" y="360" text-anchor="middle" font-size="13.5" font-weight="500" fill="#334155">Row-wise + col-wise symmetric CE</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 920px;
+    height: 574px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  svg { display: block; width: 920px; height: 574px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 574" width="920" height="574">
+  <defs>
+    <marker id="arr-thin" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+    <marker id="arr-thick" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B6B68" />
+    </marker>
+  </defs>
+
+  <rect width="920" height="574" fill="#FFFFFF" />
+
+  <!-- Panel Divider -->
+  <line x1="586" y1="20" x2="586" y2="556" stroke="#E4E3DE" stroke-width="1.2" />
+
+  <!-- ==================== LEFT PANEL: Colocated 8 GPUs ==================== -->
+  <text x="16" y="34" font-size="15.5" font-weight="700" fill="#22252A">Colocated 8 GPUs: Memory per B200</text>
+
+  <!-- Y-axis & labels (y=142 is 192 GB, y=474 is 0 GB => 332 px for 192 GB) -->
+  <line x1="68" y1="136" x2="68" y2="474" stroke="#B5B4AE" stroke-width="1.2" />
+  <line x1="68" y1="474" x2="568" y2="474" stroke="#B5B4AE" stroke-width="1.2" />
+
+  <text x="58" y="128" text-anchor="end" font-size="12.5" fill="#55575C">GB</text>
+  <text x="58" y="146" text-anchor="end" font-size="12.5" font-weight="600" fill="#33363C">192</text>
+  <text x="58" y="162" text-anchor="end" font-size="12" fill="#55575C">B200</text>
+
+  <text x="58" y="340" text-anchor="end" font-size="12.5" font-weight="600" fill="#33363C">80</text>
+  <text x="58" y="356" text-anchor="end" font-size="12" fill="#55575C">H100</text>
+
+  <text x="58" y="478" text-anchor="end" font-size="12.5" fill="#33363C">0</text>
+
+  <!-- H100 80 GB Dashed Line -->
+  <line x1="68" y1="336" x2="568" y2="336" stroke="#6B6B68" stroke-width="1.5" stroke-dasharray="6 5" />
+
+  <!-- Top notes above Bar 2 and Bar 3 -->
+  <text x="235.5" y="124" text-anchor="middle" font-size="12.5" fill="#55575C">16K: KV 200 GB, won't fit</text>
+  <text x="415.5" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#22252A">Fits, offloading off</text>
+
+  <!-- BAR 1: update stage (x=85..140, width=55) -->
+  <rect x="85" y="142" width="55" height="332" rx="5" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.4" />
+  <rect x="89" y="369" width="47" height="103" rx="3" fill="#155CA0" />
+  <rect x="89" y="334" width="47" height="33" rx="3" fill="#EDEBE4" stroke="#999790" stroke-width="1.1" />
+  <rect x="89" y="320" width="47" height="12" rx="2.5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.1" />
+
+  <text x="112.5" y="498" text-anchor="middle" font-size="13.5" font-weight="700" fill="#22252A">update stage</text>
+  <text x="112.5" y="517" text-anchor="middle" font-size="12.5" fill="#55575C">Total 89 GB</text>
+
+  <!-- BAR 2: rollout stage (x=208..263, width=55) -->
+  <rect x="208" y="142" width="55" height="332" rx="5" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.4" />
+  <rect x="212" y="421" width="47" height="51" rx="3" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.2" />
+  <rect x="212" y="399" width="47" height="20" rx="3" fill="#EDEBE4" stroke="#999790" stroke-width="1.1" />
+
+  <text x="235.5" y="498" text-anchor="middle" font-size="13.5" font-weight="700" fill="#22252A">rollout stage</text>
+  <text x="235.5" y="517" text-anchor="middle" font-size="12.5" fill="#55575C">Total 43 GB</text>
+
+  <!-- BAR 3: All resident (x=388..443, width=55) -->
+  <rect x="388" y="142" width="55" height="332" rx="5" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.4" />
+  <rect x="392" y="369" width="47" height="103" rx="3" fill="#155CA0" />
+  <rect x="392" y="334" width="47" height="33" rx="3" fill="#EDEBE4" stroke="#999790" stroke-width="1.1" />
+  <rect x="392" y="320" width="47" height="12" rx="2.5" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.1" />
+  <rect x="392" y="267" width="47" height="51" rx="3" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.2" />
+  <rect x="392" y="245" width="47" height="20" rx="3" fill="#EDEBE4" stroke="#999790" stroke-width="1.1" />
+
+  <!-- Labels to right of Bar 3 (x=454..570) -->
+  <text x="454" y="259" font-size="12.5" font-weight="600" fill="#22252A">KV 12.5</text>
+  <text x="454" y="297" font-size="12.5" font-weight="600" fill="#22252A">Infer weights 30.5</text>
+  <line x1="444" y1="326" x2="451" y2="321" stroke="#8C8B85" stroke-width="1" />
+  <text x="454" y="324" font-size="12.5" font-weight="600" fill="#22252A">ref shard 7.6</text>
+  <text x="454" y="355" font-size="12.5" font-weight="600" fill="#22252A">Activations 20</text>
+  <text x="454" y="416" font-size="12.5" font-weight="600" fill="#22252A">actor (training)</text>
+  <text x="454" y="435" font-size="12.5" font-weight="700" fill="#22252A">61</text>
+
+  <text x="415.5" y="498" text-anchor="middle" font-size="13.5" font-weight="700" fill="#22252A">All resident</text>
+  <text x="415.5" y="517" text-anchor="middle" font-size="12.5" fill="#55575C">Total ≈ 132 GB</text>
+
+  <!-- Bottom Left Legend -->
+  <line x1="16" y1="548" x2="48" y2="548" stroke="#6B6B68" stroke-width="1.5" stroke-dasharray="5 4" />
+  <text x="56" y="553" font-size="12.5" fill="#4A4C52">H100 80 GB: smaller GPUs need offloading</text>
+
+  <!-- ==================== RIGHT PANEL: Disaggregated 8 + 8 GPUs ==================== -->
+  <text x="606" y="34" font-size="15" font-weight="700" fill="#22252A">Disaggregated 8 + 8 GPUs: Two Nodes</text>
+
+  <!-- Top Pool: Rollout Pool · 8 GPUs (centered at x=754) -->
+  <rect x="634" y="74" width="240" height="106" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <text x="754" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#22252A">Rollout Pool · 8 GPUs</text>
+  <rect x="694" y="112" width="120" height="28" rx="7" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="754" y="131" text-anchor="middle" font-size="13" font-weight="600" fill="#173A63">actor (inference)</text>
+  <text x="754" y="164" text-anchor="middle" font-size="12.5" fill="#4A4C52">30.5 GB + KV per GPU</text>
+
+  <!-- Cross-pool arrows -->
+  <line x1="722" y1="184" x2="722" y2="291" stroke="#6B6B68" stroke-width="1.5" marker-end="url(#arr-thin)" />
+  <text x="711" y="236" text-anchor="end" font-size="13" font-weight="600" fill="#22252A">trajectory</text>
+  <text x="711" y="255" text-anchor="end" font-size="12.5" fill="#4A4C52">1–17 MB</text>
+
+  <line x1="786" y1="295" x2="786" y2="190" stroke="#6B6B68" stroke-width="4.4" marker-end="url(#arr-thick)" />
+  <text x="800" y="226" text-anchor="start" font-size="13" font-weight="700" fill="#22252A">Weights 61 GB</text>
+  <text x="800" y="245" text-anchor="start" font-size="12.5" fill="#4A4C52">per sync</text>
+  <text x="800" y="263" text-anchor="start" font-size="12.5" fill="#4A4C52">~6 s</text>
+
+  <!-- Bottom Pool: Training Pool · 8 GPUs -->
+  <rect x="634" y="299" width="240" height="106" rx="14" fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <text x="754" y="325" text-anchor="middle" font-size="14" font-weight="700" fill="#22252A">Training Pool · 8 GPUs</text>
+  <rect x="670" y="338" width="118" height="28" rx="7" fill="#155CA0" stroke="#155CA0" stroke-width="1.4" />
+  <text x="729" y="357" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">actor (training)</text>
+  <rect x="796" y="338" width="44" height="28" rx="7" fill="#EAEFF8" stroke="#6A89B8" stroke-width="1.4" />
+  <text x="818" y="357" text-anchor="middle" font-size="13" font-weight="600" fill="#173A63">ref</text>
+  <text x="754" y="389" text-anchor="middle" font-size="12.5" fill="#4A4C52">89 GB per GPU</text>
+
+  <!-- Dashed line to external scoring cloud -->
+  <line x1="754" y1="405" x2="754" y2="442" stroke="#6B6B68" stroke-width="1.6" stroke-dasharray="5 4" />
+
+  <!-- Cloud shape (wider for generous padding around label) -->
+  <path d="M 696 526
+           C 666 526 651 510 653 490
+           C 655 473 672 462 691 461
+           C 698 445 720 436 746 438
+           C 764 439 780 447 789 458
+           C 800 454 818 454 831 462
+           C 849 472 859 487 855 504
+           C 851 519 833 526 813 526 Z"
+        fill="#F4F3EE" stroke="#999790" stroke-width="1.5" />
+  <text x="754" y="487" text-anchor="middle" font-size="13" font-weight="700" fill="#22252A">External scoring service</text>
+  <text x="754" y="506" text-anchor="middle" font-size="12" fill="#55575C">0 local GPUs</text>
+</svg>
+</body>
+</html>

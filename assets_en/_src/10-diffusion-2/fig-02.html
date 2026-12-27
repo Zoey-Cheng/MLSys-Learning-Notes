@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 920px;
+    height: 325px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 920px;
+    height: 325px;
+  }
+  .panel-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    fill: #1E293B;
+    text-anchor: middle;
+  }
+  .cell-text {
+    font-size: 15px;
+    font-weight: 500;
+    fill: #1E293B;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .cell-small {
+    font-size: 13px;
+    font-weight: 500;
+    fill: #1E293B;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .arrow-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+  .caption {
+    font-size: 11.4px;
+    font-weight: 400;
+    fill: #64748B;
+    text-anchor: middle;
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 920 325" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#475569" />
+    </marker>
+  </defs>
+
+  <rect width="920" height="325" fill="#FFFFFF" />
+
+  <!-- ==================== LEFT PANEL: Max Pool 2x2 ==================== -->
+  <text x="206" y="34" class="panel-title">Max Pool 2×2 (÷2, parameter-free)</text>
+
+  <!-- 4x4 input grid at x=30, y=60, cell=44 (total 176x176) -->
+  <g transform="translate(30, 60)">
+    <!-- Base grid cells -->
+    <rect x="0" y="0" width="176" height="176" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" />
+    <!-- Highlight top-left 2x2 -->
+    <rect x="0" y="0" width="88" height="88" fill="#FEF3C7" />
+    <!-- Internal grid lines -->
+    <line x1="44" y1="88" x2="44" y2="176" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="88" y1="0" x2="88" y2="176" stroke="#94A3B8" stroke-width="1" />
+    <line x1="132" y1="0" x2="132" y2="176" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="88" y1="44" x2="176" y2="44" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="0" y1="88" x2="176" y2="88" stroke="#94A3B8" stroke-width="1" />
+    <line x1="0" y1="132" x2="176" y2="132" stroke="#CBD5E1" stroke-width="1" />
+    <!-- Highlight border -->
+    <rect x="0.8" y="0.8" width="86.4" height="86.4" fill="none" stroke="#D97706" stroke-width="1.8" />
+
+    <!-- Numbers -->
+    <text x="22" y="22" class="cell-text">1</text>
+    <text x="66" y="22" class="cell-text">3</text>
+    <text x="110" y="22" class="cell-text">2</text>
+    <text x="154" y="22" class="cell-text">0</text>
+
+    <text x="22" y="66" class="cell-text">5</text>
+    <text x="66" y="66" class="cell-text">2</text>
+    <text x="110" y="66" class="cell-text">1</text>
+    <text x="154" y="66" class="cell-text">4</text>
+
+    <text x="22" y="110" class="cell-text">0</text>
+    <text x="66" y="110" class="cell-text">1</text>
+    <text x="110" y="110" class="cell-text">3</text>
+    <text x="154" y="110" class="cell-text">2</text>
+
+    <text x="22" y="154" class="cell-text">2</text>
+    <text x="66" y="154" class="cell-text">6</text>
+    <text x="110" y="154" class="cell-text">0</text>
+    <text x="154" y="154" class="cell-text">1</text>
+  </g>
+
+  <!-- Arrow max -->
+  <text x="247" y="136" class="arrow-label">max</text>
+  <line x1="218" y1="148" x2="274" y2="148" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+
+  <!-- 2x2 output grid at x=290, y=104, cell=44 (total 88x88) -->
+  <g transform="translate(290, 104)">
+    <rect x="0" y="0" width="88" height="88" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" />
+    <rect x="0" y="0" width="44" height="44" fill="#FEF3C7" />
+    <line x1="44" y1="0" x2="44" y2="88" stroke="#94A3B8" stroke-width="1" />
+    <line x1="0" y1="44" x2="88" y2="44" stroke="#94A3B8" stroke-width="1" />
+    <rect x="0.8" y="0.8" width="42.4" height="42.4" fill="none" stroke="#D97706" stroke-width="1.8" />
+
+    <text x="22" y="22" class="cell-text">5</text>
+    <text x="66" y="22" class="cell-text">4</text>
+    <text x="22" y="66" class="cell-text">6</text>
+    <text x="66" y="66" class="cell-text">3</text>
+  </g>
+
+  <!-- Left caption -->
+  <text x="206" y="278" class="caption">Each 2×2 block → take max → 1 element</text>
+
+  <!-- ==================== RIGHT PANEL: Up-Conv 2x2 ==================== -->
+  <text x="686" y="34" class="panel-title">Up-Conv 2×2 (×2, learnable kernel)</text>
+
+  <!-- 2x2 input grid at x=472, y=104, cell=44 -->
+  <g transform="translate(472, 104)">
+    <rect x="0" y="0" width="88" height="88" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" />
+    <rect x="0" y="0" width="44" height="44" fill="#DBEAFE" />
+    <line x1="44" y1="0" x2="44" y2="88" stroke="#94A3B8" stroke-width="1" />
+    <line x1="0" y1="44" x2="88" y2="44" stroke="#94A3B8" stroke-width="1" />
+    <rect x="0.8" y="0.8" width="42.4" height="42.4" fill="none" stroke="#2563EB" stroke-width="1.8" />
+
+    <text x="22" y="22" class="cell-text">a</text>
+    <text x="66" y="22" class="cell-text">b</text>
+    <text x="22" y="66" class="cell-text">c</text>
+    <text x="66" y="66" class="cell-text">d</text>
+  </g>
+
+  <!-- 2x2 kernel grid at x=578, y=104, cell=30 -->
+  <text x="608" y="92" class="arrow-label">× kernel</text>
+  <g transform="translate(578, 104)">
+    <rect x="0" y="0" width="60" height="60" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" />
+    <line x1="30" y1="0" x2="30" y2="60" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="0" y1="30" x2="60" y2="30" stroke="#CBD5E1" stroke-width="1" />
+
+    <text x="15" y="15" class="cell-small">w<tspan dy="3" font-size="9">1</tspan></text>
+    <text x="45" y="15" class="cell-small">w<tspan dy="3" font-size="9">2</tspan></text>
+    <text x="15" y="45" class="cell-small">w<tspan dy="3" font-size="9">3</tspan></text>
+    <text x="45" y="45" class="cell-small">w<tspan dy="3" font-size="9">4</tspan></text>
+  </g>
+
+  <!-- Arrow -->
+  <line x1="650" y1="148" x2="704" y2="148" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+
+  <!-- 4x4 output grid at x=716, y=60, cell=44 -->
+  <g transform="translate(716, 60)">
+    <rect x="0" y="0" width="176" height="176" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" />
+    <rect x="0" y="0" width="88" height="88" fill="#DBEAFE" />
+
+    <line x1="44" y1="88" x2="44" y2="176" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="88" y1="0" x2="88" y2="176" stroke="#94A3B8" stroke-width="1" />
+    <line x1="132" y1="0" x2="132" y2="176" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="88" y1="44" x2="176" y2="44" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="0" y1="88" x2="176" y2="88" stroke="#94A3B8" stroke-width="1" />
+    <line x1="0" y1="132" x2="176" y2="132" stroke="#CBD5E1" stroke-width="1" />
+    <rect x="0.8" y="0.8" width="86.4" height="86.4" fill="none" stroke="#2563EB" stroke-width="1.8" />
+
+    <!-- Row 1 -->
+    <text x="22" y="22" class="cell-small">aw<tspan dy="3" font-size="9">1</tspan></text>
+    <text x="66" y="22" class="cell-small">aw<tspan dy="3" font-size="9">2</tspan></text>
+    <text x="110" y="22" class="cell-small">bw<tspan dy="3" font-size="9">1</tspan></text>
+    <text x="154" y="22" class="cell-small">bw<tspan dy="3" font-size="9">2</tspan></text>
+
+    <!-- Row 2 -->
+    <text x="22" y="66" class="cell-small">aw<tspan dy="3" font-size="9">3</tspan></text>
+    <text x="66" y="66" class="cell-small">aw<tspan dy="3" font-size="9">4</tspan></text>
+    <text x="110" y="66" class="cell-small">bw<tspan dy="3" font-size="9">3</tspan></text>
+    <text x="154" y="66" class="cell-small">bw<tspan dy="3" font-size="9">4</tspan></text>
+
+    <!-- Row 3 -->
+    <text x="22" y="110" class="cell-small">cw<tspan dy="3" font-size="9">1</tspan></text>
+    <text x="66" y="110" class="cell-small">cw<tspan dy="3" font-size="9">2</tspan></text>
+    <text x="110" y="110" class="cell-small">dw<tspan dy="3" font-size="9">1</tspan></text>
+    <text x="154" y="110" class="cell-small">dw<tspan dy="3" font-size="9">2</tspan></text>
+
+    <!-- Row 4 -->
+    <text x="22" y="154" class="cell-small">cw<tspan dy="3" font-size="9">3</tspan></text>
+    <text x="66" y="154" class="cell-small">cw<tspan dy="3" font-size="9">4</tspan></text>
+    <text x="110" y="154" class="cell-small">dw<tspan dy="3" font-size="9">3</tspan></text>
+    <text x="154" y="154" class="cell-small">dw<tspan dy="3" font-size="9">4</tspan></text>
+  </g>
+
+  <!-- Right captions -->
+  <text x="674" y="276" class="caption">Each element × learned 2×2 kernel → one 2×2 block (stride 2, non-overlapping)</text>
+  <text x="674" y="298" class="caption">"Copy 4×" is nearest-neighbor (parameter-free); up-conv is its learnable version</text>
+</svg>
+</body>
+</html>

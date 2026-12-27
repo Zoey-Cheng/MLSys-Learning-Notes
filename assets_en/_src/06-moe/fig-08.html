@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 940px;
+    height: 575px;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1E293B;
+    overflow: hidden;
+  }
+  svg { display: block; width: 940px; height: 575px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 940 575" xmlns="http://www.w3.org/2000/svg">
+  <rect width="940" height="575" fill="#FFFFFF" />
+
+  <!-- Column headers (x centers: 120, 353, 586, 819; pill w=208, gap=25) -->
+  <!-- Col 1: x=16..224 (cx=120) -->
+  <text x="120" y="38" text-anchor="middle" font-size="18.5" font-weight="700" fill="#18181B">V1 · 2024.01</text>
+  <text x="120" y="63" text-anchor="middle" font-size="14.5" font-weight="500" fill="#52525B">Core architecture</text>
+
+  <!-- Col 2: x=249..457 (cx=353) -->
+  <text x="353" y="38" text-anchor="middle" font-size="18.5" font-weight="700" fill="#18181B">V2 · 2024.05</text>
+  <text x="353" y="63" text-anchor="middle" font-size="14.5" font-weight="500" fill="#52525B">+ Attention &amp; comm</text>
+
+  <!-- Col 3: x=482..690 (cx=586) -->
+  <text x="586" y="38" text-anchor="middle" font-size="18.5" font-weight="700" fill="#18181B">V3 · 2024.12</text>
+  <text x="586" y="63" text-anchor="middle" font-size="14.5" font-weight="500" fill="#52525B">Drop aux loss + MTP</text>
+
+  <!-- Col 4: x=715..923 (cx=819) -->
+  <text x="819" y="38" text-anchor="middle" font-size="18.5" font-weight="700" fill="#18181B">V4 preview · 2026.04</text>
+  <text x="819" y="63" text-anchor="middle" font-size="14.5" font-weight="500" fill="#52525B">New attention + 1M ctx</text>
+
+  <!-- Row y coordinates (8 rows, pill h=44, gap=8 => step=52; bottom row 1 at y=476, top row 8 at y=112) -->
+  <!-- Row 8: y=112 | Row 7: y=164 | Row 6: y=216 | Row 5: y=268 | Row 4: y=320 | Row 3: y=372 | Row 2: y=424 | Row 1: y=476 -->
+
+  <!-- ==================== COLUMN 1 (V1) ==================== -->
+  <g font-size="16" font-weight="600" text-anchor="middle">
+    <!-- Row 4: Device bal. loss (added) -->
+    <rect x="16" y="320" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="120" y="348" fill="#135D43">Device bal. loss</text>
+
+    <!-- Row 3: Expert bal. loss (added) -->
+    <rect x="16" y="372" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="120" y="400" fill="#135D43">Expert bal. loss</text>
+
+    <!-- Row 2: Shared experts (added) -->
+    <rect x="16" y="424" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="120" y="452" fill="#135D43">Shared experts</text>
+
+    <!-- Row 1: Fine-grained experts (added) -->
+    <rect x="16" y="476" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="120" y="504" fill="#135D43">Fine-grained experts</text>
+  </g>
+
+  <!-- ==================== COLUMN 2 (V2) ==================== -->
+  <g font-size="16" font-weight="600" text-anchor="middle">
+    <!-- Row 7: Comm bal. loss (added) -->
+    <rect x="249" y="164" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="353" y="192" fill="#135D43">Comm bal. loss</text>
+
+    <!-- Row 6: Dev-lim routing (added) -->
+    <rect x="249" y="216" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="353" y="244" fill="#135D43">Dev-lim routing</text>
+
+    <!-- Row 5: MLA (added) -->
+    <rect x="249" y="268" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="353" y="296" fill="#135D43">MLA</text>
+
+    <!-- Row 4: Device bal. loss (inherited) -->
+    <rect x="249" y="320" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="353" y="348" fill="#27272A">Device bal. loss</text>
+
+    <!-- Row 3: Expert bal. loss (inherited) -->
+    <rect x="249" y="372" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="353" y="400" fill="#27272A">Expert bal. loss</text>
+
+    <!-- Row 2: Shared experts (inherited) -->
+    <rect x="249" y="424" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="353" y="452" fill="#27272A">Shared experts</text>
+
+    <!-- Row 1: Fine-grained experts (inherited) -->
+    <rect x="249" y="476" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="353" y="504" fill="#27272A">Fine-grained experts</text>
+  </g>
+
+  <!-- ==================== COLUMN 3 (V3) ==================== -->
+  <g font-size="16" font-weight="600" text-anchor="middle">
+    <!-- Row 7: MTP (added) -->
+    <rect x="482" y="164" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="586" y="192" fill="#135D43">MTP</text>
+
+    <!-- Row 6: Aux-loss-free (replaced) -->
+    <rect x="482" y="216" width="208" height="44" rx="8" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.4" />
+    <text x="586" y="244" fill="#8A341B">Aux-loss-free</text>
+
+    <!-- Row 5: Comm bal. loss (inherited) -->
+    <rect x="482" y="268" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="586" y="296" fill="#27272A">Comm bal. loss</text>
+
+    <!-- Row 4: Dev-lim routing (inherited) -->
+    <rect x="482" y="320" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="586" y="348" fill="#27272A">Dev-lim routing</text>
+
+    <!-- Row 3: MLA (inherited) -->
+    <rect x="482" y="372" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="586" y="400" fill="#27272A">MLA</text>
+
+    <!-- Row 2: Shared experts (inherited) -->
+    <rect x="482" y="424" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="586" y="452" fill="#27272A">Shared experts</text>
+
+    <!-- Row 1: Fine-grained experts (inherited) -->
+    <rect x="482" y="476" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="586" y="504" fill="#27272A">Fine-grained experts</text>
+  </g>
+
+  <!-- ==================== COLUMN 4 (V4 preview) ==================== -->
+  <g font-size="16" font-weight="600" text-anchor="middle">
+    <!-- Row 8: mHC + 1M ctx (added) -->
+    <rect x="715" y="112" width="208" height="44" rx="8" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="819" y="140" fill="#135D43">mHC + 1M ctx</text>
+
+    <!-- Row 7: MTP (inherited) -->
+    <rect x="715" y="164" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="819" y="192" fill="#27272A">MTP</text>
+
+    <!-- Row 6: Aux-loss-free (inherited) -->
+    <rect x="715" y="216" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="819" y="244" fill="#27272A">Aux-loss-free</text>
+
+    <!-- Row 5: Comm bal. loss (inherited) -->
+    <rect x="715" y="268" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="819" y="296" fill="#27272A">Comm bal. loss</text>
+
+    <!-- Row 4: Dev-lim routing (inherited) -->
+    <rect x="715" y="320" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="819" y="348" fill="#27272A">Dev-lim routing</text>
+
+    <!-- Row 3: Hybrid attention (replaced) -->
+    <rect x="715" y="372" width="208" height="44" rx="8" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.4" />
+    <text x="819" y="400" fill="#8A341B">Hybrid attention</text>
+
+    <!-- Row 2: Shared experts (inherited) -->
+    <rect x="715" y="424" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="819" y="452" fill="#27272A">Shared experts</text>
+
+    <!-- Row 1: Fine-grained experts (inherited) -->
+    <rect x="715" y="476" width="208" height="44" rx="8" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="819" y="504" fill="#27272A">Fine-grained experts</text>
+  </g>
+
+  <!-- ==================== LEGEND ==================== -->
+  <g transform="translate(178, 542)" font-size="14.5" font-weight="500" fill="#3F3F46">
+    <rect x="0" y="0" width="18" height="18" rx="4" fill="#E3F5EE" stroke="#2D8A68" stroke-width="1.4" />
+    <text x="26" y="14">Added in this version</text>
+
+    <rect x="208" y="0" width="18" height="18" rx="4" fill="#F2F0EB" stroke="#9A948A" stroke-width="1.4" />
+    <text x="234" y="14">Inherited from prior</text>
+
+    <rect x="410" y="0" width="18" height="18" rx="4" fill="#FCEEE9" stroke="#C46D53" stroke-width="1.4" />
+    <text x="436" y="14">Replaced prior</text>
+  </g>
+</svg>
+</body>
+</html>
